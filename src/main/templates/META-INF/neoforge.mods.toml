@@ -85,7 +85,7 @@ config="${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
 modId="mowlib"
 type="required"
-versionRange="[0.0.5,1.0.0)"
+versionRange="[0.0.6,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 

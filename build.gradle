@@ -210,8 +210,8 @@ dependencies {
     }
     jarJar(implementation(group: 'com.mowmaster.mowlib', name: "mowlib-${minecraft_version}")) {
         version {
-            strictly '[0.0.5,1.0.0)'
-            prefer '0.0.5'
+            strictly '[0.0.6,1.0.0)'
+            prefer '0.0.6'
         }
     }
 }
