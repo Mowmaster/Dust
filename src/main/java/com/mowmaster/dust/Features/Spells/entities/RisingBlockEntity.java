@@ -66,7 +66,15 @@ public class RisingBlockEntity extends Entity implements CarriesBlock
         }
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
         level.addFreshEntity(rising);
+        // A Time Warped block: its warp follows it (effects/TimeWarpBlocks)
+        com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks.carried(level, pos, rising);
         return rising;
+    }
+
+    // Its block entity's saved data, riding along (null: none)
+    public @Nullable CompoundTag blockData()
+    {
+        return blockData;
     }
 
     @Override
@@ -104,6 +112,7 @@ public class RisingBlockEntity extends Entity implements CarriesBlock
         for (BlockPos pos : new BlockPos[] {at, at.below()}) {
             if (!level.getBlockState(pos).canBeReplaced()) continue;
             level.setBlockAndUpdate(pos, state);
+            com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks.placed(level, this, pos);
             if (blockData != null) {
                 BlockEntity blockEntity = level.getBlockEntity(pos);
                 if (blockEntity != null) {
@@ -115,7 +124,7 @@ public class RisingBlockEntity extends Entity implements CarriesBlock
             level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
             return;
         }
-        spawnAtLocation(level, new ItemStack(state.getBlock()));
+        if (!com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks.lost(level, this)) spawnAtLocation(level, new ItemStack(state.getBlock()));
     }
 
     @Override

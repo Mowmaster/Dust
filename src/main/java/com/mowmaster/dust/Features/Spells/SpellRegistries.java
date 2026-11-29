@@ -452,6 +452,27 @@ public final class SpellRegistries
                     .entity(com.mowmaster.dust.Features.Spells.effects.Beastification::entity)
                     .types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT));
 
+    // Creature + Soul: Charm (effects/Charm). A creature hit is your ally for the duration, like a pet (it fights what
+    // attacks you or what you attack, and leaves a ghost only you can revive if it dies); a player hit can't harm you
+    // (what they do to you hurts them instead). Bosses and raging creatures can't be charmed, and a charm wearing off
+    // leaves a Rage. Self: Alluring (animals are friendly and follow you). Blocks: nothing.
+    public static final DeferredHolder<SpellModifier, SpellModifier> FUSION_CREATURE_SOUL = MODIFIERS.register("fusion_creature_soul",
+            () -> new FusionModifier(DustElements.CREATURE, DustElements.SOUL)
+                    .self(com.mowmaster.dust.Features.Spells.effects.Charm::self)
+                    .block((cast, pos, face) -> {})
+                    .entity(com.mowmaster.dust.Features.Spells.effects.Charm::entity)
+                    .types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT));
+
+    // Energy + Warp: Time Warp (effects/TimeWarp, TimeWarpBlocks). A creature, player or yourself goes back to where and
+    // how they were when it was cast once it ends (anything gained meanwhile drops); a block goes back to where it stood
+    // (undoing Telekinesis and Inversion).
+    public static final DeferredHolder<SpellModifier, SpellModifier> FUSION_ENERGY_WARP = MODIFIERS.register("fusion_energy_warp",
+            () -> new FusionModifier(DustElements.ENERGY, DustElements.WARP)
+                    .self(com.mowmaster.dust.Features.Spells.effects.TimeWarp::self)
+                    .block(com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks::block)
+                    .entity(com.mowmaster.dust.Features.Spells.effects.TimeWarp::entity)
+                    .types(EffectType.DOT, EffectType.DOT, EffectType.DOT));
+
     // ---- the elements' effects (the rest come in later steps; until then an element does nothing) ----
     public static final DeferredHolder<ElementEffect, ElementEffect> FIRE = ELEMENT_EFFECTS.register(DustElements.FIRE.id().getPath(), FireEffect::new);
     public static final DeferredHolder<ElementEffect, ElementEffect> WATER = ELEMENT_EFFECTS.register(DustElements.WATER.id().getPath(), WaterEffect::new);

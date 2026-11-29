@@ -83,6 +83,7 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
                 DustBlockRegistry.DUST_SEPARATOR, DustBlockRegistry.DUST_SEPARATOR_EXTENSION, DustBlockRegistry.DUST_MIXER,
                 DustBlockRegistry.DUST_MIXER_WET, DustBlockRegistry.DUST_CYCLONE, DustBlockRegistry.DUST_CYCLONE_HOPPER, DustBlockRegistry.DUST_CENTRIFUGE)) dropSelf(block.get());
         dropSelf(DustBlockRegistry.LOVELY_LAMP.get());
+        dropSelf(DustBlockRegistry.LUMINANCE_LAMP.get());
         dropSelf(DustBlockRegistry.RESEARCH_CRUSHER.get());
         dropSelf(DustBlockRegistry.RESEARCH_SEPARATION.get());
         dropSelf(DustBlockRegistry.RESEARCH_EVAPORATION.get());

@@ -56,6 +56,30 @@ public abstract class LampBlockEntity extends CBSyncedBlockEntity
     // What it does each tick while it's lit (server)
     protected abstract void work(ServerLevel level);
 
+    // Whether it takes in dust of this element: its own element by default (the Lamp of Luminance takes two)
+    protected boolean burns(DustElement element)
+    {
+        return element().equals(element);
+    }
+
+    // It took in dust of this element (server; the Lamp of Luminance remembers which it's burning)
+    protected void gathered(DustElement element) {}
+
+    // It went out or lit up (server and client: also after loading a synced change)
+    protected void litChanged(boolean lit) {}
+
+    // How far its area reaches (blocks): its effect, its motes and the hue (LampClient)
+    public int radius()
+    {
+        return RADIUS;
+    }
+
+    // Whether its area is a column (from the bottom of the world to the top, radius() round it) rather than a sphere
+    public boolean column()
+    {
+        return false;
+    }
+
     public int fuel() { return fuel; }
     public boolean lit() { return fuel > 0; }
 
@@ -94,16 +118,23 @@ public abstract class LampBlockEntity extends CBSyncedBlockEntity
         if (fuel < units) return false;
         boolean wasLit = lit();
         fuel -= units;
-        if (lit() != wasLit) sync();
+        if (lit() != wasLit) {
+            litChanged(lit());
+            sync();
+        }
         else setChanged();
         return true;
     }
 
-    private void add(int units)
+    private void add(DustElement element, int units)
     {
         boolean wasLit = lit();
+        gathered(element);
         fuel = Math.min(CAPACITY, fuel + units);
-        if (lit() != wasLit) sync();
+        if (lit() != wasLit) {
+            litChanged(lit());
+            sync();
+        }
         else setChanged();
     }
 
@@ -111,26 +142,28 @@ public abstract class LampBlockEntity extends CBSyncedBlockEntity
     // shown as the element's dust flowing to the lamp
     private void gather(ServerLevel level)
     {
-        DustElement element = element();
         Vec3 here = Vec3.atCenterOf(worldPosition);
         AABB area = new AABB(worldPosition).inflate(GATHER_RANGE);
-        for (ElementOrbEntity orb : level.getEntitiesOfClass(ElementOrbEntity.class, area, orb -> orb.isAlive() && element.equals(orb.getElement()))) {
+        // burns is asked again for each one: a lamp that takes two elements keeps to the one it took first
+        for (ElementOrbEntity orb : level.getEntitiesOfClass(ElementOrbEntity.class, area, orb -> orb.isAlive() && orb.getElement() != null)) {
             int room = CAPACITY - fuel;
             if (room <= 0) return;
+            if (!burns(orb.getElement())) continue;
             int taken = Math.min(room, orb.getValue());
             if (taken >= orb.getValue()) orb.discard();
             else orb.setValue(orb.getValue() - taken);
-            add(taken);
+            add(orb.getElement(), taken);
             showMove(level, orb.position(), here, taken);
         }
         // Dust Jars holding its element (DustJars: nearest first)
         for (DustJarBlockEntity jar : com.mowmaster.dust.Features.DustStorage.DustJars.nearby(level, worldPosition, GATHER_RANGE)) {
             int room = CAPACITY - fuel;
             if (room <= 0) return;
-            if (!element.equals(jar.element())) continue;
+            DustElement element = jar.element();
+            if (element == null || !burns(element)) continue;
             int taken = jar.extract(room);
             if (taken <= 0) continue;
-            add(taken);
+            add(element, taken);
             showMove(level, Vec3.atCenterOf(jar.getBlockPos()), here, taken);
         }
     }
@@ -187,8 +220,10 @@ public abstract class LampBlockEntity extends CBSyncedBlockEntity
     protected void loadAdditional(ValueInput input)
     {
         super.loadAdditional(input);
+        boolean wasLit = lit();
         fuel = input.getIntOr("fuel", 0);
         burn = input.getIntOr("burn", 0);
+        if (lit() != wasLit) litChanged(lit());
     }
 
     // A small coloured mote (dust particle) in its colour

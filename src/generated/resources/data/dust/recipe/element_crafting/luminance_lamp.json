@@ -1,0 +1,26 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 20,
+      "element": "dust:light"
+    },
+    {
+      "amount": 20,
+      "element": "dust:radiance"
+    }
+  ],
+  "result": {
+    "id": "dust:luminance_lamp"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:radiance_crystal",
+      "L": "minecraft:lantern"
+    },
+    "pattern": [
+      "C",
+      "L"
+    ]
+  }
+}

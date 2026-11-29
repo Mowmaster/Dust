@@ -266,6 +266,10 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         elementShaped(DustBlockRegistry.LOVELY_LAMP.asItem(), "lovely_lamp", Optional.empty(),
                 java.util.Map.of('C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.SEEDS).get()), 'L', Ingredient.of(Items.LANTERN)),
                 List.of("C", "L"), cost(DustElements.SEEDS, 20));
+        // The Lamp of Luminance: a Radiance crystal on a lantern, with Light and Radiance dust (it burns either)
+        elementShaped(DustBlockRegistry.LUMINANCE_LAMP.asItem(), "luminance_lamp", Optional.empty(),
+                java.util.Map.of('C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.RADIANCE).get()), 'L', Ingredient.of(Items.LANTERN)),
+                List.of("C", "L"), cost(DustElements.LIGHT, 20), cost(DustElements.RADIANCE, 20));
         // The Element Replicator: soot round a Knowledge crystal, two papers for its sigils, two Dust Jars for the dust
         // it draws on
         elementShaped(DustBlockRegistry.ELEMENT_REPLICATOR.asItem(), "element_replicator", Optional.empty(),

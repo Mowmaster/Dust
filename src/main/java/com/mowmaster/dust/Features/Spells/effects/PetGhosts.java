@@ -40,16 +40,21 @@ public final class PetGhosts
         return entity.hasData(DustAttachmentTypeRegistry.PET_GHOST);
     }
 
-    // Life on a creature: a pet's ghost comes back to life; otherwise an undead creature is cured (MobParts.cure)
+    // Life on a creature: a pet's ghost comes back to life (a charmed creature's only for its charmer); otherwise an
+    // undead creature is cured (MobParts.cure)
     public static void reviveOrCure(SpellCast cast, Entity target)
     {
-        if (target instanceof LivingEntity pet && isGhost(pet)) revive(cast.level(), pet);
+        if (target instanceof LivingEntity pet && isGhost(pet)) {
+            java.util.UUID keeper = pet.getExistingDataOrNull(DustAttachmentTypeRegistry.GHOST_KEEPER);
+            if (keeper == null || (cast.caster() != null && keeper.equals(cast.caster().getUUID()))) revive(cast.level(), pet);
+        }
         else MobParts.cure(cast, target);
     }
 
     private static void revive(ServerLevel level, LivingEntity pet)
     {
         pet.removeData(DustAttachmentTypeRegistry.PET_GHOST);
+        pet.removeData(DustAttachmentTypeRegistry.GHOST_KEEPER);
         pet.setNoGravity(false);
         pet.setHealth(pet.getMaxHealth());
         level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY() + pet.getBbHeight(), pet.getZ(), 6, 0.4, 0.3, 0.4, 0);
@@ -58,12 +63,24 @@ public final class PetGhosts
     }
 
     // A player's pet: something ownable, with an owner that's a player (or an owner who isn't loaded right now: only
-    // players own pets in vanilla, and an offline owner can't be looked at)
+    // players own pets in vanilla, and an offline owner can't be looked at); a Happy Ghast (grown from a dried ghast by
+    // a player, so always someone's, though it has no owner); or a creature charmed by a player (Charm)
     private static boolean isPlayersPet(LivingEntity entity)
     {
+        if (entity instanceof net.minecraft.world.entity.animal.happyghast.HappyGhast) return true;
+        if (!(entity instanceof Player) && Charm.charmer(entity) != null) return true;
         if (!(entity instanceof OwnableEntity ownable) || ownable.getOwnerReference() == null) return false;
         LivingEntity owner = ownable.getOwner();
         return owner == null || owner instanceof Player;
+    }
+
+    // Who to tell when it becomes a ghost, and who may bring it back: its owner, its charmer, or a Happy Ghast's rider
+    private static @org.jspecify.annotations.Nullable Player keeper(ServerLevel level, LivingEntity pet)
+    {
+        java.util.UUID charmer = Charm.charmer(pet);
+        if (charmer != null) return level.getPlayerByUUID(charmer);
+        if (pet instanceof OwnableEntity ownable && ownable.getOwner() instanceof Player owner) return owner;
+        return pet.getControllingPassenger() instanceof Player rider ? rider : null;
     }
 
     // Dying: cancelling the death event stops the death (no drops, no death message), and the pet becomes a ghost.
@@ -75,6 +92,14 @@ public final class PetGhosts
         if (!(pet.level() instanceof ServerLevel level) || isGhost(pet) || !isPlayersPet(pet)) return;
         if (event.getSource().is(DamageTypes.GENERIC_KILL)) return; // /kill still kills
         event.setCanceled(true);
+        Player keeper = keeper(level, pet);
+        // A charmed creature: only its charmer can bring it back, and its charm ends here (without the rage that
+        // follows a charm wearing off)
+        java.util.UUID charmer = Charm.charmer(pet);
+        if (charmer != null) {
+            pet.setData(DustAttachmentTypeRegistry.GHOST_KEEPER, charmer);
+            Charm.release(pet);
+        }
         pet.setHealth(pet.getMaxHealth());
         pet.removeAllEffects();
         pet.clearFire();
@@ -84,9 +109,7 @@ public final class PetGhosts
         pet.setData(DustAttachmentTypeRegistry.PET_GHOST, level.getGameTime() + GHOST_TICKS);
         level.sendParticles(ParticleTypes.SOUL, pet.getX(), pet.getY() + pet.getBbHeight() / 2, pet.getZ(), 20, 0.4, 0.5, 0.4, 0.03);
         level.playSound(null, pet.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
-        if (((OwnableEntity) pet).getOwner() instanceof Player owner) {
-            owner.sendOverlayMessage(Component.translatable("dust.pet_ghost.ghosted", pet.getDisplayName()));
-        }
+        if (keeper != null) keeper.sendOverlayMessage(Component.translatable("dust.pet_ghost.ghosted", pet.getDisplayName()));
     }
 
     // Ghosts: drifting, glowing faintly with souls, harmless; dying for good when their time is up

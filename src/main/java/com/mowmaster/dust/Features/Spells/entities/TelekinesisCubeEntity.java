@@ -87,6 +87,8 @@ public class TelekinesisCubeEntity extends Entity implements CarriesBlock
         level.removeBlock(pos, false);
         level.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.8F, 1.2F);
         level.addFreshEntity(cube);
+        // A Time Warped block: its warp follows it (effects/TimeWarpBlocks)
+        com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks.carried(level, pos, cube);
         return cube;
     }
 
@@ -193,11 +195,12 @@ public class TelekinesisCubeEntity extends Entity implements CarriesBlock
         for (BlockPos pos : new BlockPos[] {at, at.above()}) {
             if (level.getBlockState(pos).canBeReplaced()) {
                 level.setBlockAndUpdate(pos, state);
+                com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks.placed(level, this, pos);
                 level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
                 return;
             }
         }
-        spawnAtLocation(level, new ItemStack(state.getBlock()));
+        if (!com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks.lost(level, this)) spawnAtLocation(level, new ItemStack(state.getBlock()));
     }
 
     // Its yaw as a block rotation. Minecraft's yaw turns clockwise seen from above, as Rotation.CLOCKWISE_90 does.

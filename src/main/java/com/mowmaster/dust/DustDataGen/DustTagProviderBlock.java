@@ -47,6 +47,7 @@ public class DustTagProviderBlock extends BlockTagsProvider {
                 .add(DustBlockRegistry.CRYSTAL_DISPLAY.key())
                 .add(DustBlockRegistry.DUST_TUBE.key())
                 .add(DustBlockRegistry.LOVELY_LAMP.key())
+                .add(DustBlockRegistry.LUMINANCE_LAMP.key())
 
 
                 .add(DustBlockRegistry.GLYPH_STONE.key())

@@ -50,6 +50,8 @@ public class DustBlockEntityRegistry
             () -> new BlockEntityType<>(com.mowmaster.dust.Features.Lamps.GrowthLampBlockEntity::new, Set.of(DustBlockRegistry.GROWTH_LAMP.get())));
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Lamps.LovelyLampBlockEntity>> LOVELY_LAMP = BLOCK_ENTITIES.register("lovely_lamp",
             () -> new BlockEntityType<>(com.mowmaster.dust.Features.Lamps.LovelyLampBlockEntity::new, Set.of(DustBlockRegistry.LOVELY_LAMP.get())));
+    public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Lamps.LuminanceLampBlockEntity>> LUMINANCE_LAMP = BLOCK_ENTITIES.register("luminance_lamp",
+            () -> new BlockEntityType<>(com.mowmaster.dust.Features.Lamps.LuminanceLampBlockEntity::new, Set.of(DustBlockRegistry.LUMINANCE_LAMP.get())));
 
     // The Still (Features/Apparatus/still)
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.DustStorage.DustPileBlockEntity>> DUST_PILE = BLOCK_ENTITIES.register("dust_pile",

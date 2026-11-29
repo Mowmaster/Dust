@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "dust:block/luminance_lamp"
+    },
+    "hanging=true": {
+      "model": "dust:block/luminance_lamp_hanging"
+    }
+  }
+}

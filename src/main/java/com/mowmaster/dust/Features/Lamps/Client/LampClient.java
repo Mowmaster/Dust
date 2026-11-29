@@ -37,8 +37,9 @@ public final class LampClient
     // How long a lamp counts as lit after it last reported (ticks)
     private static final long FORGET_AFTER = 10;
 
-    // The lit lamps heard from lately: their colour and the game time they last reported
-    private record Lit(int color, long time) {}
+    // The lit lamps heard from lately: their colour, the game time they last reported, how far their area reaches and
+    // whether it's a column (LampBlockEntity.radius / column)
+    private record Lit(int color, long time, int radius, boolean column) {}
     private static final Map<BlockPos, Lit> LIT = new HashMap<>();
 
     private static float hue;
@@ -53,12 +54,14 @@ public final class LampClient
         Minecraft minecraft = Minecraft.getInstance();
         if (level == null || minecraft.player == null) return;
         BlockPos pos = lamp.getBlockPos();
-        LIT.put(pos, new Lit(lamp.color(), level.getGameTime()));
+        LIT.put(pos, new Lit(lamp.color(), level.getGameTime(), lamp.radius(), lamp.column()));
         Vec3 centre = Vec3.atCenterOf(pos);
         if (minecraft.player.distanceToSqr(centre) > MOTE_DISTANCE * MOTE_DISTANCE) return;
         RandomSource random = level.getRandom();
-        double radius = LampBlockEntity.RADIUS;
-        for (int i = 0; i < 2; i++) {
+        double radius = lamp.radius();
+        // A wider area gets more motes, so it doesn't look emptier
+        int motes = Math.max(2, (int) (2 * radius / LampBlockEntity.RADIUS));
+        for (int i = 0; i < motes; i++) {
             // A point somewhere in the sphere: picked in the cube round it, kept only if it's inside
             double dx = (random.nextDouble() * 2 - 1) * radius, dy = (random.nextDouble() * 2 - 1) * radius, dz = (random.nextDouble() * 2 - 1) * radius;
             if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
@@ -79,10 +82,13 @@ public final class LampClient
         long now = minecraft.level.getGameTime();
         LIT.values().removeIf(lit -> now - lit.time() > FORGET_AFTER || now < lit.time());
         Vec3 eye = minecraft.player.getEyePosition();
-        double reach = LampBlockEntity.RADIUS * LampBlockEntity.RADIUS;
         int red = 0, green = 0, blue = 0, count = 0;
         for (Map.Entry<BlockPos, Lit> entry : LIT.entrySet()) {
-            if (Vec3.atCenterOf(entry.getKey()).distanceToSqr(eye) > reach) continue;
+            Lit lit = entry.getValue();
+            Vec3 centre = Vec3.atCenterOf(entry.getKey());
+            // A column's area: only how far across counts (any height); a sphere's: the straight-line distance
+            double dx = centre.x - eye.x, dy = lit.column() ? 0 : centre.y - eye.y, dz = centre.z - eye.z;
+            if (dx * dx + dy * dy + dz * dz > (double) lit.radius() * lit.radius()) continue;
             int color = entry.getValue().color();
             red += (color >> 16) & 0xFF;
             green += (color >> 8) & 0xFF;

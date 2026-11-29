@@ -221,6 +221,26 @@ public class DustAttachmentTypeRegistry
                     .sync(ByteBufCodecs.VAR_LONG)
                     .build());
 
+    // Life: who may bring a pet's ghost back, when only one may (a charmed creature's charmer: effects/Charm). Saved with it
+    public static final Supplier<AttachmentType<java.util.UUID>> GHOST_KEEPER = ATTACHMENT_TYPES.register("ghost_keeper",
+            () -> AttachmentType.builder(() -> new java.util.UUID(0, 0))
+                    .serialize(net.minecraft.core.UUIDUtil.CODEC.fieldOf("keeper"))
+                    .build());
+
+    // Charm (the Creature + Soul fusion, Features/Spells/effects/Charm): who charmed this creature or player. Saved with it;
+    // it goes when the charm ends
+    public static final Supplier<AttachmentType<java.util.UUID>> CHARMER = ATTACHMENT_TYPES.register("charmer",
+            () -> AttachmentType.builder(() -> new java.util.UUID(0, 0))
+                    .serialize(net.minecraft.core.UUIDUtil.CODEC.fieldOf("charmer"))
+                    .build());
+
+    // Time Warp (the Energy + Warp fusion, Features/Spells/effects/TimeWarp): where a creature or player was, and what they
+    // had, when the warp was cast; they go back to it when it ends. Saved with them
+    public static final Supplier<AttachmentType<com.mowmaster.dust.Features.Spells.effects.TimeWarpSnapshot>> TIME_WARP = ATTACHMENT_TYPES.register("time_warp",
+            () -> AttachmentType.builder(() -> com.mowmaster.dust.Features.Spells.effects.TimeWarpSnapshot.NONE)
+                    .serialize(com.mowmaster.dust.Features.Spells.effects.TimeWarpSnapshot.CODEC.fieldOf("snapshot"))
+                    .build());
+
     // Radiance: who a player has fought and befriended (Features/Spells/radiance/RadianceRelations). Kept on death, and
     // synced to that player only (their client draws the red and green arrows)
     public static final Supplier<AttachmentType<com.mowmaster.dust.Features.Spells.radiance.RadianceRelations>> RADIANCE_RELATIONS = ATTACHMENT_TYPES.register("radiance_relations",

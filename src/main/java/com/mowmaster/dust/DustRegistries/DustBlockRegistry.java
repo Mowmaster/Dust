@@ -140,6 +140,8 @@ public class DustBlockRegistry {
             lampProperties(properties)));
     public static final DeferredBlock<Block> LOVELY_LAMP = registerBlock("lovely_lamp", properties -> new com.mowmaster.dust.Features.Lamps.LovelyLampBlock(
             lampProperties(properties)));
+    public static final DeferredBlock<Block> LUMINANCE_LAMP = registerBlock("luminance_lamp", properties -> new com.mowmaster.dust.Features.Lamps.LuminanceLampBlock(
+            lampProperties(properties)));
 
     private static BlockBehaviour.Properties lampProperties(BlockBehaviour.Properties properties)
     {

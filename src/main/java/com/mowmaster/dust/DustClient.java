@@ -111,6 +111,7 @@ public class DustClient {
         // A Still Pot's labels, and a filtered Dust Chute's element symbol
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.STILL_POT.get(), com.mowmaster.dust.Features.Apparatus.still.Client.StillPotRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_CHUTE.get(), com.mowmaster.dust.Features.Apparatus.still.Client.DustChuteRenderer::new);
+        event.registerBlockEntityRenderer(DustBlockEntityRegistry.LUMINANCE_LAMP.get(), com.mowmaster.dust.Features.Lamps.Client.LuminanceLampRenderer::new);
         // The Dust Separator's turning drum (and its extensions'), and the Dust Mixer's bowl, grate and paddles
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_SEPARATOR.get(), com.mowmaster.dust.Features.Apparatus.separator.Client.DustSeparatorRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_SEPARATOR_EXTENSION.get(), com.mowmaster.dust.Features.Apparatus.separator.Client.DustSeparatorExtensionRenderer::new);

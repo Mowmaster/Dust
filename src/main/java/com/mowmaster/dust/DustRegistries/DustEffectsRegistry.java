@@ -47,6 +47,14 @@ public class DustEffectsRegistry
             .addAttributeModifier(Attributes.STEP_HEIGHT, Identifier.fromNamespaceAndPath(DustReferences.MODID, "effect.rage"), 0.5,
                     AttributeModifier.Operation.ADD_VALUE));
 
+    // Charm (the Creature + Soul fusion, Features/Spells/effects/Charm): on a creature or player, the caster's ally while it
+    // lasts (hearts over its head); on yourself (Alluring), animals near you are friendly and follow you
+    public static final Holder<MobEffect> CHARMED = MOB_EFFECTS.register("charmed", () -> new SpellMobEffect(MobEffectCategory.NEUTRAL, 0xFF6FB5));
+    public static final Holder<MobEffect> ALLURING = MOB_EFFECTS.register("alluring", () -> new SpellMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA3D1));
+    // Time Warp (the Energy + Warp fusion, Features/Spells/effects/TimeWarp): when it ends, for any reason, back to where
+    // and how you were when it was cast
+    public static final Holder<MobEffect> TIME_WARPED = MOB_EFFECTS.register("time_warped", () -> new SpellMobEffect(MobEffectCategory.NEUTRAL, 0x7AE0FF));
+
     // Ice on yourself: puts out fire and keeps it out while it lasts
     public static final Holder<MobEffect> COOLING = MOB_EFFECTS.register("cooling", () -> new TickingMobEffect(MobEffectCategory.BENEFICIAL, 0xA8E4FF, 1,
             (level, entity, amplifier) -> entity.clearFire()));

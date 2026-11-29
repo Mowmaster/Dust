@@ -441,6 +441,7 @@ public class DustProviderModel extends ModelProvider {
     {
         blockModels.createLantern(DustBlockRegistry.GROWTH_LAMP.get());
         blockModels.createLantern(DustBlockRegistry.LOVELY_LAMP.get());
+        blockModels.createLantern(DustBlockRegistry.LUMINANCE_LAMP.get());
     }
 
     private void createDustStorage(BlockModelGenerators blockModels)
