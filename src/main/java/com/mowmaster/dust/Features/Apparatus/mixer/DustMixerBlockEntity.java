@@ -40,7 +40,7 @@ import java.util.Map;
 //   RETURNING  the bowl tips back, and it's OPEN again (what's left over of either element waits for the next batch)
 // A redstone signal stops it: mixing stops (it makes as much as it's mixed so far; the rest of the batch comes out as
 // it went in), it tips out everything it has, and stays tipped (HELD) until the signal goes.
-public class DustMixerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.dust.Features.Guide.GuideAnimated
+public class DustMixerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.mowlib.guide.GuideAnimated
 {
     public static final int SLOT_CAPACITY = 100;
     public static final int MIX_TICKS_PER_DUST = 2;

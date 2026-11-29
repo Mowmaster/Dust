@@ -95,7 +95,7 @@ public class SanctumKeystoneBlockEntity extends BlockEntity
         }
         boolean cleared = true;
         for (BlockPos pos : spawners) {
-            if (level.getBlockEntity(pos) instanceof ArcaneSpawnerBlockEntity spawner && spawner.phase() != ArcaneSpawnerBlock.Phase.COOLDOWN) {
+            if (level.getBlockEntity(pos) instanceof ArcaneSpawnerBlockEntity spawner && spawner.phase() != com.mowmaster.mowlib.spawner.WavePhase.COOLDOWN) {
                 cleared = false;
                 break;
             }

@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.DustRegistries.DustItemRegistry;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
@@ -82,16 +84,16 @@ public class ResearchTransformationBlockEntity extends StationBlockEntity
         return Compounds.of(stack) != null || AlchemicalDust.is(stack);
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         return List.of(
-                StationSlot.ofStack(TransformationLayout.CRYSTAL_AREA, ResearchTransformationBlockEntity::isCrystal, CRYSTAL_LIMIT, () -> crystals, stack -> crystals = stack, this::sync).supply(),
-                StationSlot.ofStack(TransformationLayout.SCROLL_AREA, stack -> !isRunning() && isTransformable(stack), 1,
+                ModelSlot.ofStack(TransformationLayout.CRYSTAL_AREA, ResearchTransformationBlockEntity::isCrystal, CRYSTAL_LIMIT, () -> crystals, stack -> crystals = stack, this::sync).supply(),
+                ModelSlot.ofStack(TransformationLayout.SCROLL_AREA, stack -> !isRunning() && isTransformable(stack), 1,
                         () -> isRunning() ? ItemStack.EMPTY : input, stack -> input = stack, this::sync),
-                StationSlot.output(TransformationLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::outputTaken));
+                ModelSlot.output(TransformationLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::outputTaken));
     }
 
     // ---- starting ----

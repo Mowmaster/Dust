@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 //   Right-click the pad at the back with inert crystals / nether quartz   stocks it (to make element crystals)
 //   Right-click the scroll with a compound or Alchemical Dust             puts one on it
 //   Right-click with a Magical Flint and Steel                            starts it
-//   Left-click the pad / scroll / output                                  takes from it (StationInteractions)
+//   Left-click the pad / scroll / output                                  takes from it (ModelSlotInteractions)
 public class ResearchTransformationBlock extends StationBlock
 {
     public ResearchTransformationBlock(Properties properties)
@@ -65,6 +66,6 @@ public class ResearchTransformationBlock extends StationBlock
             }
             return InteractionResult.SUCCESS;
         }
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 }

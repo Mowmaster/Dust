@@ -1,5 +1,9 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.IModelSlots;
+import com.mowmaster.mowlib.slots.ModelSlotHandler;
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
@@ -24,10 +28,10 @@ import java.util.List;
 import java.util.UUID;
 
 // What every research station (and the Element Replicator) shares: automation.
-//   Hoppers and pipes   from the top: what it works on (StationSlot.Role.INPUT slots)
+//   Hoppers and pipes   from the top: what it works on (ModelSlot.Role.INPUT slots)
 //                       from the sides: what it uses up: paper, bottles, bowls, crystals, nether quartz (SUPPLY slots)
 //                       out the bottom: what it made (OUTPUT slots)
-//                       They reach the station's own slots (StationSlotHandler), so outputs stay on their pads for
+//                       They reach the station's own slots (ModelSlotHandler), so outputs stay on their pads for
 //                       the player until a hopper takes them. MANUAL slots (the Element Replicator's item to copy)
 //                       they don't reach at all.
 //   Starting it         a dispenser firing a Magical Flint and Steel into it, or a fire spell landing on it (a Spell
@@ -37,7 +41,7 @@ import java.util.UUID;
 //   Research            a station started by a player notes its steps in their research. Started by automation, the
 //                       notes go to whoever last put something in it by hand (lastUser), if they're online.
 @EventBusSubscriber(modid = DustReferences.MODID)
-public abstract class StationBlockEntity extends CBSyncedBlockEntity implements IStationSlots
+public abstract class StationBlockEntity extends CBSyncedBlockEntity implements IModelSlots
 {
     // Whether it was powered at the last neighbour update, so only a new pulse counts (saved: a station that stays
     // powered through a reload doesn't count it again)
@@ -45,9 +49,9 @@ public abstract class StationBlockEntity extends CBSyncedBlockEntity implements 
     private @Nullable UUID lastUser;
 
     // What hoppers and pipes reach, by side (see above)
-    private final StationSlotHandler inputs = new StationSlotHandler(this, StationSlot.Role.INPUT);
-    private final StationSlotHandler supplies = new StationSlotHandler(this, StationSlot.Role.SUPPLY);
-    private final StationSlotHandler outputs = new StationSlotHandler(this, StationSlot.Role.OUTPUT);
+    private final ModelSlotHandler inputs = new ModelSlotHandler(this, ModelSlot.Role.INPUT);
+    private final ModelSlotHandler supplies = new ModelSlotHandler(this, ModelSlot.Role.SUPPLY);
+    private final ModelSlotHandler outputs = new ModelSlotHandler(this, ModelSlot.Role.OUTPUT);
     // Items left in the hopper buffers an earlier version had (top_buffer, side_buffer, bottom_buffer): kept until the
     // station is broken, then dropped
     private static final List<String> OLD_BUFFERS = List.of("top_buffer", "side_buffer", "bottom_buffer");
@@ -83,7 +87,7 @@ public abstract class StationBlockEntity extends CBSyncedBlockEntity implements 
         event.registerBlockEntity(Capabilities.Item.BLOCK, type, (station, side) -> station.slotsFor(side));
     }
 
-    public StationSlotHandler slotsFor(@Nullable Direction side)
+    public ModelSlotHandler slotsFor(@Nullable Direction side)
     {
         if (side == Direction.DOWN) return outputs;
         if (side == null || side == Direction.UP) return inputs;
@@ -117,7 +121,14 @@ public abstract class StationBlockEntity extends CBSyncedBlockEntity implements 
         return pulse;
     }
 
-    // Whoever puts something in by hand (StationInteractions)
+    // A player put something into a slot by hand (ModelSlotInteractions.rightClick)
+    @Override
+    public void onInserted(Player player, ModelSlot slot, int moved)
+    {
+        noteUser(player);
+    }
+
+    // Whoever puts something in by hand (ModelSlotInteractions)
     public void noteUser(Player player)
     {
         if (!player.getUUID().equals(lastUser)) {

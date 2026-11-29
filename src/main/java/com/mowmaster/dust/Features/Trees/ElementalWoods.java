@@ -78,8 +78,8 @@ public final class ElementalWoods
                 p -> new WoodBlocks.Stairs(planks.get().defaultBlockState(), p), () -> BlockBehaviour.Properties.ofFullCopy(planks.get()));
         DeferredBlock<WoodBlocks.Slab> slab = DustBlockRegistry.DUSTBLOCKS.registerBlock(id + "_slab",
                 WoodBlocks.Slab::new, () -> BlockBehaviour.Properties.ofFullCopy(planks.get()));
-        DeferredBlock<VerticalSlabBlock> verticalSlab = DustBlockRegistry.DUSTBLOCKS.registerBlock(id + "_vertical_slab",
-                VerticalSlabBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(planks.get()));
+        DeferredBlock<WoodBlocks.VerticalSlab> verticalSlab = DustBlockRegistry.DUSTBLOCKS.registerBlock(id + "_vertical_slab",
+                WoodBlocks.VerticalSlab::new, () -> BlockBehaviour.Properties.ofFullCopy(planks.get()));
         DeferredBlock<WoodBlocks.Fence> fence = block(id + "_fence", p -> new WoodBlocks.Fence(
                 p.mapColor(color).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
         DeferredBlock<WoodBlocks.FenceGate> fenceGate = block(id + "_fence_gate", p -> new WoodBlocks.FenceGate(wood.woodType,

@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import net.minecraft.core.BlockPos;
@@ -39,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 //   Right-click the scroll with anything                sets one on it to separate
 //   Right-click with a Magical Flint and Steel          starts it: the glyph rises off the scroll and spins with the
 //                                                       item, glowing, and dust streams down to the two outputs
-//   Left-click any of them                              takes from it (1, or a stack sneaking); see StationInteractions
+//   Left-click any of them                              takes from it (1, or a stack sneaking); see ModelSlotInteractions
 public class ResearchSeparationBlock extends Block implements EntityBlock
 {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -121,10 +122,10 @@ public class ResearchSeparationBlock extends Block implements EntityBlock
             return InteractionResult.SUCCESS;
         }
 
-        // Anything else goes where it's clicked (StationInteractions: paper on its pad, the item on the scroll)
+        // Anything else goes where it's clicked (ModelSlotInteractions: paper on its pad, the item on the scroll)
         // Blocks go through the Research Crusher first
         if (ResearchInput.refuseBlock(stack, level, pos, player, hit, ResearchSeparationBlockEntity.SCROLL)) return InteractionResult.FAIL;
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // A redstone pulse stirs a station that's being stirred, and never starts one: StationAutomation

@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import com.mowmaster.mowlib.tint.IColorableBlock;
@@ -28,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 //   right-click the bottom sigil with an item           puts it there to be copied (only an item you've fully worked out)
 //   right-click with a Magical Flint and Steel          starts a copy (so do a dispenser firing one, or a fire spell)
 //   right-click with an empty hand                      says what a copy takes (red: the jars nearby are short)
-//   left-click the bottom sigil / the copy on top       takes it (StationInteractions)
+//   left-click the bottom sigil / the copy on top       takes it (ModelSlotInteractions)
 //   right-click with a dye (not on the bottom sigil)    dyes it (MowLib's IColorableBlock): slabs, rails, sigils and posts together
 // Tint indices (the model): 0 the slabs, rails and sigils, 1 the posts; one dye colour for both. The block entity answers
 // them (getTint); MowLib registers the tint sources.
@@ -108,7 +109,7 @@ public class ElementReplicatorBlock extends StationBlock implements IColorableBl
             return InteractionResult.SUCCESS;
         }
         // Onto the bottom sigil if it takes it (a dye there is something to copy); otherwise a dye dyes the replicator
-        InteractionResult result = StationInteractions.rightClick(stack, level, pos, player, hit);
+        InteractionResult result = ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
         if (result != InteractionResult.TRY_WITH_EMPTY_HAND) return result;
         return tryDyeBlock(stack, state, level, pos, player, hit);
     }

@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,7 +62,7 @@ public final class ReplicatorLayout
         return t * t * (3 - 2 * t);
     }
 
-    // Click areas (StationInteractions): the item to copy, on the bottom sigil between the posts (the block's shape has
+    // Click areas (ModelSlotInteractions): the item to copy, on the bottom sigil between the posts (the block's shape has
     // a box there, so clicks into the gap land on it); the copy, on top
     public static final CBPixelBox TEMPLATE_AREA = new CBPixelBox(3.5, 3.9, 3.5, 12.5, 12.1, 12.5);
     public static final CBPixelBox OUTPUT_AREA = new CBPixelBox(2, 14.9, 2, 14, 17, 14);

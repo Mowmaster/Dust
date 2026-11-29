@@ -66,26 +66,11 @@ public class DustFeatureRegistry
     public static final Supplier<StructurePieceType> SANCTUM_PIECE =
             STRUCTURE_PIECES.register("sanctum", () -> com.mowmaster.dust.Features.Sanctums.SanctumPiece::new);
 
-    // Structure processors: the sanctum templates' stand-in blocks swapped for an element's (SanctumProcessor)
-    // Stonecutter: 26.3 registers a processor's codec itself; before, a StructureProcessorType wrapping it
-    //? if >=26.3 {
-    public static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor>> STRUCTURE_PROCESSORS =
-            DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, DustReferences.MODID);
-    public static final Supplier<MapCodec<com.mowmaster.dust.Features.Sanctums.SanctumProcessor>> SANCTUM_PROCESSOR =
-            STRUCTURE_PROCESSORS.register("sanctum", () -> com.mowmaster.dust.Features.Sanctums.SanctumProcessor.CODEC);
-    //?} else {
-    /*public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>> STRUCTURE_PROCESSORS =
-            DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, DustReferences.MODID);
-    public static final Supplier<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<com.mowmaster.dust.Features.Sanctums.SanctumProcessor>> SANCTUM_PROCESSOR =
-            STRUCTURE_PROCESSORS.register("sanctum", () -> () -> com.mowmaster.dust.Features.Sanctums.SanctumProcessor.CODEC);
-    *///?}
-
     public static void register(IEventBus eventBus)
     {
         FEATURE_TYPES.register(eventBus);
         TREE_DECORATORS.register(eventBus);
         STRUCTURE_TYPES.register(eventBus);
         STRUCTURE_PIECES.register(eventBus);
-        STRUCTURE_PROCESSORS.register(eventBus);
     }
 }

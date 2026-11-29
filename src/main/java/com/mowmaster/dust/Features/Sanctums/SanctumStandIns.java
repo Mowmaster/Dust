@@ -1,11 +1,13 @@
 package com.mowmaster.dust.Features.Sanctums;
 
-import com.mojang.serialization.MapCodec;
+import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
 import com.mowmaster.dust.Features.Trees.ElementalWood;
 import com.mowmaster.dust.Features.Trees.ElementalWoods;
 import com.mowmaster.dust.Features.Trees.WoodSet;
-import net.minecraft.core.BlockPos;
+import com.mowmaster.mowlib.structure.StandInProcessor;
+import com.mowmaster.mowlib.structure.StandInSwap;
+import com.mowmaster.mowlib.structure.StandIns;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -14,8 +16,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import org.jspecify.annotations.Nullable;
 
@@ -23,7 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-// Turns a sanctum template's stand-in blocks into its element's (SANCTUMS.md lists them):
+// Turns a sanctum or labyrinth template's stand-in blocks into an element's (SANCTUMS.md lists them):
 //   white concrete        the palette's wall (one in five its second wall block)
 //   light gray concrete   the palette's second wall block
 //   gray concrete         the palette's floor
@@ -33,22 +33,18 @@ import java.util.function.Function;
 //                         gate, button, pressure plate, leaves, and its chest (same facing, shape and so on)
 // Everything else stays as built. Arcane Spawners and Arcane Vaults take the element and start waiting; what the
 // template saved of their block entities and the keystone's (from the world they were built in) is dropped, so they
-// start fresh. The
-// wall choice is seeded by position, so it doesn't change with the chunk being built. Registered as dust:sanctum
-// (DustFeatureRegistry), though only SanctumPiece uses it.
-//? if >=26.3 {
-public class SanctumProcessor implements StructureProcessor
-//?} else {
-/*public class SanctumProcessor extends StructureProcessor
-*///?}
+// start fresh. The wall choice is seeded by position, so it doesn't change with the chunk being built.
+// A MowLib stand-in swap (StandIns, registered as dust:sanctum from Sanctums.init); the variant is the set's id. Templates
+// are placed with processor(set) (MowLib's StandInProcessor, mowlib:stand_in).
+public final class SanctumStandIns implements StandInSwap
 {
-    public static final MapCodec<SanctumProcessor> CODEC = ElementalArmorSet.CODEC.fieldOf("set").xmap(SanctumProcessor::new, processor -> processor.set);
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(DustReferences.MODID, "sanctum");
 
     private final ElementalArmorSet set;
     private final Map<Block, Function<RandomSource, BlockState>> stone = new HashMap<>();
     private final Map<Block, Block> wood;
 
-    public SanctumProcessor(ElementalArmorSet set)
+    private SanctumStandIns(ElementalArmorSet set)
     {
         this.set = set;
         SanctumPalette palette = SanctumPalette.of(set);
@@ -60,6 +56,23 @@ public class SanctumProcessor implements StructureProcessor
         this.wood = woodSwaps(set);
     }
 
+    public static void register()
+    {
+        StandIns.register(ID, variant -> new SanctumStandIns(set(variant)));
+    }
+
+    public static StandInProcessor processor(ElementalArmorSet set)
+    {
+        return StandIns.processor(ID, set.id);
+    }
+
+    // A set by id (Pyreborn if there's none: a piece saved without one)
+    public static ElementalArmorSet set(String id)
+    {
+        for (ElementalArmorSet set : ElementalArmorSet.values()) if (set.id.equals(id)) return set;
+        return ElementalArmorSet.PYREBORN;
+    }
+
     // A concrete, by id (26.3 keeps them in Blocks.CONCRETE, a ColorCollection; 26.1.2 as Blocks.WHITE_CONCRETE and so on)
     private static Block concrete(String color)
     {
@@ -67,17 +80,16 @@ public class SanctumProcessor implements StructureProcessor
     }
 
     @Override
-    public @Nullable StructureBlockInfo process(LevelReader level, BlockPos offset, BlockPos pivot, StructureBlockInfo original, StructureBlockInfo current,
-                                                StructurePlaceSettings settings, @Nullable StructureTemplate template)
+    public @Nullable StructureBlockInfo swap(LevelReader level, StructureBlockInfo current, StructurePlaceSettings settings)
     {
         BlockState state = current.state();
         if (state.is(Sanctums.ARCANE_SPAWNER.get())) {
             return new StructureBlockInfo(current.pos(), state.setValue(ArcaneSpawnerBlock.SET, set)
-                    .setValue(ArcaneSpawnerBlock.PHASE, ArcaneSpawnerBlock.Phase.WAITING), null);
+                    .setValue(ArcaneSpawnerBlock.PHASE, com.mowmaster.mowlib.spawner.WavePhase.WAITING), null);
         }
         if (state.is(Sanctums.ARCANE_VAULT.get())) {
             return new StructureBlockInfo(current.pos(), state.setValue(ArcaneVaultBlock.SET, set)
-                    .setValue(ArcaneVaultBlock.STATE, ArcaneVaultBlock.State.INACTIVE), null);
+                    .setValue(ArcaneVaultBlock.STATE, com.mowmaster.mowlib.vault.VaultPhase.INACTIVE), null);
         }
         if (state.is(Sanctums.SANCTUM_KEYSTONE.get())) return new StructureBlockInfo(current.pos(), state, null);
         Function<RandomSource, BlockState> forStone = stone.get(state.getBlock());
@@ -109,19 +121,4 @@ public class SanctumProcessor implements StructureProcessor
         }
         return swaps;
     }
-
-    // Stonecutter: 26.3's processors give their codec (registered as is); before, a StructureProcessorType wrapping it
-    //? if >=26.3 {
-    @Override
-    public MapCodec<SanctumProcessor> codec()
-    {
-        return CODEC;
-    }
-    //?} else {
-    /*@Override
-    protected net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?> getType()
-    {
-        return com.mowmaster.dust.DustRegistries.DustFeatureRegistry.SANCTUM_PROCESSOR.get();
-    }
-    *///?}
 }

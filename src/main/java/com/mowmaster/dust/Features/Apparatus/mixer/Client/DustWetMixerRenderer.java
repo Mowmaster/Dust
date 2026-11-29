@@ -1,6 +1,6 @@
 package com.mowmaster.dust.Features.Apparatus.mixer.Client;
 
-import com.mowmaster.dust.Features.Guide.Client.GuideContext;
+import com.mowmaster.mowlib.guide.client.GuideContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mowmaster.dust.DustReferences;

@@ -33,7 +33,7 @@ public final class Sanctums
     public static final DeferredBlock<ArcaneSpawnerBlock> ARCANE_SPAWNER = DustBlockRegistry.DUSTBLOCKS.registerBlock("arcane_spawner",
             properties -> new ArcaneSpawnerBlock(properties.mapColor(MapColor.STONE).sound(SoundType.TRIAL_SPAWNER).strength(50.0F, 1200.0F)
                     .noLootTable().noOcclusion()
-                    .lightLevel(state -> state.getValue(ArcaneSpawnerBlock.PHASE) == ArcaneSpawnerBlock.Phase.ACTIVE ? 12 : 4)));
+                    .lightLevel(state -> state.getValue(ArcaneSpawnerBlock.PHASE) == com.mowmaster.mowlib.spawner.WavePhase.ACTIVE ? 12 : 4)));
     public static final DeferredItem<BlockItem> ARCANE_SPAWNER_ITEM = DustItemRegistry.DUSTITEMS.registerItem("arcane_spawner",
             properties -> new BlockItem(ARCANE_SPAWNER.get(), properties.useBlockDescriptionPrefix().rarity(Rarity.RARE)));
     public static final DeferredBlock<ArcaneVaultBlock> ARCANE_VAULT = DustBlockRegistry.DUSTBLOCKS.registerBlock("arcane_vault",
@@ -70,6 +70,10 @@ public final class Sanctums
 
     private Sanctums() {}
 
-    // Loads the class (and so registers everything above) from the mod constructor (Dust)
-    public static void init() {}
+    // Loads the class (and so registers everything above) and registers the stand-in swap (SanctumStandIns), from the mod
+    // constructor (Dust)
+    public static void init()
+    {
+        SanctumStandIns.register();
+    }
 }

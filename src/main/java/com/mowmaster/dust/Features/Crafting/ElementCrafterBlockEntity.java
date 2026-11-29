@@ -6,8 +6,8 @@ import com.mowmaster.dust.DustRegistries.DustRecipeRegistry;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.DustComposition.DustElements;
-import com.mowmaster.dust.Features.Machines.IStationSlots;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.IModelSlots;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
 import com.mowmaster.mowlib.ghost.GhostItem;
 import com.mowmaster.mowlib.storage.StorageInteractions;
@@ -53,7 +53,7 @@ import java.util.Optional;
 //              CBBlockEntityTintSource asks this for each one).
 // What's saved is also what clients get (CBSyncedBlockEntity): the jars for the lid colours, the grid, the ghost and
 // the dye colours.
-public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IStationSlots, ITintHolder
+public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IModelSlots, ITintHolder
 {
     private static final int WHITE = 0xFFFFFF;
 
@@ -72,21 +72,21 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IS
         Arrays.fill(grid, ItemStack.EMPTY);
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
-        List<StationSlot> slots = new ArrayList<>();
+        List<ModelSlot> slots = new ArrayList<>();
         for (int i = 0; i < ElementCrafterLayout.CELLS; i++) {
             final int cell = i;
-            slots.add(StationSlot.ofStack(ElementCrafterLayout.cell(cell), stack -> true, 64,
+            slots.add(ModelSlot.ofStack(ElementCrafterLayout.cell(cell), stack -> true, 64,
                     () -> grid[cell], stack -> grid[cell] = stack, this::gridChanged));
         }
         // The jars take their element's dust; they give nothing back by left-click (that crafts), so contents is empty
         for (int i = 0; i < ElementCrafterLayout.JARS; i++) {
             final int jar = i;
-            slots.add(new StationSlot(ElementCrafterLayout.jar(jar), stack -> canFill(jar, stack),
+            slots.add(new ModelSlot(ElementCrafterLayout.jar(jar), stack -> canFill(jar, stack),
                     (stack, player) -> fill(jar, stack), () -> ItemStack.EMPTY, max -> ItemStack.EMPTY));
         }
         return slots;

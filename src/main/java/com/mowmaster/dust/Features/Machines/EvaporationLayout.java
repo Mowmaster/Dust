@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,7 +19,7 @@ public final class EvaporationLayout
     public static final Vec3 GLYPH_TOP = new Vec3(7.9, 21.2, 8.05);
     public static final double GLYPH_SIZE = 4.5;
 
-    // Click areas (StationInteractions)
+    // Click areas (ModelSlotInteractions)
     public static final CBPixelBox PAPER_AREA = new CBPixelBox(6, 15, 1, 10, 17, 5);
     // Only the top of the pot (its opening): clicking its sides does nothing special
     public static final CBPixelBox POT_AREA = new CBPixelBox(6, 16, 6, 10, 21, 10);

@@ -10,7 +10,7 @@ import com.mowmaster.dust.Features.DustComposition.DustElements;
 import com.mowmaster.dust.Features.DustStorage.DustClouds;
 import com.mowmaster.dust.Features.DustStorage.DustNetwork;
 import com.mowmaster.dust.Features.Machines.Separation;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.Features.Magic.ChunkAura;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,15 +70,15 @@ public class DustSeparatorBlockEntity extends ApparatusBlockEntity implements Se
     public boolean isSpinning() { return spinning; }
 
     @Override
-    protected List<StationSlot> machineSlots()
+    protected List<ModelSlot> machineSlots()
     {
-        return List.of(StationSlot.ofStack(ApparatusLayout.INTAKE, DustSeparatorBlockEntity::accepts, INPUT_LIMIT, () -> input, stack -> input = stack, this::sync));
+        return List.of(ModelSlot.ofStack(ApparatusLayout.INTAKE, DustSeparatorBlockEntity::accepts, INPUT_LIMIT, () -> input, stack -> input = stack, this::sync));
     }
 
     // Hoppers and pipes reach it from its intake side only (the blue crystal, to the left of its front: the right as it
     // was placed); every other side has no slots for them
     @Override
-    public com.mowmaster.dust.Features.Machines.StationSlotHandler slotsFor(@org.jspecify.annotations.Nullable Direction side)
+    public com.mowmaster.mowlib.slots.ModelSlotHandler slotsFor(@org.jspecify.annotations.Nullable Direction side)
     {
         if (side == null || side == intakeSide()) return super.slotsFor(Direction.UP);
         return null;

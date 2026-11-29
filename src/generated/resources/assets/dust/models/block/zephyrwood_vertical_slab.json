@@ -1,5 +1,5 @@
 {
-  "parent": "dust:block/template_vertical_slab",
+  "parent": "mowlib:block/template_vertical_slab",
   "textures": {
     "bottom": "dust:block/zephyrwood_planks",
     "side": "dust:block/zephyrwood_planks",

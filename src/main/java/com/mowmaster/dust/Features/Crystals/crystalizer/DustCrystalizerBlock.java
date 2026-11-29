@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 // The Dust Crystalizer (models/block/station/dust_crystalizer.json): grows crystals of the element dust piped into it
 // (DustCrystalizerBlockEntity).
 //   right-click with an empty hand    takes the crystal (any stage)
-//   left-click the top                also takes it (StationInteractions)
+//   left-click the top                also takes it (ModelSlotInteractions)
 //   comparators                       read the stage, 0-4
 // It's never a redstone source (no isSignalSource / getSignal), so it can't power or lock a hopper under it.
 // Its top counts as a full face (getBlockSupportShape), so the crystals it grows can stand on it.

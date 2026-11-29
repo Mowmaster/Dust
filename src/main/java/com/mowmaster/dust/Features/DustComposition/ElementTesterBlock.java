@@ -3,7 +3,7 @@ package com.mowmaster.dust.Features.DustComposition;
 import com.mowmaster.dust.Features.Machines.AlchemicalDust;
 import com.mowmaster.dust.Features.Machines.Compounds;
 import com.mowmaster.dust.Features.Machines.ProductSource;
-import com.mowmaster.dust.Features.Machines.StationInteractions;
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.Features.Research.ResearchTabs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,7 +46,7 @@ import java.util.Map;
 //   Right-click the plate with an item    (once it has a crystal) puts one on it. From the plate a gauge of lines runs to
 //                                         each crystal, lit by how much of that crystal's element the item is made of;
 //                                         at 100% the crystal sparkles.
-//   Left-click the plate / a crystal      takes the item / that crystal back (see StationInteractions)
+//   Left-click the plate / a crystal      takes the item / that crystal back (see ModelSlotInteractions)
 // The examiner only sees the elements an item is made of directly (blue wool = creature + protection + water: 33%
 // water, nothing else, even with all five primal crystals on). Whoever puts an item on while carrying Research Notes
 // notes what the crystals show, and discovers a crystal's element when the item is all that element.
@@ -106,12 +106,12 @@ public class ElementTesterBlock extends Block implements EntityBlock
 
     // ---- using it ----
 
-    // Crystals and items go where they're clicked (the block entity's slots; StationInteractions also handles
+    // Crystals and items go where they're clicked (the block entity's slots; ModelSlotInteractions also handles
     // left-clicks to take things off)
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // What the crystals show goes into the player's research (DustResearch.noteMeasured)

@@ -258,14 +258,16 @@ public class DustProviderModel extends ModelProvider {
         return (red * 0xE0 / max) << 16 | (green * 0xE0 / max) << 8 | (blue * 0xE0 / max);
     }
 
-    private static final ModelTemplate VERTICAL_SLAB = dustTemplate("template_vertical_slab", TextureSlot.BOTTOM, TextureSlot.TOP, TextureSlot.SIDE);
+    // MowLib's vertical slab template (mowlib:block/template_vertical_slab)
+    private static final ModelTemplate VERTICAL_SLAB = new ModelTemplate(Optional.of(Identifier.fromNamespaceAndPath("mowlib", "block/template_vertical_slab")),
+            Optional.empty(), TextureSlot.BOTTOM, TextureSlot.TOP, TextureSlot.SIDE);
 
     // The elemental woods (Features/Trees), each from its own textures (block/<wood>_log, _log_top, stripped_<wood>_log,
     // _log_top, <wood>_planks, <wood>_leaves, <wood>_sapling; entity/chest/<wood>):
     //   logs, wood, planks, stairs, slabs, fences, gates, buttons, pressure plates: vanilla's models, as for oak
-    //   vertical slabs   models/block/template_vertical_slab.json (the half against the north side) turned to its side,
+    //   vertical slabs   MowLib's mowlib:block/template_vertical_slab (the half against the north side) turned to its side,
     //                    or the planks when double
-    //   chests           a particle-only block (the chest is drawn by Client/ElementalChestRenderer); the item is vanilla's
+    //   chests           a particle-only block (the chest is drawn by MowLib's BlockTexturedChestRenderer); the item is vanilla's
     //                    chest item model with the wood's chest texture
     //   leaves           vanilla's leaves model (no tint: the texture is coloured); saplings a cross, potted too
     //   fruit pods       models/block/fruit/fruit_{hanging,side}_stage<age>.json (hand-made), turned to the trunk they
@@ -289,7 +291,7 @@ public class DustProviderModel extends ModelProvider {
             MultiVariant halfVariant = BlockModelGenerators.plainVariant(half);
             MultiVariant full = BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(planks));
             blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(set.verticalSlab().get()).with(
-                    PropertyDispatch.initial(com.mowmaster.dust.Features.Trees.VerticalSlabBlock.FACING, com.mowmaster.dust.Features.Trees.VerticalSlabBlock.DOUBLE)
+                    PropertyDispatch.initial(com.mowmaster.mowlib.block.VerticalSlabBlock.FACING, com.mowmaster.mowlib.block.VerticalSlabBlock.DOUBLE)
                             .generate((facing, isDouble) -> isDouble ? full : switch (facing) {
                                 case EAST -> halfVariant.with(BlockModelGenerators.Y_ROT_90).with(BlockModelGenerators.UV_LOCK);
                                 case SOUTH -> halfVariant.with(BlockModelGenerators.Y_ROT_180).with(BlockModelGenerators.UV_LOCK);

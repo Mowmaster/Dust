@@ -100,30 +100,18 @@ public final class DustConfig
     // A worldgen rarity, safe to read before the config has loaded (its default then)
     public static int rarity(ModConfigSpec.IntValue value)
     {
-        try {
-            return Math.max(1, value.get());
-        } catch (IllegalStateException notLoaded) {
-            return Math.max(1, value.getDefault());
-        }
+        return Math.max(1, com.mowmaster.mowlib.util.SafeConfig.get(value));
     }
 
     // A setting read where the config may not have loaded yet (worldgen, the aura's first ticks): its default then
     public static boolean flag(ModConfigSpec.BooleanValue value)
     {
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return value.getDefault();
-        }
+        return com.mowmaster.mowlib.util.SafeConfig.get(value);
     }
 
     public static double number(ModConfigSpec.DoubleValue value)
     {
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return value.getDefault();
-        }
+        return com.mowmaster.mowlib.util.SafeConfig.get(value);
     }
 
     private DustConfig() {}

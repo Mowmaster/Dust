@@ -8,9 +8,11 @@ The labyrinths behind the sanctums' portals are built from templates too: an ent
 cell of the maze, corridors and an arena (see [Labyrinth templates](#labyrinth-templates) at the end). They use the
 same stand-in blocks, data markers and structure void as sanctums.
 
-The code is in `com.mowmaster.dust.Features.Sanctums` (`TemplateScan` reads a template, `SanctumTemplates` finds a
-sanctum's parts, `SanctumProcessor` swaps the blocks, `SanctumPiece` places it, `SanctumStructure` picks where) and
-`com.mowmaster.dust.Features.Labyrinth` (`LabyrinthBuilder`).
+The code is in `com.mowmaster.dust.Features.Sanctums` (`SanctumTemplates` finds a sanctum's parts, `SanctumStandIns`
+swaps the blocks, `SanctumPiece` places it, `SanctumStructure` picks where) and `com.mowmaster.dust.Features.Labyrinth`
+(`LabyrinthBuilder`). The template mechanics are MowLib's (`com.mowmaster.mowlib.structure`): `TemplateScan` reads a
+template, `StandInProcessor` (with a swap registered in `StandIns`) swaps its blocks, `StandInTemplatePiece` builds it
+as worldgen, and `LiveTemplates` places rooms, tiles corridors and cuts doorways in a live level.
 
 ## Where templates go, and their names
 

@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import net.minecraft.core.BlockPos;
@@ -39,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 //   Right-click with a Magical Flint and Steel      starts it: the glyph spins over the pot
 //   Right-click the pot (while it's going)          stirs: one full turn of the spoon per element in the item; then the
 //                                                   glyph sinks into the pot and the solids stream to the output pad
-//   Left-click the pot / paper / output             takes from it (StationInteractions)
+//   Left-click the pot / paper / output             takes from it (ModelSlotInteractions)
 public class ResearchEvaporationBlock extends Block implements EntityBlock
 {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -122,13 +123,13 @@ public class ResearchEvaporationBlock extends Block implements EntityBlock
             return InteractionResult.SUCCESS;
         }
         // While it's going, the pot is for stirring, whatever's in hand
-        if (table.isStirring() && StationInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
+        if (table.isStirring() && ModelSlotInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
             if (!level.isClientSide()) table.stir(level);
             return InteractionResult.SUCCESS;
         }
         // Blocks go through the Research Crusher first
         if (ResearchInput.refuseBlock(stack, level, pos, player, hit, EvaporationLayout.POT_AREA)) return InteractionResult.FAIL;
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // Empty-handed: stirring
@@ -136,7 +137,7 @@ public class ResearchEvaporationBlock extends Block implements EntityBlock
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
     {
         if (!(level.getBlockEntity(pos) instanceof ResearchEvaporationBlockEntity table) || !table.isStirring()
-                || !StationInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
+                || !ModelSlotInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) table.stir(level);

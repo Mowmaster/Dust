@@ -20,7 +20,7 @@ public class DustTubeTint implements BlockTintSource
     @Override
     public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos)
     {
-        if (level instanceof com.mowmaster.dust.Features.Guide.Client.GuideSceneBlocks) return 0xFFFFFFFF;
+        if (level instanceof com.mowmaster.mowlib.guide.client.GuideSceneBlocks) return 0xFFFFFFFF;
         return 0xFF000000 | DustTubeFlows.colorAt(pos);
     }
 }

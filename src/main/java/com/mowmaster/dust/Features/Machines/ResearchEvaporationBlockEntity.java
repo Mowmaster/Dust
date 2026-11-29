@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustComposition;
 import com.mowmaster.dust.Features.DustComposition.DustCompositions;
@@ -93,17 +95,17 @@ public class ResearchEvaporationBlockEntity extends StationBlockEntity
         return boiling.isEmpty() ? -1 : new DustComposition(boiling).color();
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         return List.of(
-                StationSlot.ofStack(EvaporationLayout.PAPER_AREA, stack -> stack.is(Items.PAPER), PAPER_LIMIT, () -> paper, stack -> paper = stack, this::sync).supply(),
+                ModelSlot.ofStack(EvaporationLayout.PAPER_AREA, stack -> stack.is(Items.PAPER), PAPER_LIMIT, () -> paper, stack -> paper = stack, this::sync).supply(),
                 // Into the pot: one, and it stays while it's being worked
-                StationSlot.ofStack(EvaporationLayout.POT_AREA, stack -> phase == Phase.IDLE && ResearchInput.accepts(stack), 1,
+                ModelSlot.ofStack(EvaporationLayout.POT_AREA, stack -> phase == Phase.IDLE && ResearchInput.accepts(stack), 1,
                         () -> phase == Phase.IDLE ? input : ItemStack.EMPTY, stack -> input = stack, this::sync),
-                StationSlot.output(EvaporationLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
+                ModelSlot.output(EvaporationLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
     }
 
     // ---- starting and stirring (ResearchEvaporationBlock) ----

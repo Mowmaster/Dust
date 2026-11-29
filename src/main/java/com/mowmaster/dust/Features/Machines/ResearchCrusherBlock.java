@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -95,11 +96,11 @@ public class ResearchCrusherBlock extends Block implements EntityBlock
         return (BlockEntityTicker<T>) ticker;
     }
 
-    // Blocks go into the funnel; everything else as usual (StationInteractions also handles left-clicks to take out)
+    // Blocks go into the funnel; everything else as usual (ModelSlotInteractions also handles left-clicks to take out)
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // While crushing: bits of the block fly off where the wheels bite (its own break particles)

@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 //              one, two of the other)
 //   DRAINING   it drains out of the Dust Chutes on its sides (DRAIN_RATE a chute every DRAIN_TICKS; a filtered chute only
 //              lets out its element), waiting while there's no chute for one; empty, it fills again
-public class DustCentrifugeBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.dust.Features.Guide.GuideAnimated
+public class DustCentrifugeBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.mowlib.guide.GuideAnimated
 {
     public static final int CAPACITY = 100;
     public static final int SPIN_UP_TICKS = 30;

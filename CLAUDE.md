@@ -4,10 +4,10 @@ Minecraft 26.3 (NeoForge 26.3.0.94, the main version) and 26.1.2 (NeoForge 26.1.
 - This mod depends on MowLib (mod id `mowlib`, package `com.mowmaster.mowlib`), bundled with Jar-in-Jar from
   mavenLocal. MowLib is published once per Minecraft version, as `com.mowmaster.mowlib:mowlib-<minecraft version>`
   (`mowlib-26.3`, `mowlib-26.1.2`); build.gradle asks for `name: "mowlib-${minecraft_version}"`, range
-  `[0.0.5,1.0.0)`. Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is the
+  `[0.0.6,1.0.0)` (prefer `0.0.6`). Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is the
   tag matching `prefer` in build.gradle.
 - MowLib builds for 26.3 and 26.1.2 from one set of sources (Stonecutter; see "Versions (Stonecutter)" in its
-  CLAUDE.md). This mod is still 26.3 only. Some MowLib features run older code on 26.1.2 (its CHANGELOG lists them).
+  CLAUDE.md), as this mod does. Some MowLib features run older code on 26.1.2 (its CHANGELOG lists them).
 - When updating MowLib, read the "Check" lines in its CHANGELOG.md for every version since the one this mod used, and
   check this mod for each.
 - Before writing a shared system (tinting, storage, filters, transport, paging, knapping, bonus drops, tooltips,
@@ -15,6 +15,12 @@ Minecraft 26.3 (NeoForge 26.3.0.94, the main version) and 26.1.2 (NeoForge 26.1.
 - Never edit MowLib or send MowLib files from this project. If MowLib doesn't have something, make it here or
   override MowLib's class here; add the idea to "MowLib TODO" below as a suggestion only.
 - MowLib's CLAUDE.md lists what it contains and its rules.
+- MowLib systems this mod uses (0.0.6): transport / storage (`StorageInteractions`, `TransportTypes`), tinting,
+  `CBSyncedBlockEntity`, `ISpinningItemHolder` + `SpinningItemRenderer`, guides (`guide/`: scenes in
+  `assets/dust/guides/`), model slots (`slots/`), `TimedOutlines`, the structure kit (`structure/`), instanced dungeons
+  (`dungeon/`), tiered loot and loot bags (`loot/`), the wave spawner (`spawner/`), the key vault (`vault/`),
+  `VerticalSlabBlock` / `Flammable`, `ITexturedChest` + `BlockTexturedChestRenderer`, `CarriesBlock` +
+  `CarriedBlockRenderer`, `SafeConfig`. Changes for each MowLib update: `CHANGELOG.md`.
 - Code moving into MowLib (a `mowlib-from-dust.zip` extraction) must compile for 26.1.2 as well as 26.3. When it uses
   an API that differs between them, say so in the extraction's NOTES.md and give the 26.1.2 version if known, so the
   MowLib session can add a version comment. MowLib's CLAUDE.md lists the differences it already handles.
@@ -65,37 +71,19 @@ Minecraft 26.3 (NeoForge 26.3.0.94, the main version) and 26.1.2 (NeoForge 26.1.
 instant-effect potions are only researched when drunk (not splash/lingering).
 
 ## MowLib TODO
-- Suggestion: a generic timed block-outline API in MowLib (outline a list of positions in given colours for N ticks,
-  not tied to `ILinkable`). `LinkOutlines` drops anything that isn't an `ILinkable`, so Dust draws its own for the
-  Spell Pylon's line highlight (`Features/Spells/Client/PylonLineOutlines`).
+- Moved to MowLib (the extraction in this repo's history, "To_Mowlib"): the guide system (`mowlib.guide`), model slots
+  (`mowlib.slots`: `ModelSlot`, `IModelSlots`, `ModelSlotHandler`, `ModelSlotInteractions`, used by every station),
+  `client/TimedOutlines`, `block/Flammable`, `block/VerticalSlabBlock`, `block/ITexturedChest` +
+  `client/BlockTexturedChestRenderer`, `display/CarriesBlock` + `client/CarriedBlockRenderer`, `util/SafeConfig`; the
+  structure kit (`mowlib.structure`: `TemplateScan`, `Build`, `StandInProcessor` + `StandIns` (Dust's swap:
+  `SanctumStandIns`), `StandInTemplatePiece` (`SanctumPiece`), `LiveTemplates` (`LabyrinthBuilder`)); the instanced-dungeon
+  kit (`mowlib.dungeon`: `Dungeon`, `Dungeons`, `DungeonRun`, `DungeonData`, `DungeonGrid`, `ReturnPoint`,
+  `KeptInventory`; Dust's side: `Labyrinth.LabyrinthDungeon`, `LabyrinthInstance`, `LabyrinthData`); tiered loot
+  (`mowlib.loot`: `LootTier`, `TieredLoot`, `LootBagItem`; used by `LootBags`, `VaultLoot`); the wave spawner
+  (`mowlib.spawner`: `WaveSpawnerBlockEntity`, `WavePhase`; `ArcaneSpawnerBlockEntity`) and the key vault
+  (`mowlib.vault`: `KeyVaultBlockEntity`, `VaultPhase`; `ArcaneVaultBlockEntity`). Use those; don't bring copies back.
 - Suggestion: a generic block-network walker in MowLib for pipes and tubes: from an origin, walk connected blocks
   breadth-first (a "joined on this side" test), collect the endpoints that hold something (with distance and path),
   remember the result per origin until a network block is placed or removed, and send a "flowed along this path"
   particle message. Dust's Glass Dust Tubes do this for element dust (`Features/DustStorage/DustNetwork`,
   `DustTubeFlow`); other mods' pipes would need the same.
-- Suggestion: a wood-set kit in MowLib for mods adding woods: `Flammable` (vanilla's wood fire odds for modded blocks;
-  `FireBlock`'s table is private and NeoForge's defaults only read it), a `VerticalSlabBlock` with its template model,
-  and a chest renderer that takes its texture from the block, so one block entity type serves every wood's chest.
-  Dust has these in `Features/Trees` (`Flammable`, `VerticalSlabBlock`, `Client/ElementalChestRenderer`).
-- Suggestion: move the guide system (`Features/Guide`: scenes as JSON or code, the hold-G viewer, `RegisterGuidesEvent`)
-  into MowLib, so any mod can add guides without depending on Dust. Its only Dust ties are the mod id on its event
-  subscribers and its `guide.dust.*` / `key.dust.guide` lang keys. Format and API: `GUIDES.md`.
-- Suggestion: an instanced-dungeon kit in MowLib: runs built in slots (regions) of one shared dimension and reused
-  once cleared, a player return point (respawn there on death via `PlayerRespawnPositionEvent`), keep-inventory for
-  deaths inside, unbreakable walls with temporary breaks elsewhere, and cleanup of a closed run's entities. Dust has
-  this in `Features/Labyrinth` (`Labyrinth`, `LabyrinthData`, `LabyrinthInstance`).
-- Suggestion: a loot-bag kit in MowLib: a bag item carrying a level, rolls by weighted rarity tier (weights scaling with
-  the level), chat/broadcast for rare finds, and a datapack loot table overriding the built-in rolls. Dust:
-  `Features/Bosses/LootBags`, `LootBagItem`.
-- Suggestion: a wave spawner in MowLib (trial-spawner-like: wakes for nearby players, waves scaled by a player stat,
-  a reward per fighter, then a cooldown). Dust: `Features/Sanctums/ArcaneSpawnerBlockEntity`.
-- Suggestion: a key vault in MowLib (trial-vault-like: a key item opens it once per player, the loot rolled for that
-  player and given out one item at a time, a glimpse of the loot turning inside, a reset). Dust:
-  `Features/Sanctums/ArcaneVaultBlockEntity`, `VaultLoot`.
-- Suggestion: a structure-template kit in MowLib: reading a template's data markers, air and special blocks once
-  (cached by its palette, so a structure block saving over it is noticed) with numbered variants, a stand-in block
-  swap processor (26.3 registers a processor's codec, 26.1.2 a StructureProcessorType), 26.1.2 reading templates saved
-  by 26.3 (block states `id`/`properties` back to `Name`/`Properties`), and building from templates in a live level
-  (rooms on a grid, corridors tiled between them, doorways cut through the walls). Dust: `Features/Sanctums`
-  (`TemplateScan`, `SanctumTemplates`, `SanctumProcessor`, `SanctumPiece`), `Features/Labyrinth/LabyrinthBuilder`; how
-  to make templates: `SANCTUMS.md`.

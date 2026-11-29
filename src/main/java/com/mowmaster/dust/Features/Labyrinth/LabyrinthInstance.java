@@ -3,44 +3,27 @@ package com.mowmaster.dust.Features.Labyrinth;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
+import com.mowmaster.mowlib.dungeon.DungeonRun;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
-// One labyrinth run: its slot (which region of the labyrinth dimension it's built in: Labyrinth.origin), a run number
-// (never reused, unlike slots), its element and Archon level, the seed it was built from, and its state:
+// One labyrinth run (MowLib's DungeonRun: its slot, run number, seed, state, what was built, the boss, where players
+// arrive, the arena; its entrance is the sanctum keystone it was entered from), with its element and Archon level.
 //   OPEN      built, players exploring; the Archon wakes when one reaches its arena
 //   BOSS      the Archon is fighting
 //   COMPLETE  the Archon is beaten (an exit portal stands in the arena)
 //   CLOSED    everyone left: the region is free, and gets cleared and rebuilt for the next run that takes its slot
-// The builder records what it built (LabyrinthBuilder): the inside of every room and corridor (interiors: the blocks
-// round them are its walls, which can't be broken), where players arrive (spawn, facing spawnYaw), the arena and where
-// the Archon wakes, the maze's rooms (LabyrinthRoom) and the seal over the arena's way in (arenaDoor: open once every
-// Herald has fallen). Blocks players place are noted (placed), so they can take them back.
-public final class LabyrinthInstance
+// The builder (LabyrinthBuilder) also records the maze's rooms (LabyrinthRoom) and the seal over the arena's way in
+// (arenaDoor: open once every Herald has fallen).
+public final class LabyrinthInstance extends DungeonRun
 {
-    public enum State implements StringRepresentable
-    {
-        OPEN, BOSS, COMPLETE, CLOSED;
-
-        public static final Codec<State> CODEC = StringRepresentable.fromEnum(State::values);
-
-        @Override
-        public String getSerializedName()
-        {
-            return name().toLowerCase(java.util.Locale.ROOT);
-        }
-    }
-
     public static final Codec<LabyrinthInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("slot").forGetter(run -> run.slot),
             Codec.LONG.fieldOf("run").forGetter(run -> run.run),
@@ -52,7 +35,7 @@ public final class LabyrinthInstance
             BoundingBox.CODEC.listOf().optionalFieldOf("interiors", List.of()).forGetter(run -> run.interiors),
             Codec.LONG.listOf().optionalFieldOf("placed", List.of()).forGetter(run -> List.copyOf(run.placed)),
             UUIDUtil.CODEC.optionalFieldOf("boss").forGetter(run -> Optional.ofNullable(run.boss)),
-            GlobalPos.CODEC.optionalFieldOf("keystone").forGetter(run -> Optional.ofNullable(run.keystone)),
+            GlobalPos.CODEC.optionalFieldOf("keystone").forGetter(run -> Optional.ofNullable(run.entrance)),
             BlockPos.CODEC.optionalFieldOf("spawn", BlockPos.ZERO).forGetter(run -> run.spawn),
             Codec.FLOAT.optionalFieldOf("spawn_yaw", 0.0F).forGetter(run -> run.spawnYaw),
             BoundingBox.CODEC.optionalFieldOf("arena").forGetter(run -> Optional.ofNullable(run.arena)),
@@ -72,33 +55,17 @@ public final class LabyrinthInstance
         ).apply(instance, Progress::new));
     }
 
-    public final int slot;
-    public final long run;
     public final ElementalArmorSet set;
     public final int bossLevel;
-    public final long seed;
-    State state;
-    long lastOccupied;
-    final List<BoundingBox> interiors = new ArrayList<>();
-    final Set<Long> placed = new HashSet<>();
-    UUID boss;
-    GlobalPos keystone;
-    BlockPos spawn = BlockPos.ZERO;
-    float spawnYaw;
-    BoundingBox arena;
-    BlockPos bossSpawn = BlockPos.ZERO;
     final List<LabyrinthRoom> rooms = new ArrayList<>();
     BoundingBox arenaDoor;
     boolean arenaOpen = true;
 
     LabyrinthInstance(int slot, long run, ElementalArmorSet set, int bossLevel, long seed)
     {
-        this.slot = slot;
-        this.run = run;
+        super(slot, run, seed);
         this.set = set;
         this.bossLevel = bossLevel;
-        this.seed = seed;
-        this.state = State.OPEN;
     }
 
     private LabyrinthInstance(int slot, long run, ElementalArmorSet set, int bossLevel, long seed, State state, long lastOccupied,
@@ -111,7 +78,7 @@ public final class LabyrinthInstance
         this.interiors.addAll(interiors);
         this.placed.addAll(placed);
         this.boss = boss.orElse(null);
-        this.keystone = keystone.orElse(null);
+        this.entrance = keystone.orElse(null);
         this.spawn = spawn;
         this.spawnYaw = spawnYaw;
         this.arena = arena.orElse(null);
@@ -133,28 +100,8 @@ public final class LabyrinthInstance
         return null;
     }
 
-    public State state()
-    {
-        return state;
-    }
-
     public BlockPos origin()
     {
         return Labyrinth.origin(slot);
-    }
-
-    // Whether pos is in one of its rooms or corridors (not their walls)
-    public boolean inside(BlockPos pos)
-    {
-        for (BoundingBox box : interiors) if (box.isInside(pos)) return true;
-        return false;
-    }
-
-    // Whether pos is part of the walls, floors or ceilings round its rooms (they can't be broken)
-    public boolean isShell(BlockPos pos)
-    {
-        if (inside(pos)) return false;
-        for (BoundingBox box : interiors) if (box.inflatedBy(1).isInside(pos)) return true;
-        return false;
     }
 }

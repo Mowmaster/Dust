@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustComposition;
 import com.mowmaster.dust.Features.DustComposition.DustCompositions;
@@ -101,19 +103,19 @@ public class ResearchDistillationBlockEntity extends StationBlockEntity
         return over == null ? -1 : over.color();
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         return List.of(
-                StationSlot.ofStack(DistillationLayout.BOTTLE_AREA, stack -> stack.is(Items.GLASS_BOTTLE), CONTAINER_LIMIT, () -> bottles, stack -> bottles = stack, this::sync).supply(),
-                StationSlot.ofStack(DistillationLayout.BOWL_AREA, stack -> stack.is(Items.BOWL), CONTAINER_LIMIT, () -> bowls, stack -> bowls = stack, this::sync).supply(),
-                StationSlot.ofStack(DistillationLayout.PAPER_AREA, stack -> stack.is(Items.PAPER), CONTAINER_LIMIT, () -> paper, stack -> paper = stack, this::sync).supply(),
-                StationSlot.ofStack(DistillationLayout.FLASK_AREA, stack -> !isRunning() && ResearchInput.accepts(stack), 1, () -> isRunning() ? ItemStack.EMPTY : input, stack -> input = stack, this::sync),
-                StationSlot.output(DistillationLayout.SOOT_OUTPUT_AREA, () -> sootOut, stack -> sootOut = stack, this::sync),
-                StationSlot.output(DistillationLayout.FLASK_OUTPUT_AREA, () -> flaskOut, stack -> flaskOut = stack, this::sync),
-                StationSlot.output(DistillationLayout.JAR_OUTPUT_AREA, () -> jarOut, stack -> jarOut = stack, this::sync));
+                ModelSlot.ofStack(DistillationLayout.BOTTLE_AREA, stack -> stack.is(Items.GLASS_BOTTLE), CONTAINER_LIMIT, () -> bottles, stack -> bottles = stack, this::sync).supply(),
+                ModelSlot.ofStack(DistillationLayout.BOWL_AREA, stack -> stack.is(Items.BOWL), CONTAINER_LIMIT, () -> bowls, stack -> bowls = stack, this::sync).supply(),
+                ModelSlot.ofStack(DistillationLayout.PAPER_AREA, stack -> stack.is(Items.PAPER), CONTAINER_LIMIT, () -> paper, stack -> paper = stack, this::sync).supply(),
+                ModelSlot.ofStack(DistillationLayout.FLASK_AREA, stack -> !isRunning() && ResearchInput.accepts(stack), 1, () -> isRunning() ? ItemStack.EMPTY : input, stack -> input = stack, this::sync),
+                ModelSlot.output(DistillationLayout.SOOT_OUTPUT_AREA, () -> sootOut, stack -> sootOut = stack, this::sync),
+                ModelSlot.output(DistillationLayout.FLASK_OUTPUT_AREA, () -> flaskOut, stack -> flaskOut = stack, this::sync),
+                ModelSlot.output(DistillationLayout.JAR_OUTPUT_AREA, () -> jarOut, stack -> jarOut = stack, this::sync));
     }
 
     // ---- starting ----

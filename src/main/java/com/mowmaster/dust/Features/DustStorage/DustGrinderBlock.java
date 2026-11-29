@@ -1,7 +1,7 @@
 package com.mowmaster.dust.Features.DustStorage;
 
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
-import com.mowmaster.dust.Features.Machines.StationInteractions;
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -78,7 +78,7 @@ public class DustGrinderBlock extends Block implements EntityBlock, DustTubeConn
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // Turns the top once

@@ -22,7 +22,7 @@ public record WoodSet(
         DeferredBlock<WoodBlocks.Planks> planks,
         DeferredBlock<WoodBlocks.Stairs> stairs,
         DeferredBlock<WoodBlocks.Slab> slab,
-        DeferredBlock<VerticalSlabBlock> verticalSlab,
+        DeferredBlock<WoodBlocks.VerticalSlab> verticalSlab,
         DeferredBlock<WoodBlocks.Fence> fence,
         DeferredBlock<WoodBlocks.FenceGate> fenceGate,
         DeferredBlock<ButtonBlock> button,

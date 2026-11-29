@@ -1,29 +1,28 @@
 package com.mowmaster.dust.Features.Bosses;
 
+import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
+import com.mowmaster.dust.DustReferences;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
 
-import java.util.function.Consumer;
-
-// An Archon's loot bag (LootBags): right-click to open one, sneak and right-click to open the whole stack. Its level
-// (the Archon's) is in its dust:loot_bag_level data, so bags of different levels don't stack.
-public class LootBagItem extends Item
+// An Archon's loot bag (LootBags; MowLib's LootBagItem): right-click to open one, sneak and right-click to open the whole
+// stack. Its level (the Archon's) is in its dust:loot_bag_level data, so bags of different levels don't stack.
+// A datapack can replace a set's bag with a loot table: MowLib looks for it first (lootTable) and only calls open (Dust's
+// own rolls) when there's none. Dust keeps its documented path, data/dust/loot_table/loot_bags/<set>.json, rather than
+// MowLib's default loot_bags/<item path> (which would be loot_bags/<set>_loot_bag).
+public class LootBagItem extends com.mowmaster.mowlib.loot.LootBagItem
 {
     private final ElementalArmorSet set;
 
     public LootBagItem(ElementalArmorSet set, Properties properties)
     {
-        super(properties);
+        super(properties, DustComponentDataRegistry.LOOT_BAG_LEVEL);
         this.set = set;
     }
 
@@ -33,25 +32,27 @@ public class LootBagItem extends Item
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand)
+    protected void open(ServerLevel level, Player player, ItemStack bag, int bagLevel)
     {
-        ItemStack stack = player.getItemInHand(hand);
-        if (level instanceof ServerLevel server) {
-            int bagLevel = LootBags.level(stack);
-            int count = player.isShiftKeyDown() ? stack.getCount() : 1;
-            for (int i = 0; i < count && !stack.isEmpty(); i++) {
-                stack.consume(1, player);
-                LootBags.open(server, player, set, bagLevel);
-            }
-        }
-        return InteractionResult.SUCCESS;
+        LootBags.open(level, player, set, bagLevel);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag)
+    protected ResourceKey<LootTable> lootTable(ItemStack bag)
     {
-        super.appendHoverText(stack, context, display, builder, flag);
-        builder.accept(Component.translatable("dust.loot_bag.level", LootBags.level(stack)).withStyle(ChatFormatting.GOLD));
-        builder.accept(Component.translatable("dust.loot_bag.open").withStyle(ChatFormatting.GRAY));
+        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(DustReferences.MODID, "loot_bags/" + set.id));
+    }
+
+    // A table's Epic and Legendary finds are told to everyone, as Dust's own rolls are
+    @Override
+    protected String broadcastKey()
+    {
+        return "dust.loot_bag.broadcast";
+    }
+
+    @Override
+    protected String levelKey()
+    {
+        return "dust.loot_bag.level";
     }
 }

@@ -4,8 +4,10 @@ import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
 import com.mowmaster.dust.Features.Bosses.LootBags;
 import com.mowmaster.dust.Features.Magic.PlayerMagicHelper;
+import com.mowmaster.mowlib.loot.LootTier;
+import com.mowmaster.mowlib.loot.TieredLoot;
+import com.mowmaster.mowlib.loot.TieredLoot.Reward;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -40,35 +42,28 @@ public final class VaultLoot
     private VaultLoot() {}
 
     // The loot for this player, in the order it comes out
-    public static List<LootBags.Reward> roll(ServerLevel level, Player player, ElementalArmorSet set, ItemStack key, Vec3 at)
+    public static List<Reward> roll(ServerLevel level, Player player, ElementalArmorSet set, ItemStack key, Vec3 at)
     {
         int magic = PlayerMagicHelper.magicLevel(player);
         RandomSource random = player.getRandom();
-        List<LootBags.Reward> rewards = new ArrayList<>();
+        List<Reward> rewards = new ArrayList<>();
         ResourceKey<LootTable> tableKey = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(DustReferences.MODID, "vaults/" + set.id));
-        LootTable table = level.getServer().reloadableRegistries().getLootTable(tableKey);
-        if (table != LootTable.EMPTY) {
-            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, at).withParameter(LootContextParams.THIS_ENTITY, player)
-                    .withParameter(LootContextParams.TOOL, key).withLuck(magic).create(LootContextParamSets.VAULT);
-            for (ItemStack stack : table.getRandomItems(params)) if (!stack.isEmpty()) rewards.add(new LootBags.Reward(LootBags.Tier.of(stack), stack));
-            return rewards;
-        }
-        int rolls = Math.min(MAX_ROLLS, ROLLS + magic / LEVELS_PER_ROLL);
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, at).withParameter(LootContextParams.THIS_ENTITY, player)
+                .withParameter(LootContextParams.TOOL, key).withLuck(magic).create(LootContextParamSets.VAULT);
+        List<Reward> fromTable = TieredLoot.fromTable(level, tableKey, params);
+        if (fromTable != null) return fromTable;
+        int rolls = TieredLoot.rolls(magic, ROLLS, LEVELS_PER_ROLL, MAX_ROLLS);
         for (int i = 0; i < rolls; i++) {
-            LootBags.Tier tier = LootBags.rollTier(random, magic + LEVEL_BONUS);
-            rewards.add(new LootBags.Reward(tier, item(tier, set, random)));
+            LootTier tier = LootBags.rollTier(random, magic + LEVEL_BONUS);
+            rewards.add(new Reward(tier, item(tier, set, random)));
         }
         return rewards;
     }
 
     // Tells everyone about the Epic and Legendary things in it
-    public static void announce(ServerLevel level, Player player, List<LootBags.Reward> rewards)
+    public static void announce(ServerLevel level, Player player, List<Reward> rewards)
     {
-        for (LootBags.Reward reward : rewards) {
-            if (reward.tier().ordinal() < LootBags.Tier.EPIC.ordinal()) continue;
-            level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("dust.vault.broadcast", player.getDisplayName(),
-                    reward.stack().getHoverName().copy().withStyle(reward.tier().color), reward.tier().label()), false);
-        }
+        TieredLoot.announce(level, player, rewards, "dust.vault.broadcast", LootTier.EPIC);
     }
 
     // Something a vault of this set might hold, one of it: what turns inside while someone who can open it is near
@@ -79,14 +74,14 @@ public final class VaultLoot
         return stack;
     }
 
-    private static ItemStack item(LootBags.Tier tier, ElementalArmorSet set, RandomSource random)
+    private static ItemStack item(LootTier tier, ElementalArmorSet set, RandomSource random)
     {
         return random.nextInt(3) < 2 ? LootBags.roll(tier, set, random) : treasure(tier, random);
     }
 
     // Treasure of each tier: ingots and emeralds; diamonds, pearls and golden apples; netherite scrap; a totem or an
     // enchanted golden apple; netherite
-    private static ItemStack treasure(LootBags.Tier tier, RandomSource random)
+    private static ItemStack treasure(LootTier tier, RandomSource random)
     {
         return switch (tier) {
             case COMMON -> switch (random.nextInt(3)) {
@@ -116,6 +111,6 @@ public final class VaultLoot
 
     private static ItemStack stack(Item item, int min, int max, RandomSource random)
     {
-        return new ItemStack(item, Math.min(item.getDefaultMaxStackSize(), min + random.nextInt(max - min + 1)));
+        return TieredLoot.stack(item, min, max, random);
     }
 }

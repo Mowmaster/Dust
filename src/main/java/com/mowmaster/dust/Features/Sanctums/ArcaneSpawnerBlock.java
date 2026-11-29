@@ -2,11 +2,11 @@ package com.mowmaster.dust.Features.Sanctums;
 
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
 import com.mowmaster.dust.Features.DustComposition.ElementItem;
+import com.mowmaster.mowlib.spawner.WavePhase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -26,35 +26,17 @@ import org.jspecify.annotations.Nullable;
 // A sanctum's Arcane Spawner, like a trial spawner (ArcaneSpawnerBlockEntity does the work): it wakes when a player
 // comes near, sends a wave of its element's mobs (SanctumMobs), as strong as the strongest nearby player's Magic Level
 // allows, and once they're all beaten it gives each player who fought a reward and rests (COOLDOWN). Its element is its
-// SET; its PHASE shows what it's doing (the renderer and particles follow it). It can't be mined for anything. In
-// creative, use an element's crystal on it to change its element.
+// SET; its PHASE (MowLib's WavePhase) shows what it's doing (the renderer and particles follow it). It can't be mined
+// for anything. In creative, use an element's crystal on it to change its element.
 public class ArcaneSpawnerBlock extends Block implements EntityBlock
 {
-    public enum Phase implements StringRepresentable
-    {
-        WAITING("waiting"), ACTIVE("active"), COOLDOWN("cooldown");
-
-        private final String name;
-
-        Phase(String name)
-        {
-            this.name = name;
-        }
-
-        @Override
-        public String getSerializedName()
-        {
-            return name;
-        }
-    }
-
     public static final EnumProperty<ElementalArmorSet> SET = EnumProperty.create("set", ElementalArmorSet.class);
-    public static final EnumProperty<Phase> PHASE = EnumProperty.create("phase", Phase.class);
+    public static final EnumProperty<WavePhase> PHASE = WavePhase.PROPERTY;
 
     public ArcaneSpawnerBlock(Properties properties)
     {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(SET, ElementalArmorSet.PYREBORN).setValue(PHASE, Phase.WAITING));
+        registerDefaultState(stateDefinition.any().setValue(SET, ElementalArmorSet.PYREBORN).setValue(PHASE, WavePhase.WAITING));
     }
 
     @Override
@@ -92,12 +74,12 @@ public class ArcaneSpawnerBlock extends Block implements EntityBlock
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
     {
-        Phase phase = state.getValue(PHASE);
-        if (phase == Phase.COOLDOWN) return;
-        int count = phase == Phase.ACTIVE ? 3 : (random.nextInt(3) == 0 ? 1 : 0);
+        WavePhase phase = state.getValue(PHASE);
+        if (phase == WavePhase.COOLDOWN) return;
+        int count = phase == WavePhase.ACTIVE ? 3 : (random.nextInt(3) == 0 ? 1 : 0);
         int color = state.getValue(SET).element().color();
         for (int i = 0; i < count; i++) {
-            level.addParticle(new DustParticleOptions(color, phase == Phase.ACTIVE ? 1.2F : 0.8F),
+            level.addParticle(new DustParticleOptions(color, phase == WavePhase.ACTIVE ? 1.2F : 0.8F),
                     pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble(), 0, 0.03, 0);
         }
     }

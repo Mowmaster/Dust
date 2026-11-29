@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.DustRegistries.DustItemRegistry;
 import com.mowmaster.dust.Features.Research.ProcessRecord;
@@ -57,16 +59,16 @@ public class ResearchCrusherBlockEntity extends StationBlockEntity
         return input.isEmpty() ? 0 : Math.min(1F, (progress + partialTick) / CRUSH_TICKS);
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
     // Right-click the funnel with a block to drop one in; left-click the funnel to take it back, the tray for the
     // pebbles. Areas are model pixels, facing north (the tray side).
     private static final CBPixelBox FUNNEL = new CBPixelBox(0, 7, 6, 16, 16.5, 16.5);
     private static final CBPixelBox TRAY = new CBPixelBox(4, 0, -0.5, 12, 5, 7);
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
-        StationSlot.Inserter dropIn = (stack, player) -> {
+        ModelSlot.Inserter dropIn = (stack, player) -> {
             if (!input.isEmpty()) return 0;
             input = stack.copyWithCount(1);
             // Dropped in by a hopper: the research goes to whoever last used it by hand
@@ -75,7 +77,7 @@ public class ResearchCrusherBlockEntity extends StationBlockEntity
             sync();
             return 1;
         };
-        StationSlot.Extractor takeBack = max -> {
+        ModelSlot.Extractor takeBack = max -> {
             ItemStack taken = input;
             input = ItemStack.EMPTY;
             progress = 0;
@@ -83,8 +85,8 @@ public class ResearchCrusherBlockEntity extends StationBlockEntity
             return taken;
         };
         return List.of(
-                StationSlot.output(TRAY, () -> output, stack -> output = stack, this::sync),
-                new StationSlot(FUNNEL, stack -> stack.getItem() instanceof BlockItem && input.isEmpty(), dropIn, () -> input, takeBack));
+                ModelSlot.output(TRAY, () -> output, stack -> output = stack, this::sync),
+                new ModelSlot(FUNNEL, stack -> stack.getItem() instanceof BlockItem && input.isEmpty(), dropIn, () -> input, takeBack));
     }
 
     // Crushed <block>: pebbles that remember their block

@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
@@ -119,17 +121,17 @@ public class ResearchMixingBlockEntity extends StationBlockEntity
         return level;
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         return List.of(
-                StationSlot.ofStack(MixingLayout.LEFT_AREA, stack -> idle() && AlchemicalDust.is(stack), 1,
+                ModelSlot.ofStack(MixingLayout.LEFT_AREA, stack -> idle() && AlchemicalDust.is(stack), 1,
                         () -> idle() ? left : ItemStack.EMPTY, stack -> left = stack, this::sync),
-                StationSlot.ofStack(MixingLayout.RIGHT_AREA, stack -> idle() && AlchemicalDust.is(stack), 1,
+                ModelSlot.ofStack(MixingLayout.RIGHT_AREA, stack -> idle() && AlchemicalDust.is(stack), 1,
                         () -> idle() ? right : ItemStack.EMPTY, stack -> right = stack, this::sync),
-                StationSlot.output(MixingLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
+                ModelSlot.output(MixingLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
     }
 
     // ---- starting and stirring (ResearchMixingBlock) ----

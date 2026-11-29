@@ -2,7 +2,7 @@ package com.mowmaster.dust.Features.Apparatus.still;
 
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.Machines.StationBlock;
-import com.mowmaster.dust.Features.Machines.StationInteractions;
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -69,7 +69,7 @@ public class StillFireboxBlock extends StationBlock
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     @Override

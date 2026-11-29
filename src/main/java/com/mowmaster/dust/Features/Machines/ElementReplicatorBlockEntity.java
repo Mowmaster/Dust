@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustComposition;
@@ -45,7 +47,7 @@ import static com.mowmaster.dust.Features.Machines.ReplicatorLayout.*;
 // The Element Replicator: copies an item whose elements the player has fully worked out, with dust drawn from the Dust
 // Jars round it.
 //   the item to copy   put on the bottom sigil by a player's hand only (no hopper or pipe reaches it:
-//                      StationSlot.Role.MANUAL), and only if that player has fully worked out what it's made of (the
+//                      ModelSlot.Role.MANUAL), and only if that player has fully worked out what it's made of (the
 //                      row of elements in its tooltip: ElementTooltip.forPlayer). It stays there: each run copies it
 //                      again. Left-click takes it back while it isn't running.
 //   the cost           DUST_PER_ELEMENT of each element for each time the item lists it (blue wool is water + creature +
@@ -139,16 +141,16 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         return cost;
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         // The item to copy: only from a player's hand (manual: no handler for hoppers and pipes), while it's empty and
         // not running; hidden from left-clicks while running
-        StationSlot templateSlot = new StationSlot(TEMPLATE_AREA, stack -> !isRunning() && template.isEmpty(), this::putTemplate,
+        ModelSlot templateSlot = new ModelSlot(TEMPLATE_AREA, stack -> !isRunning() && template.isEmpty(), this::putTemplate,
                 () -> isRunning() ? ItemStack.EMPTY : template, this::takeTemplate).manual();
-        return List.of(templateSlot, StationSlot.output(OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
+        return List.of(templateSlot, ModelSlot.output(OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
     }
 
     // One of the held item, if the player has fully worked it out; otherwise they're told why not and nothing goes in

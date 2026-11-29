@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustComposition;
 import com.mowmaster.dust.Features.DustComposition.DustCompositions;
@@ -35,7 +37,7 @@ import java.util.stream.Stream;
 import java.util.UUID;
 
 // The Alchemical Separation Table's item (on the scroll), paper (on the pad behind it), and the two outputs; put in and
-// taken out by clicking where they sit (slots, StationInteractions). Started with a Magical Flint and Steel
+// taken out by clicking where they sit (slots, ModelSlotInteractions). Started with a Magical Flint and Steel
 // (ResearchSeparationBlock): the split is decided at the start (Separation), so the client can colour the streams of
 // dust running down to each output, and the outputs arrive when it finishes. Whoever started it gets the step in
 // their research.
@@ -73,7 +75,7 @@ public class ResearchSeparationBlockEntity extends StationBlockEntity
         return progress < 0 ? -1 : Math.min(SEPARATE_TICKS, progress + partialTick);
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
     // Right-click a slot to put things in, left-click to take them out. Areas are model pixels, facing north.
     private static final CBPixelBox PAPER_PAD = new CBPixelBox(6, 15, 1, 10, 17, 5);
     static final CBPixelBox SCROLL = new CBPixelBox(4.5, 15, 5, 11.5, 17, 11);
@@ -81,15 +83,15 @@ public class ResearchSeparationBlockEntity extends StationBlockEntity
     private static final CBPixelBox RIGHT_PAD = new CBPixelBox(8, 15, 11, 11, 17, 14.5);
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         return List.of(
                 // Paper, to catch compounds (up to a stack)
-                StationSlot.ofStack(PAPER_PAD, stack -> stack.is(Items.PAPER), PAPER_LIMIT, () -> paper, stack -> paper = stack, this::sync).supply(),
+                ModelSlot.ofStack(PAPER_PAD, stack -> stack.is(Items.PAPER), PAPER_LIMIT, () -> paper, stack -> paper = stack, this::sync).supply(),
                 // The item to separate, on the scroll: one, and it stays put while separating
-                StationSlot.ofStack(SCROLL, stack -> !isRunning() && ResearchInput.accepts(stack), 1, () -> isRunning() ? ItemStack.EMPTY : input, stack -> input = stack, this::sync),
-                StationSlot.output(LEFT_PAD, () -> left, stack -> left = stack, this::sync),
-                StationSlot.output(RIGHT_PAD, () -> right, stack -> right = stack, this::sync));
+                ModelSlot.ofStack(SCROLL, stack -> !isRunning() && ResearchInput.accepts(stack), 1, () -> isRunning() ? ItemStack.EMPTY : input, stack -> input = stack, this::sync),
+                ModelSlot.output(LEFT_PAD, () -> left, stack -> left = stack, this::sync),
+                ModelSlot.output(RIGHT_PAD, () -> right, stack -> right = stack, this::sync));
     }
 
     // Why it can't start now, or null if it can

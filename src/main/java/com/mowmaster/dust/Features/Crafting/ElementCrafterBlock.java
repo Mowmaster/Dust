@@ -4,8 +4,8 @@ import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.Machines.StationBlock;
-import com.mowmaster.dust.Features.Machines.StationInteractions;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.mowlib.tint.IColorableBlock;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import com.mowmaster.mowlib.util.LeftClickCooldown;
@@ -31,10 +31,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 // The Element Crafter (ElementCrafterBlockEntity has the rules):
-//   right-click a grid cell with an item          puts the stack in (StationInteractions)
+//   right-click a grid cell with an item          puts the stack in (ModelSlotInteractions)
 //   right-click a jar with element dust           fills it (only its element, once it has one)
 //   right-click a jar with an empty hand          says what's in it; sneaking, clears an empty jar's element
-//   left-click a filled grid cell                 takes from it (StationInteractions)
+//   left-click a filled grid cell                 takes from it (ModelSlotInteractions)
 //   left-click anywhere else, with a result       crafts it (sneak: a stack); with no result, it's mined as normal
 //   right-click with a dye (not on a grid cell)   dyes it (MowLib's IColorableBlock): the slabs and posts together
 // Tint indices (the model): 0 the slabs and 1 the posts (one dye colour for both), 2-5 the jar lids (their element's
@@ -86,7 +86,7 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
     private static int jarAt(Level level, BlockPos pos, BlockHitResult hit)
     {
         for (int jar = 0; jar < ElementCrafterLayout.JARS; jar++) {
-            if (StationInteractions.inArea(level, pos, hit, ElementCrafterLayout.jar(jar))) return jar;
+            if (ModelSlotInteractions.inArea(level, pos, hit, ElementCrafterLayout.jar(jar))) return jar;
         }
         return -1;
     }
@@ -109,7 +109,7 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
         }
         // Into the clicked grid cell or jar if it takes it (a dye on a grid cell is an ingredient); otherwise a dye
         // dyes the crafter
-        InteractionResult result = StationInteractions.rightClick(stack, level, pos, player, hit);
+        InteractionResult result = ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
         if (result != InteractionResult.TRY_WITH_EMPTY_HAND) return result;
         return tryDyeBlock(stack, state, level, pos, player, hit);
     }
@@ -136,7 +136,7 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
         return InteractionResult.SUCCESS;
     }
 
-    // Left-click crafts. StationInteractions handles a click on a filled grid cell (taking from it), so that's left
+    // Left-click crafts. ModelSlotInteractions handles a click on a filled grid cell (taking from it), so that's left
     // alone here; anywhere else, while there's a result to craft, the click is cancelled (no mining) on both sides and
     // the server crafts. The client knows there's a result from the synced ghost.
     @SubscribeEvent
@@ -149,7 +149,7 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
         if (!(level.getBlockEntity(pos) instanceof ElementCrafterBlockEntity crafter) || !crafter.hasResult()) return;
         HitResult hit = player.pick(player.blockInteractionRange(), 1.0F, false);
         if (!(hit instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(pos)) return;
-        StationSlot slot = StationInteractions.slotAt(level, pos, CBPixelBox.pixelInside(blockHit));
+        ModelSlot slot = ModelSlotInteractions.slotAt(level, pos, CBPixelBox.pixelInside(blockHit));
         if (slot != null && !slot.contents().get().isEmpty()) return;
 
         event.setCanceled(true);

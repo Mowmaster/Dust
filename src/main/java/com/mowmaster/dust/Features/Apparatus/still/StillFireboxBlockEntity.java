@@ -3,8 +3,8 @@ package com.mowmaster.dust.Features.Apparatus.still;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.Machines.StationBlockEntity;
 import com.mowmaster.dust.Features.Machines.StationSaving;
-import com.mowmaster.dust.Features.Machines.StationSlot;
-import com.mowmaster.dust.Features.Machines.StationSlotHandler;
+import com.mowmaster.mowlib.slots.ModelSlot;
+import com.mowmaster.mowlib.slots.ModelSlotHandler;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,14 +86,14 @@ public class StillFireboxBlockEntity extends StationBlockEntity
     }
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
-        return List.of(StationSlot.ofStack(ANYWHERE, this::isFuel, FUEL_LIMIT, () -> fuel, stack -> fuel = stack, this::sync));
+        return List.of(ModelSlot.ofStack(ANYWHERE, this::isFuel, FUEL_LIMIT, () -> fuel, stack -> fuel = stack, this::sync));
     }
 
     // Fuel goes in from every side
     @Override
-    public StationSlotHandler slotsFor(@Nullable Direction side)
+    public ModelSlotHandler slotsFor(@Nullable Direction side)
     {
         return super.slotsFor(Direction.UP);
     }

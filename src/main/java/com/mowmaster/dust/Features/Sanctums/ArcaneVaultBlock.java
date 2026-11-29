@@ -2,12 +2,12 @@ package com.mowmaster.dust.Features.Sanctums;
 
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
 import com.mowmaster.dust.Features.DustComposition.ElementItem;
+import com.mowmaster.mowlib.vault.VaultPhase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -39,38 +39,14 @@ import org.jspecify.annotations.Nullable;
 // It can't be mined for anything. In creative, use an element's crystal on it to change its element.
 public class ArcaneVaultBlock extends Block implements EntityBlock
 {
-    public enum State implements StringRepresentable
-    {
-        INACTIVE("inactive"), ACTIVE("active"), UNLOCKING("unlocking"), EJECTING("ejecting");
-
-        private final String name;
-
-        State(String name)
-        {
-            this.name = name;
-        }
-
-        // Lit up: anything but waiting in the dark
-        public boolean lit()
-        {
-            return this != INACTIVE;
-        }
-
-        @Override
-        public String getSerializedName()
-        {
-            return name;
-        }
-    }
-
     public static final EnumProperty<ElementalArmorSet> SET = ArcaneSpawnerBlock.SET;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final EnumProperty<State> STATE = EnumProperty.create("vault_state", State.class);
+    public static final EnumProperty<VaultPhase> STATE = VaultPhase.PROPERTY;
 
     public ArcaneVaultBlock(Properties properties)
     {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(SET, ElementalArmorSet.PYREBORN).setValue(FACING, Direction.NORTH).setValue(STATE, State.INACTIVE));
+        registerDefaultState(stateDefinition.any().setValue(SET, ElementalArmorSet.PYREBORN).setValue(FACING, Direction.NORTH).setValue(STATE, VaultPhase.INACTIVE));
     }
 
     @Override
@@ -132,9 +108,9 @@ public class ArcaneVaultBlock extends Block implements EntityBlock
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
     {
-        State vaultState = state.getValue(STATE);
+        VaultPhase vaultState = state.getValue(STATE);
         if (!vaultState.lit()) return;
-        int count = vaultState == State.ACTIVE ? (random.nextInt(2) == 0 ? 1 : 0) : 3;
+        int count = vaultState == VaultPhase.ACTIVE ? (random.nextInt(2) == 0 ? 1 : 0) : 3;
         int color = state.getValue(SET).element().color();
         for (int i = 0; i < count; i++) {
             level.addParticle(new DustParticleOptions(color, 0.9F), pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 0.15 + random.nextDouble() * 0.6,

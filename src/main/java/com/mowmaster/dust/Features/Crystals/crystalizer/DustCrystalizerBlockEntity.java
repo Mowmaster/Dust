@@ -11,9 +11,9 @@ import com.mowmaster.dust.Features.DustComposition.DustElements;
 import com.mowmaster.dust.Features.DustStorage.DustNetwork;
 import com.mowmaster.dust.Features.DustStorage.IDustHolder;
 import com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity;
-import com.mowmaster.dust.Features.Machines.IStationSlots;
-import com.mowmaster.dust.Features.Machines.StationSlot;
-import com.mowmaster.dust.Features.Machines.StationSlotHandler;
+import com.mowmaster.mowlib.slots.IModelSlots;
+import com.mowmaster.mowlib.slots.ModelSlot;
+import com.mowmaster.mowlib.slots.ModelSlotHandler;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.core.BlockPos;
@@ -54,7 +54,7 @@ import java.util.List;
 // Comparators read the stage (0-4). It never gives out redstone itself, so a hopper below can be locked by its own
 // redstone without the crystalizer turning it off.
 @EventBusSubscriber(modid = DustReferences.MODID)
-public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, IStationSlots
+public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, IModelSlots
 {
     public static final int[] STAGE_TICKS = {100, 100, 300, 1200};
     public static final int[] STAGE_COST = {1, 0, 3, 12};
@@ -63,7 +63,7 @@ public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements I
     // The top, where the crystal sits (left-clicking it takes the crystal)
     private static final CBPixelBox TOP = new CBPixelBox(4, 12, 4, 12, 16.5, 12);
 
-    private final StationSlotHandler output = new StationSlotHandler(this, StationSlot.Role.OUTPUT);
+    private final ModelSlotHandler output = new ModelSlotHandler(this, ModelSlot.Role.OUTPUT);
 
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event)
@@ -256,14 +256,14 @@ public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements I
         return side != Direction.UP;
     }
 
-    // ---- automation and left-clicks: the crystal comes out (StationSlotHandler, StationInteractions) ----
+    // ---- automation and left-clicks: the crystal comes out (ModelSlotHandler, ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
-        StationSlot.Inserter nothingIn = (stack, player) -> 0;
-        StationSlot.Extractor takeOut = max -> max <= 0 ? ItemStack.EMPTY : take();
-        return List.of(new StationSlot(TOP, stack -> false, nothingIn, this::crystal, takeOut, StationSlot.Role.OUTPUT, 1));
+        ModelSlot.Inserter nothingIn = (stack, player) -> 0;
+        ModelSlot.Extractor takeOut = max -> max <= 0 ? ItemStack.EMPTY : take();
+        return List.of(new ModelSlot(TOP, stack -> false, nothingIn, this::crystal, takeOut, ModelSlot.Role.OUTPUT, 1));
     }
 
     // ---- saving ----

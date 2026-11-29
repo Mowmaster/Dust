@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 //                                                   liquid compounds; paper catches the soot any solids burn to)
 //   Right-click the flask with anything            puts one in (it shows as liquid in the colour of what can boil)
 //   Right-click with a Magical Flint and Steel     starts it: the glyph rises into the flask, the liquid boils over
-//   Left-click a pad / the flask / an output       takes from it (StationInteractions)
+//   Left-click a pad / the flask / an output       takes from it (ModelSlotInteractions)
 public class ResearchDistillationBlock extends Block implements EntityBlock
 {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -122,7 +123,7 @@ public class ResearchDistillationBlock extends Block implements EntityBlock
         }
         // Blocks go through the Research Crusher first
         if (ResearchInput.refuseBlock(stack, level, pos, player, hit, DistillationLayout.FLASK_AREA)) return InteractionResult.FAIL;
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // A redstone pulse stirs a station that's being stirred, and never starts one: StationAutomation

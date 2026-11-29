@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 // Combination Table (ResearchCombinationBlockEntity has the rules):
 //   Right-click a side pad with solid Alchemical Dust   puts one on it
 //   Right-click with a Magical Flint and Steel          starts it
-//   Left-click a pad / the output                       takes from it (StationInteractions)
+//   Left-click a pad / the output                       takes from it (ModelSlotInteractions)
 public class ResearchCombinationBlock extends StationBlock
 {
     public ResearchCombinationBlock(Properties properties)
@@ -64,6 +65,6 @@ public class ResearchCombinationBlock extends StationBlock
             }
             return InteractionResult.SUCCESS;
         }
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 }

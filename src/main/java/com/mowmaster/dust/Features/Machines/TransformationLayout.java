@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,7 +18,7 @@ public final class TransformationLayout
     public static final double GLYPH_DEPTH = 5.74;
     public static final double ARRAY_LIFT = 4;
 
-    // Click areas (StationInteractions)
+    // Click areas (ModelSlotInteractions)
     public static final CBPixelBox CRYSTAL_AREA = new CBPixelBox(6, 15, 1, 10, 17, 5);
     public static final CBPixelBox SCROLL_AREA = new CBPixelBox(4.5, 15, 5, 11.5, 17, 11);
     public static final CBPixelBox OUTPUT_AREA = new CBPixelBox(6, 15, 11, 10, 17, 15);

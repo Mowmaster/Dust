@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -34,7 +35,7 @@ public final class DistillationLayout
     public static final Vec3 GLYPH_FLASK = new Vec3(7.875, 16.4, 8);
     public static final double GLYPH_FLASK_SIZE = 2.0;
 
-    // Click areas (StationInteractions)
+    // Click areas (ModelSlotInteractions)
     public static final CBPixelBox BOTTLE_AREA = new CBPixelBox(3.5, 15, 1, 6.5, 17, 5);
     public static final CBPixelBox BOWL_AREA = new CBPixelBox(6.5, 15, 1, 9.5, 17, 5);
     public static final CBPixelBox PAPER_AREA = new CBPixelBox(9.5, 15, 1, 12.5, 17, 5);

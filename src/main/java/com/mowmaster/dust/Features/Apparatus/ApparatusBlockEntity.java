@@ -7,7 +7,7 @@ import com.mowmaster.dust.Features.DustStorage.DustNetwork;
 import com.mowmaster.dust.Features.Machines.Compounds;
 import com.mowmaster.dust.Features.Machines.StationBlockEntity;
 import com.mowmaster.dust.Features.Machines.StationSaving;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.Features.Magic.ChunkAura;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -46,7 +46,7 @@ import java.util.UUID;
 //              Hoppers and pipes take from the bottom; left-click the spout takes from them (sneak: a stack).
 //   redstone   a redstone signal pauses it
 //   status     right-click it with an empty hand: what it's doing (status)
-// Hoppers, pipes and clicks reach its slots as a research station's (StationBlockEntity, StationSlotHandler): from the
+// Hoppers, pipes and clicks reach its slots as a research station's (StationBlockEntity, ModelSlotHandler): from the
 // top what it works on (INPUT), from the sides what it uses up (SUPPLY; an apparatus that uses nothing up takes its
 // input from the sides too), out the bottom what it made (OUTPUT). Slots for players' hands only (its pattern) are
 // MANUAL.
@@ -74,7 +74,7 @@ public abstract class ApparatusBlockEntity extends StationBlockEntity
     // ---- what each apparatus does ----
 
     // Its own slots (what it works on, a pattern, a supply); the outputs are added after them (slots)
-    protected abstract List<StationSlot> machineSlots();
+    protected abstract List<ModelSlot> machineSlots();
 
     // A tick of work (server, not paused)
     protected abstract void work(ServerLevel level);
@@ -94,23 +94,23 @@ public abstract class ApparatusBlockEntity extends StationBlockEntity
     // ---- slots ----
 
     @Override
-    public final List<StationSlot> slots()
+    public final List<ModelSlot> slots()
     {
-        List<StationSlot> slots = new ArrayList<>(machineSlots());
+        List<ModelSlot> slots = new ArrayList<>(machineSlots());
         // The spout: one slot for clicks standing for all the outputs (MANUAL: automation uses the real ones below),
         // then each output for hoppers and pipes (never clicked: NOWHERE)
-        slots.add(new StationSlot(ApparatusLayout.SPOUT, stack -> false, (stack, player) -> 0, this::firstOutput, this::takeOutput,
-                StationSlot.Role.MANUAL, 64));
+        slots.add(new ModelSlot(ApparatusLayout.SPOUT, stack -> false, (stack, player) -> 0, this::firstOutput, this::takeOutput,
+                ModelSlot.Role.MANUAL, 64));
         for (int i = 0; i < OUTPUT_SLOTS; i++) {
             final int slot = i;
-            slots.add(StationSlot.output(ApparatusLayout.NOWHERE, () -> outputs[slot], stack -> outputs[slot] = stack, this::sync));
+            slots.add(ModelSlot.output(ApparatusLayout.NOWHERE, () -> outputs[slot], stack -> outputs[slot] = stack, this::sync));
         }
         return slots;
     }
 
     // Hoppers and pipes on its sides feed its input when it has no supplies to take there
     @Override
-    public com.mowmaster.dust.Features.Machines.StationSlotHandler slotsFor(net.minecraft.core.@Nullable Direction side)
+    public com.mowmaster.mowlib.slots.ModelSlotHandler slotsFor(net.minecraft.core.@Nullable Direction side)
     {
         if (side != null && side.getAxis().isHorizontal() && !usesSupplies()) return super.slotsFor(net.minecraft.core.Direction.UP);
         return super.slotsFor(side);

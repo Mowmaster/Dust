@@ -7,7 +7,7 @@ import com.mowmaster.dust.Features.Apparatus.ApparatusBlockEntity;
 import com.mowmaster.dust.Features.Apparatus.ApparatusLayout;
 import com.mowmaster.dust.Features.Apparatus.ApparatusElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.Features.Magic.ChunkAura;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -183,9 +183,9 @@ public class StillPotBlockEntity extends ApparatusBlockEntity implements Element
     }
 
     @Override
-    protected List<StationSlot> machineSlots()
+    protected List<ModelSlot> machineSlots()
     {
-        return List.of(StationSlot.ofStack(ApparatusLayout.INTAKE, StillPotBlockEntity::accepts, INPUT_LIMIT, () -> input, stack -> input = stack, this::sync));
+        return List.of(ModelSlot.ofStack(ApparatusLayout.INTAKE, StillPotBlockEntity::accepts, INPUT_LIMIT, () -> input, stack -> input = stack, this::sync));
     }
 
     // Only things with a gaseous or aqueous element in them (blocks too, as they are); things made of solids alone

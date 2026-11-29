@@ -3,7 +3,7 @@ package com.mowmaster.dust.Features.Apparatus;
 import com.mowmaster.dust.Features.DustStorage.DustNetwork;
 import com.mowmaster.dust.Features.DustStorage.DustTubeConnectable;
 import com.mowmaster.dust.Features.Machines.StationBlock;
-import com.mowmaster.dust.Features.Machines.StationInteractions;
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -28,7 +28,7 @@ import java.util.function.BiFunction;
 // The block every alchemical apparatus uses (one block class; each apparatus has its own block entity:
 // ApparatusBlockEntity has the shared rules). Built of copper, brass and iron, they face the player who places them,
 // like a furnace (the front, with its spout, toward them).
-//   right-click the intake on top with an item     puts it in (StationInteractions; sneak to place a block on top instead)
+//   right-click the intake on top with an item     puts it in (ModelSlotInteractions; sneak to place a block on top instead)
 //   left-click the spout on the front              takes what it has handed on (sneak: a stack)
 //   right-click with an empty hand                 what it's doing (the first to do so owns an apparatus nobody placed)
 //   a redstone signal                              pauses it
@@ -108,7 +108,7 @@ public class ApparatusBlock extends StationBlock implements DustTubeConnectable
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // An empty hand: what it's doing (an apparatus nobody placed is owned by whoever does this first)

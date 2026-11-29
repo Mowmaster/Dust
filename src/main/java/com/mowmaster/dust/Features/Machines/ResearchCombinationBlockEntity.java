@@ -1,5 +1,7 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
@@ -65,17 +67,17 @@ public class ResearchCombinationBlockEntity extends StationBlockEntity
         return progress < 0 ? -1 : Math.min(COMBINE_TICKS, progress + partialTick);
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
         return List.of(
-                StationSlot.ofStack(CombinationLayout.LEFT_AREA, stack -> !isRunning() && AlchemicalDust.is(stack), 1,
+                ModelSlot.ofStack(CombinationLayout.LEFT_AREA, stack -> !isRunning() && AlchemicalDust.is(stack), 1,
                         () -> isRunning() ? ItemStack.EMPTY : left, stack -> left = stack, this::sync),
-                StationSlot.ofStack(CombinationLayout.RIGHT_AREA, stack -> !isRunning() && AlchemicalDust.is(stack), 1,
+                ModelSlot.ofStack(CombinationLayout.RIGHT_AREA, stack -> !isRunning() && AlchemicalDust.is(stack), 1,
                         () -> isRunning() ? ItemStack.EMPTY : right, stack -> right = stack, this::sync),
-                StationSlot.output(CombinationLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
+                ModelSlot.output(CombinationLayout.OUTPUT_AREA, () -> output, stack -> output = stack, this::sync));
     }
 
     // ---- starting ----

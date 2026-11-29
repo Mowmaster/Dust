@@ -79,7 +79,7 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
         BlockEntityRenderer.super.extractRenderState(pylon, state, partialTick, cameraPos, crumblingOverlay);
         state.places.clear();
         List<BlockPos> ghosts = pylon.ghostPositions();
-        state.time = com.mowmaster.dust.Features.Guide.Client.GuideContext.ticks(pylon.getLevel(), partialTick);
+        state.time = com.mowmaster.mowlib.guide.client.GuideContext.ticks(pylon.getLevel(), partialTick);
         extractIcons(pylon, state, partialTick);
         state.ghostAppear = pylon.ghostAppear(partialTick);
         state.facing = pylon.connection();

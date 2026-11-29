@@ -119,7 +119,7 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
                 dropSelf(block);
             }
             add(set.slab().get(), this::createSlabItemTable);
-            add(set.verticalSlab().get(), block -> doubleWhen(block, com.mowmaster.dust.Features.Trees.VerticalSlabBlock.DOUBLE));
+            add(set.verticalSlab().get(), block -> doubleWhen(block, com.mowmaster.mowlib.block.VerticalSlabBlock.DOUBLE));
             add(set.chest().get(), this::createNameableBlockEntityTable);
             add(set.leaves().get(), block -> createLeavesDrops(block, set.sapling().get(), NORMAL_LEAVES_SAPLING_CHANCES));
             add(set.pottedSapling().get(), createPotFlowerItemTable(set.sapling().get()));

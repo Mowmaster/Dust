@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.Crystals.CrystalDisplayBlockEntity;
-import com.mowmaster.dust.Features.Guide.Client.GuideContext;
+import com.mowmaster.mowlib.guide.client.GuideContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;

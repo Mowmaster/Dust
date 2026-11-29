@@ -7,8 +7,8 @@ import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity;
 import com.mowmaster.dust.Features.Machines.AlchemicalDust;
 import com.mowmaster.dust.Features.Machines.Compounds;
-import com.mowmaster.dust.Features.Machines.IStationSlots;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.IModelSlots;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.core.BlockPos;
@@ -37,12 +37,12 @@ import java.util.List;
 // The client keeps its own count while turning (for the top's animation), restarted whenever the server's copy
 // arrives, so the server only syncs when a turn starts or ends and when the input changes.
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.mowmaster.dust.DustReferences.MODID)
-public class DustGrinderBlockEntity extends CBSyncedBlockEntity implements IStationSlots
+public class DustGrinderBlockEntity extends CBSyncedBlockEntity implements IModelSlots
 {
-    // Hoppers and pipes, from any side, put into the hole (the same slot a right-click fills: StationSlotHandler).
+    // Hoppers and pipes, from any side, put into the hole (the same slot a right-click fills: ModelSlotHandler).
     // They aren't anyone, so what they put in needn't be researched.
-    private final com.mowmaster.dust.Features.Machines.StationSlotHandler hopperInput =
-            new com.mowmaster.dust.Features.Machines.StationSlotHandler(this, StationSlot.Role.INPUT);
+    private final com.mowmaster.mowlib.slots.ModelSlotHandler hopperInput =
+            new com.mowmaster.mowlib.slots.ModelSlotHandler(this, ModelSlot.Role.INPUT);
 
     @net.neoforged.bus.api.SubscribeEvent
     public static void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event)
@@ -97,14 +97,14 @@ public class DustGrinderBlockEntity extends CBSyncedBlockEntity implements IStat
         return !elements.isEmpty() && elements.stream().allMatch(element -> Compounds.knows(player, element));
     }
 
-    // ---- clicking (StationInteractions: right-click the hole to put in, left-click it to take out) ----
+    // ---- clicking (ModelSlotInteractions: right-click the hole to put in, left-click it to take out) ----
     // The hole in the middle of the top, in model pixels (the grinder doesn't turn with facing)
     public static final CBPixelBox HOLE = new CBPixelBox(5, 12, 5, 11, 16.5, 11);
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
-        StationSlot.Inserter putIn = (stack, player) -> {
+        ModelSlot.Inserter putIn = (stack, player) -> {
             if (player != null && !researched(player, stack)) {
                 player.sendOverlayMessage(Component.translatable("dust.dust_grinder.unresearched"));
                 return 0;
@@ -117,14 +117,14 @@ public class DustGrinderBlockEntity extends CBSyncedBlockEntity implements IStat
             sync();
             return moved;
         };
-        StationSlot.Extractor takeOut = max -> {
+        ModelSlot.Extractor takeOut = max -> {
             if (isTurning() || input.isEmpty()) return ItemStack.EMPTY;
             ItemStack taken = input.split(Math.min(max, input.getCount()));
             sync();
             return taken;
         };
         // contents is always the real input (hoppers are told how much is there); taking out waits for the turn to end
-        return List.of(new StationSlot(HOLE, DustGrinderBlockEntity::isGrindable, putIn, () -> input, takeOut, StationSlot.Role.INPUT, INPUT_LIMIT));
+        return List.of(new ModelSlot(HOLE, DustGrinderBlockEntity::isGrindable, putIn, () -> input, takeOut, ModelSlot.Role.INPUT, INPUT_LIMIT));
     }
 
     // ---- turning ----

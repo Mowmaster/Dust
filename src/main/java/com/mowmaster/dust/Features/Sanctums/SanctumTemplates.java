@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Sanctums;
 
+import com.mowmaster.mowlib.structure.TemplateScan;
 import com.mojang.logging.LogUtils;
 import com.mowmaster.dust.Features.Armor.ElementalArmorSet;
 import com.mowmaster.dust.Features.Trees.ElementalWoods;
@@ -71,8 +72,8 @@ public final class SanctumTemplates
     // A template for a sanctum of this element: one of its own, else a shared one; null if there are none
     public static @Nullable Identifier pick(StructureTemplateManager templates, ElementalArmorSet set, RandomSource random)
     {
-        List<Identifier> choices = TemplateScan.variants(templates, FOLDER + set.id);
-        if (choices.isEmpty()) choices = TemplateScan.variants(templates, FOLDER + SHARED);
+        List<Identifier> choices = TemplateScan.variants(templates, Identifier.fromNamespaceAndPath(com.mowmaster.dust.DustReferences.MODID, FOLDER + set.id));
+        if (choices.isEmpty()) choices = TemplateScan.variants(templates, Identifier.fromNamespaceAndPath(com.mowmaster.dust.DustReferences.MODID, FOLDER + SHARED));
         return choices.isEmpty() ? null : choices.get(random.nextInt(choices.size()));
     }
 

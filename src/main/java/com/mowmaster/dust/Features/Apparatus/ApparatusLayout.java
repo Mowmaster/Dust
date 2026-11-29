@@ -2,7 +2,7 @@ package com.mowmaster.dust.Features.Apparatus;
 
 import com.mowmaster.mowlib.util.CBPixelBox;
 
-// Where the alchemical apparatus are clicked (StationInteractions), in model pixels with the model facing north (the
+// Where the alchemical apparatus are clicked (ModelSlotInteractions), in model pixels with the model facing north (the
 // front, which faces the player who placed it). Every apparatus model keeps to this:
 //   the intake    the middle of the top: right-click it with what the apparatus works on (or its pattern, for those
 //                 that take one); hoppers and pipes feed it from the top (and the sides, for those that use nothing up)

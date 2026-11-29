@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.dust.Features.DustComposition.MagicalFlintAndSteelItem;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 //   Right-click a side pad with Alchemical Dust   puts one on it
 //   Right-click with a Magical Flint and Steel    starts it: both dusts pour into the pot, the glyph spins over it
 //   Right-click the pot (while it's going)        stirs: ResearchMixingBlockEntity.STIRS full turns of the spoon
-//   Left-click a pad / the output                 takes from it (StationInteractions)
+//   Left-click a pad / the output                 takes from it (ModelSlotInteractions)
 public class ResearchMixingBlock extends StationBlock
 {
     public ResearchMixingBlock(Properties properties)
@@ -68,11 +69,11 @@ public class ResearchMixingBlock extends StationBlock
             return InteractionResult.SUCCESS;
         }
         // While it's going, the pot is for stirring, whatever's in hand
-        if (table.isStirring() && StationInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
+        if (table.isStirring() && ModelSlotInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
             if (!level.isClientSide()) table.stir(level);
             return InteractionResult.SUCCESS;
         }
-        return StationInteractions.rightClick(stack, level, pos, player, hit);
+        return ModelSlotInteractions.rightClick(stack, level, pos, player, hit);
     }
 
     // Empty-handed: stirring
@@ -80,7 +81,7 @@ public class ResearchMixingBlock extends StationBlock
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
     {
         if (!(level.getBlockEntity(pos) instanceof ResearchMixingBlockEntity table) || !table.isStirring()
-                || !StationInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
+                || !ModelSlotInteractions.inArea(level, pos, hit, EvaporationLayout.POT_AREA)) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) table.stir(level);

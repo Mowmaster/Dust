@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -13,7 +14,7 @@ public final class MixingLayout
     public static final Vec3 RIGHT_INPUT = new Vec3(13, 15.6, 8);
     public static final Vec3 OUTPUT = new Vec3(8, 15.6, 12.5);
 
-    // Click areas (StationInteractions)
+    // Click areas (ModelSlotInteractions)
     public static final CBPixelBox LEFT_AREA = new CBPixelBox(1, 15, 6, 5, 17, 10);
     public static final CBPixelBox RIGHT_AREA = new CBPixelBox(11, 15, 6, 15, 17, 10);
     public static final CBPixelBox OUTPUT_AREA = new CBPixelBox(6, 15, 10.5, 10, 17, 14.5);

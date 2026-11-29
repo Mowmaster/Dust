@@ -55,9 +55,9 @@ public final class LabyrinthRooms
                     // (a room saved before rooms kept their spawners had its one in the middle)
                     boolean fighting = false, beaten = true;
                     for (BlockPos pos : room.spawners.isEmpty() ? List.of(room.centre) : room.spawners) {
-                        ArcaneSpawnerBlock.Phase phase = level.getBlockEntity(pos) instanceof ArcaneSpawnerBlockEntity spawner ? spawner.phase() : ArcaneSpawnerBlock.Phase.COOLDOWN;
-                        if (phase == ArcaneSpawnerBlock.Phase.ACTIVE) fighting = true;
-                        if (phase != ArcaneSpawnerBlock.Phase.COOLDOWN) beaten = false;
+                        com.mowmaster.mowlib.spawner.WavePhase phase = level.getBlockEntity(pos) instanceof ArcaneSpawnerBlockEntity spawner ? spawner.phase() : com.mowmaster.mowlib.spawner.WavePhase.COOLDOWN;
+                        if (phase == com.mowmaster.mowlib.spawner.WavePhase.ACTIVE) fighting = true;
+                        if (phase != com.mowmaster.mowlib.spawner.WavePhase.COOLDOWN) beaten = false;
                     }
                     if (beaten && room.state != LabyrinthRoom.State.CLEARED) room.state = LabyrinthRoom.State.CLEARED;
                     seal(level, run, room, fighting);

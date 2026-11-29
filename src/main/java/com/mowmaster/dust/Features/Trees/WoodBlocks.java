@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Trees;
 
+import com.mowmaster.mowlib.block.Flammable;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.Block;
@@ -66,6 +67,27 @@ public final class WoodBlocks
         public Stairs(BlockState baseState, Properties properties)
         {
             super(baseState, properties);
+        }
+
+        @Override
+        public int igniteOdds()
+        {
+            return PLANKS_IGNITE;
+        }
+
+        @Override
+        public int burnOdds()
+        {
+            return PLANKS_BURN;
+        }
+    }
+
+    // A vertical slab (MowLib's VerticalSlabBlock) that burns like planks
+    public static class VerticalSlab extends com.mowmaster.mowlib.block.VerticalSlabBlock implements Flammable
+    {
+        public VerticalSlab(Properties properties)
+        {
+            super(properties);
         }
 
         @Override

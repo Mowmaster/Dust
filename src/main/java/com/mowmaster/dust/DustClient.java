@@ -120,7 +120,7 @@ public class DustClient {
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_CENTRIFUGE.get(), com.mowmaster.dust.Features.Apparatus.centrifuge.Client.DustCentrifugeRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.CRYSTAL_DISPLAY.get(), com.mowmaster.dust.Features.Crystals.Client.CrystalDisplayRenderer::new);
         // The elemental woods' chests, each in its wood's texture
-        event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENTAL_CHEST.get(), com.mowmaster.dust.Features.Trees.Client.ElementalChestRenderer::new);
+        event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENTAL_CHEST.get(), com.mowmaster.mowlib.client.BlockTexturedChestRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENT_REPLICATOR.get(), com.mowmaster.dust.Features.Machines.Client.ElementReplicatorRenderer::new);
         // The Dust Grinder's turning top and the item in its hole
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_GRINDER.get(), com.mowmaster.dust.Features.DustStorage.Client.DustGrinderRenderer::new);
@@ -132,10 +132,10 @@ public class DustClient {
         // A spell in flight draws nothing itself: its trail is particles (SpellProjectileEntity.tick)
         event.registerEntityRenderer(DustEntityRegistry.SPELL_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         // Blocks brought to life by spells, drawn as their blocks (the animated one hops as it scurries)
-        event.registerEntityRenderer(DustEntityRegistry.FLOATING_BLOCK.get(), context -> new com.mowmaster.dust.Features.Spells.Client.CarriedBlockRenderer<>(context, 0));
-        event.registerEntityRenderer(DustEntityRegistry.RISING_BLOCK.get(), context -> new com.mowmaster.dust.Features.Spells.Client.CarriedBlockRenderer<>(context, 0));
+        event.registerEntityRenderer(DustEntityRegistry.FLOATING_BLOCK.get(), context -> new com.mowmaster.mowlib.client.CarriedBlockRenderer<>(context, 0));
+        event.registerEntityRenderer(DustEntityRegistry.RISING_BLOCK.get(), context -> new com.mowmaster.mowlib.client.CarriedBlockRenderer<>(context, 0));
         event.registerEntityRenderer(DustEntityRegistry.TELEKINESIS_CUBE.get(), com.mowmaster.dust.Features.Spells.Client.TelekinesisCubeRenderer::new);
-        event.registerEntityRenderer(DustEntityRegistry.ANIMATED_BLOCK.get(), context -> new com.mowmaster.dust.Features.Spells.Client.CarriedBlockRenderer<>(context, 0.15F));
+        event.registerEntityRenderer(DustEntityRegistry.ANIMATED_BLOCK.get(), context -> new com.mowmaster.mowlib.client.CarriedBlockRenderer<>(context, 0.15F));
         // Void: the winged chest; the rift is only particles (spawned by the entity itself)
         event.registerEntityRenderer(DustEntityRegistry.VOID_CHEST.get(), com.mowmaster.dust.Features.Spells.Client.VoidChestRenderer::new);
         event.registerEntityRenderer(DustEntityRegistry.VOID_RIFT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

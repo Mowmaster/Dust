@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustComposition;
 import com.mowmaster.dust.Features.DustComposition.DustCompositions;
@@ -73,7 +74,7 @@ public final class ResearchInput
     // Right-clicking a machine's input with a block: tells the player to crush it first. True if it was a block there.
     public static boolean refuseBlock(ItemStack stack, Level level, BlockPos pos, Player player, BlockHitResult hit, CBPixelBox inputArea)
     {
-        if (accepts(stack) || !StationInteractions.inArea(level, pos, hit, inputArea)) return false;
+        if (accepts(stack) || !ModelSlotInteractions.inArea(level, pos, hit, inputArea)) return false;
         if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("dust.research_input.block"));
         return true;
     }

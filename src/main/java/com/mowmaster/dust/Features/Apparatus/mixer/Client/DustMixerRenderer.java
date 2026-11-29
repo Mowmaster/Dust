@@ -6,7 +6,7 @@ import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.Apparatus.mixer.DustMixerBlock;
 import com.mowmaster.dust.Features.Apparatus.mixer.DustMixerBlockEntity;
 import com.mowmaster.dust.Features.Apparatus.mixer.DustMixerBlockEntity.Phase;
-import com.mowmaster.dust.Features.Guide.Client.GuideContext;
+import com.mowmaster.mowlib.guide.client.GuideContext;
 import com.mowmaster.dust.Features.Machines.Client.StationRendering;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;

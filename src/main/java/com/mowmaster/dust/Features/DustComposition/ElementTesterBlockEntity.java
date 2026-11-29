@@ -1,8 +1,8 @@
 package com.mowmaster.dust.Features.DustComposition;
 
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
-import com.mowmaster.dust.Features.Machines.IStationSlots;
-import com.mowmaster.dust.Features.Machines.StationSlot;
+import com.mowmaster.mowlib.slots.IModelSlots;
+import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +23,7 @@ import java.util.List;
 
 // The Element Tester's crystals (up to five, in the order they were put in) and the item on its plate.
 // What's saved is also what clients get (CBSyncedBlockEntity), so the tint and renderer can read it there.
-public class ElementTesterBlockEntity extends CBSyncedBlockEntity implements IStationSlots
+public class ElementTesterBlockEntity extends CBSyncedBlockEntity implements IModelSlots
 {
     private final List<DustElement> crystals = new ArrayList<>();
     private ItemStack item = ItemStack.EMPTY;
@@ -49,26 +49,26 @@ public class ElementTesterBlockEntity extends CBSyncedBlockEntity implements ISt
         crystalsChanged();
     }
 
-    // ---- clicking (StationInteractions) ----
+    // ---- clicking (ModelSlotInteractions) ----
     //   the plate              right-click with an item to examine it (once there's a crystal); left-click takes it
     //   each crystal           left-click takes that crystal off
     //   anywhere on the top    right-click with a crystal to set it on (up to five, one of each element)
     private static final CBPixelBox TABLE_TOP = new CBPixelBox(0, 10.5, 0, 16, 16.5, 16);
 
     @Override
-    public List<StationSlot> slots()
+    public List<ModelSlot> slots()
     {
-        List<StationSlot> slots = new ArrayList<>();
+        List<ModelSlot> slots = new ArrayList<>();
         ExaminerLayout layout = ExaminerLayout.of(crystals.size());
         if (layout != null) {
             Vec3 plate = layout.plate();
-            StationSlot.Inserter examine = (stack, player) -> {
+            ModelSlot.Inserter examine = (stack, player) -> {
                 if (!item.isEmpty()) return 0;
                 setItem(stack.copyWithCount(1));
                 if (player instanceof ServerPlayer serverPlayer) ElementTesterBlock.report(serverPlayer, this, item);
                 return 1;
             };
-            slots.add(new StationSlot(new CBPixelBox(plate.x - 2.5, 10.5, plate.z - 2.5, plate.x + 2.5, 13.5, plate.z + 2.5),
+            slots.add(new ModelSlot(new CBPixelBox(plate.x - 2.5, 10.5, plate.z - 2.5, plate.x + 2.5, 13.5, plate.z + 2.5),
                     stack -> item.isEmpty(), examine, () -> item, max -> {
                         ItemStack taken = item;
                         setItem(ItemStack.EMPTY);
@@ -77,17 +77,17 @@ public class ElementTesterBlockEntity extends CBSyncedBlockEntity implements ISt
             for (int i = 0; i < crystals.size(); i++) {
                 final int index = i;
                 Vec3 at = layout.crystals()[i];
-                slots.add(new StationSlot(new CBPixelBox(at.x - 1.75, 10.5, at.z - 1.75, at.x + 1.75, 15.5, at.z + 1.75),
+                slots.add(new ModelSlot(new CBPixelBox(at.x - 1.75, 10.5, at.z - 1.75, at.x + 1.75, 15.5, at.z + 1.75),
                         stack -> false, (stack, player) -> 0, () -> CrystalElements.stackOf(crystals.get(index)), max -> removeCrystal(index)));
             }
         }
-        StationSlot.Inserter install = (stack, player) -> {
+        ModelSlot.Inserter install = (stack, player) -> {
             DustElement crystal = CrystalElements.of(stack);
             if (crystal == null || crystals.size() >= ExaminerLayout.MAX_CRYSTALS || crystals.contains(crystal)) return 0;
             addCrystal(crystal);
             return 1;
         };
-        slots.add(new StationSlot(TABLE_TOP, stack -> CrystalElements.of(stack) != null, install, () -> ItemStack.EMPTY, max -> ItemStack.EMPTY));
+        slots.add(new ModelSlot(TABLE_TOP, stack -> CrystalElements.of(stack) != null, install, () -> ItemStack.EMPTY, max -> ItemStack.EMPTY));
         return slots;
     }
 

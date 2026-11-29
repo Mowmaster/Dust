@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Features.Machines;
 
+import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,7 +51,7 @@ public final class CombinationLayout
         return pad.lerp(glyphCentre(lift), t).add(0, Math.sin(Math.PI * t) * 2.0, 0);
     }
 
-    // Click areas (StationInteractions)
+    // Click areas (ModelSlotInteractions)
     public static final CBPixelBox LEFT_AREA = new CBPixelBox(1, 15, 6, 4.5, 17, 10);
     public static final CBPixelBox RIGHT_AREA = new CBPixelBox(11.5, 15, 6, 15, 17, 10);
     public static final CBPixelBox OUTPUT_AREA = new CBPixelBox(6, 15, 11, 10, 17, 15);
