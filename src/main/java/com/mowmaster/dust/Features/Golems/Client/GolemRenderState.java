@@ -10,4 +10,6 @@ public class GolemRenderState extends LivingEntityRenderState
     public boolean carrying;
     // Ticks left in a work swing (0: none), with the partial tick
     public float swing;
+    // Its colour over its texture: a Wool Golem's dye, a Copper Golem's oxidation; white for the rest
+    public int tint = 0xFFFFFFFF;
 }

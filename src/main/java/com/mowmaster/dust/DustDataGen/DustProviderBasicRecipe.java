@@ -393,8 +393,10 @@ public class DustProviderBasicRecipe extends RecipeProvider {
     }
 
     // Work Golems (Features/Golems): the Golem Core (soot round a Creature crystal, with Creature and Spirit dust); each golem
-    // (a core on two of its material, with its fuel's dust); the Golem Wand (a stick through a Glyph Stone); each Work Rune
-    // (a Glyph Stone and soot, with 100 of each element its order matches)
+    // (a core on two of its material, with its fuel's dust: hay, logs, copper, clay, snow, wool, iron, gold blocks, or
+    // netherite ingots); the Golem Wand (a stick through a Glyph Stone); each Work Rune (a Glyph Stone and soot, with 100
+    // of each element its order matches: Harvest Plants + Tool, Plant Seeds, Carry Motion, Collect Vacuum, Grow Growth,
+    // Tend Tool)
     private void golemRecipes(Item soot) {
         elementShaped(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), "golem_core", Optional.empty(),
                 java.util.Map.of('S', Ingredient.of(soot), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.CREATURE).get())),
@@ -402,7 +404,13 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         java.util.Map<com.mowmaster.dust.Features.Golems.GolemMaterial, Ingredient> materials = java.util.Map.of(
                 com.mowmaster.dust.Features.Golems.GolemMaterial.STRAW, Ingredient.of(Items.HAY_BLOCK),
                 com.mowmaster.dust.Features.Golems.GolemMaterial.WOOD, tag(net.minecraft.tags.ItemTags.LOGS),
-                com.mowmaster.dust.Features.Golems.GolemMaterial.COPPER, Ingredient.of(Items.COPPER_BLOCK.weathering().unaffected()));
+                com.mowmaster.dust.Features.Golems.GolemMaterial.COPPER, Ingredient.of(Items.COPPER_BLOCK.weathering().unaffected()),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.CLAY, Ingredient.of(Items.CLAY),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.SNOW, Ingredient.of(Items.SNOW_BLOCK),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.WOOL, tag(net.minecraft.tags.ItemTags.WOOL),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.IRON, Ingredient.of(Items.IRON_BLOCK),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.GOLD, Ingredient.of(Items.GOLD_BLOCK),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.NETHERITE, Ingredient.of(Items.NETHERITE_INGOT));
         for (var entry : materials.entrySet()) {
             var material = entry.getKey();
             elementShaped(com.mowmaster.dust.Features.Golems.Golems.ITEMS.get(material).get(), material.id + "_golem", Optional.empty(),
@@ -416,6 +424,15 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.PLANT).get(), 1, "plant_rune",
                 Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
+        java.util.Map<com.mowmaster.dust.Features.Golems.RuneType, DustElement> runeElements = java.util.Map.of(
+                com.mowmaster.dust.Features.Golems.RuneType.CARRY, DustElements.MOTION,
+                com.mowmaster.dust.Features.Golems.RuneType.COLLECT, DustElements.VACUUM,
+                com.mowmaster.dust.Features.Golems.RuneType.GROW, DustElements.GROWTH,
+                com.mowmaster.dust.Features.Golems.RuneType.TEND, DustElements.TOOL);
+        for (var entry : runeElements.entrySet()) {
+            elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(entry.getKey()).get(), 1, entry.getKey().id + "_rune", Optional.empty(),
+                    List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(entry.getValue(), 100));
+        }
     }
 
     // The crystal tools: vanilla's diamond tool recipes with any element crystal for the diamonds and diamonds for the sticks,

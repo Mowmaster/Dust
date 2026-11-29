@@ -37,9 +37,15 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-// A Work Golem: a small helper of one material (GolemMaterial: its health, speed, how many stacks it carries and the
-// dust it runs on) that takes orders from the Work Runes near it (GolemWorkGoal, GolemJobs). Made in the Element Crafter
-// (its item: GolemItem) and placed from its item.
+// A Work Golem: a small helper of one material (GolemMaterial: its health, speed, how many stacks it carries, the dust
+// it runs on, and its trait) that takes orders from the Work Runes near it (GolemWorkGoal, GolemJobs). Made in the
+// Element Crafter (its item: GolemItem) and placed from its item.
+//   traits     straw: fire hurts it double. clay: hard to knock back. snow: melts (a heart every 2 seconds) in a hot
+//              biome, leaves snow where it walks in a cold one (if mobs may change blocks). wool: silent, takes no fall
+//              damage, dyeable (then only takes orders from runes of its colour). copper: oxidises (a stage every
+//              OXIDISE_TICKS on average, each 15% slower) unless waxed with honeycomb; an axe scrapes a stage or the wax
+//              off. iron and netherite: fight monsters near them when they have no work. gold: a harvest sometimes gives
+//              one more. netherite: fire and lava can't hurt it.
 //   fuel       up to MAX_FUEL dust of its material's element; each job done uses FUEL_PER_JOB. Running low (under
 //              REFUEL_BELOW) it fills up from Dust Jars of that element within REFUEL_RANGE; empty, it does nothing
 //   carrying   what it's picked up (its material's slots) until it can put it away
@@ -57,6 +63,11 @@ public class WorkGolem extends PathfinderMob
 
     private static final EntityDataAccessor<String> MATERIAL = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> CARRYING = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.BOOLEAN);
+    // A Wool Golem's dye (its place in DyeColor's order), or -1; a Copper Golem's oxidation (0-3) and whether it's waxed
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> OXIDATION = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> WAXED = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.BOOLEAN);
+    public static final int OXIDISE_TICKS = 20 * 60 * 20;
 
     private int fuel;
     private SimpleContainer inventory = new SimpleContainer(GolemMaterial.WOOD.slots);
@@ -69,7 +80,8 @@ public class WorkGolem extends PathfinderMob
 
     public static AttributeSupplier.Builder createAttributes()
     {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.FOLLOW_RANGE, 32.0);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.FOLLOW_RANGE, 32.0)
+                .add(Attributes.ATTACK_DAMAGE, 2.0).add(Attributes.KNOCKBACK_RESISTANCE, 0.0);
     }
 
     @Override
@@ -78,13 +90,19 @@ public class WorkGolem extends PathfinderMob
         super.defineSynchedData(builder);
         builder.define(MATERIAL, GolemMaterial.WOOD.id);
         builder.define(CARRYING, false);
+        builder.define(COLOR, -1);
+        builder.define(OXIDATION, 0);
+        builder.define(WAXED, false);
     }
 
     @Override
     protected void registerGoals()
     {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new GolemWorkGoal(this));
+        // Iron and Netherite Golems: monsters near them are fought first (only while they have no job: GolemDefendGoal)
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.MeleeAttackGoal(this, 1.1, true));
+        goalSelector.addGoal(2, new GolemWorkGoal(this));
+        targetSelector.addGoal(1, new GolemDefendGoal(this));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -103,10 +121,81 @@ public class WorkGolem extends PathfinderMob
         entityData.set(MATERIAL, material.id);
         var health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) health.setBaseValue(material.maxHealth);
-        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.setBaseValue(material.speed);
+        var damage = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage != null) damage.setBaseValue(material.attackDamage());
+        var knockback = getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (knockback != null) knockback.setBaseValue(material.knockbackResistance());
+        updateSpeed();
         setHealth(getMaxHealth());
         resize(material.slots);
+        applyTraits();
+    }
+
+    // Its speed: its material's, less 15% for each stage of oxidation
+    private void updateSpeed()
+    {
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.setBaseValue(material().speed * (1.0 - 0.15 * oxidation()));
+    }
+
+    // What its material changes about how it moves and sounds
+    private void applyTraits()
+    {
+        GolemMaterial material = material();
+        setSilent(material == GolemMaterial.WOOL);
+        // Netherite walks through fire and lava; the rest keep out of them
+        setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.LAVA, material.fireproof() ? 0.0F : -1.0F);
+    }
+
+    // ---- traits ----
+
+    public int color() { return entityData.get(COLOR); }
+    public int oxidation() { return entityData.get(OXIDATION); }
+    public boolean waxed() { return entityData.get(WAXED); }
+
+    // Whether it takes this rune's orders: a dyed Wool Golem only a rune of its colour's
+    public boolean answers(WorkRune rune)
+    {
+        return material() != GolemMaterial.WOOL || color() < 0 || color() == rune.color();
+    }
+
+    @Override
+    public boolean fireImmune()
+    {
+        return material().fireproof() || super.fireImmune();
+    }
+
+    // Straw burns badly; wool lands softly; netherite shrugs off fire
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
+    {
+        GolemMaterial material = material();
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+            if (material.fireproof()) return false;
+            if (material == GolemMaterial.STRAW) amount *= 2;
+        }
+        if (material == GolemMaterial.WOOL && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) return false;
+        return super.hurtServer(level, source, amount);
+    }
+
+    // Snow melts or leaves a trail; copper oxidises
+    private void traitTick(ServerLevel level)
+    {
+        GolemMaterial material = material();
+        net.minecraft.core.BlockPos pos = blockPosition();
+        if (material == GolemMaterial.SNOW) {
+            var biome = level.getBiome(pos).value();
+            if (biome.getBaseTemperature() > 1.0F) {
+                if (tickCount % 40 == 0) hurtServer(level, level.damageSources().onFire(), 1.0F);
+            } else if (biome.coldEnoughToSnow(pos, level.getSeaLevel()) && level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) {
+                net.minecraft.world.level.block.state.BlockState snow = net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState();
+                if (level.getBlockState(pos).isAir() && snow.canSurvive(level, pos)) level.setBlockAndUpdate(pos, snow);
+            }
+        }
+        if (material == GolemMaterial.COPPER && !waxed() && oxidation() < 3 && getRandom().nextInt(OXIDISE_TICKS) == 0) {
+            entityData.set(OXIDATION, oxidation() + 1);
+            updateSpeed();
+        }
     }
 
     private void resize(int slots)
@@ -180,6 +269,7 @@ public class WorkGolem extends PathfinderMob
     {
         super.aiStep();
         if (swingTicks > 0) swingTicks--;
+        if (level() instanceof ServerLevel level) traitTick(level);
     }
 
     // How far through a swing its arms are (0: none)
@@ -195,6 +285,19 @@ public class WorkGolem extends PathfinderMob
         ItemStack left = inventory.addItem(stack);
         updateCarrying();
         return left;
+    }
+
+    // Doing a job or carrying something (GolemWorkGoal sets working)
+    private boolean working;
+
+    public boolean busy()
+    {
+        return working || carrying();
+    }
+
+    void setWorking(boolean working)
+    {
+        this.working = working;
     }
 
     public boolean carrying()
@@ -213,7 +316,7 @@ public class WorkGolem extends PathfinderMob
     protected InteractionResult mobInteract(Player player, InteractionHand hand)
     {
         ItemStack held = player.getItemInHand(hand);
-        if (!(level() instanceof ServerLevel level)) return held.isEmpty() || isFuel(held) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        if (!(level() instanceof ServerLevel level)) return held.isEmpty() || isFuel(held) || traitItem(held) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         if (isFuel(held)) {
             int room = MAX_FUEL - fuel;
             if (room <= 0) {
@@ -226,6 +329,8 @@ public class WorkGolem extends PathfinderMob
             level.sendParticles(new DustParticleOptions(material().fuel().color(), 1.0F), getX(), getY() + getBbHeight() * 0.6, getZ(), 10, 0.25, 0.3, 0.25, 0);
             return InteractionResult.SUCCESS;
         }
+        InteractionResult trait = traitInteract(level, player, held);
+        if (trait != null) return trait;
         if (!held.isEmpty()) return InteractionResult.PASS;
         if (player.isSecondaryUseActive()) {
             pickUp(level, player);
@@ -234,7 +339,50 @@ public class WorkGolem extends PathfinderMob
         int carried = 0;
         for (ItemStack stack : inventory.getItems()) carried += stack.getCount();
         player.sendOverlayMessage(Component.translatable("dust.golem.status", getDisplayName(), fuel, MAX_FUEL,
-                ElementNames.forViewer(material().fuel(), player), carried, GolemJobs.openNear(level, blockPosition())));
+                ElementNames.forViewer(material().fuel(), player), carried, GolemJobs.openFor(level, this)));
+        return InteractionResult.SUCCESS;
+    }
+
+    // Items its trait answers to: a dye (wool), honeycomb or an axe (copper)
+    private boolean traitItem(ItemStack held)
+    {
+        GolemMaterial material = material();
+        if (material == GolemMaterial.WOOL) return held.has(net.minecraft.core.component.DataComponents.DYE);
+        if (material == GolemMaterial.COPPER) return held.is(net.minecraft.world.item.Items.HONEYCOMB)
+                || held.is(net.minecraft.tags.ItemTags.AXES);
+        return false;
+    }
+
+    private @Nullable InteractionResult traitInteract(ServerLevel level, Player player, ItemStack held)
+    {
+        if (!traitItem(held)) return null;
+        net.minecraft.world.item.DyeColor dye = held.get(net.minecraft.core.component.DataComponents.DYE);
+        if (dye != null) {
+            int id = dye.ordinal();
+            if (color() == id) return InteractionResult.PASS;
+            entityData.set(COLOR, id);
+            held.consume(1, player);
+            level.playSound(null, blockPosition(), SoundEvents.DYE_USE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            return InteractionResult.SUCCESS;
+        }
+        if (held.is(net.minecraft.world.item.Items.HONEYCOMB)) {
+            if (waxed()) return InteractionResult.PASS;
+            entityData.set(WAXED, true);
+            held.consume(1, player);
+            level.levelEvent(3003, blockPosition(), 0); // Level event 3003: waxing (its name differs between versions)
+            return InteractionResult.SUCCESS;
+        }
+        // An axe: the wax comes off first, then a stage of oxidation
+        if (waxed()) {
+            entityData.set(WAXED, false);
+            level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_WAX_OFF, blockPosition(), 0);
+        } else if (oxidation() > 0) {
+            entityData.set(OXIDATION, oxidation() - 1);
+            updateSpeed();
+            level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_SCRAPE, blockPosition(), 0);
+        } else return InteractionResult.PASS;
+        held.hurtAndBreak(1, player, player.getUsedItemHand() == null ? net.minecraft.world.entity.EquipmentSlot.MAINHAND
+                : player.getUsedItemHand().asEquipmentSlot());
         return InteractionResult.SUCCESS;
     }
 
@@ -291,6 +439,9 @@ public class WorkGolem extends PathfinderMob
         super.addAdditionalSaveData(output);
         output.putString("material", material().id);
         output.putInt("fuel", fuel);
+        output.putInt("color", color());
+        output.putInt("oxidation", oxidation());
+        output.putBoolean("waxed", waxed());
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack stack : inventory.getItems()) items.add(stack.copy());
         output.store("carried", ItemStack.OPTIONAL_CODEC.listOf(), items);
@@ -304,6 +455,10 @@ public class WorkGolem extends PathfinderMob
         entityData.set(MATERIAL, material.id);
         inventory = new SimpleContainer(material.slots);
         fuel = input.getIntOr("fuel", 0);
+        entityData.set(COLOR, input.getIntOr("color", -1));
+        entityData.set(OXIDATION, input.getIntOr("oxidation", 0));
+        entityData.set(WAXED, input.getBooleanOr("waxed", false));
+        applyTraits();
         input.read("carried", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(items -> {
             for (int i = 0; i < items.size() && i < inventory.getContainerSize(); i++) inventory.setItem(i, items.get(i));
         });

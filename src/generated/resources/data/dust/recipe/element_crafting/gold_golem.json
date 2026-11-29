@@ -1,0 +1,23 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 20,
+      "element": "dust:gem"
+    }
+  ],
+  "result": {
+    "id": "dust:gold_golem"
+  },
+  "shaped": {
+    "key": {
+      "K": "dust:golem_core",
+      "M": "minecraft:gold_block"
+    },
+    "pattern": [
+      "K",
+      "M",
+      "M"
+    ]
+  }
+}

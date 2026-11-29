@@ -5,15 +5,23 @@ import net.minecraft.util.StringRepresentable;
 
 import java.util.Locale;
 
-// The kinds of Work Rune (WorkRune), each the order it gives golems (GolemJobs posts the jobs, GolemWorkGoal does them):
-//   HARVEST   break fully grown crops in its area; a seed from the drops is planted again; the drops go to a linked
-//             inventory (or are left by the rune)
-//   PLANT     plant seeds taken from a linked inventory on empty farmland in its area (its filter picks which seeds)
-// Each is made in the Element Crafter with 100 of the elements its effect matches (DustProviderBasicRecipe). More come in
-// later phases. Its item is dust:<id>_rune and its look textures/golem/rune/<id>.png.
+// The kinds of Work Rune (WorkRune), each the order it gives golems (GolemJobs posts the jobs, GolemWorkGoal does them).
+// "Its inventory" is the block the rune is laid on, when that holds items; "linked" are the inventories linked to it
+// with a Golem Wand. Its filter, if it has one, limits what it works with.
+//   HARVEST   break fully grown crops in its area, planting a seed from the drops again; the harvest goes to a linked
+//             inventory (or its inventory, or is left by the rune)
+//   PLANT     plant seeds from a linked inventory (its filter: which) on empty farmland in its area
+//   CARRY     take items out of its inventory (its filter: which) and put them away in the linked inventories: each in
+//             one that already holds that item if it can, else the first with room (sorting)
+//   COLLECT   pick up items lying in its area (its filter: which) and put them away as a harvest is
+//   GROW      fertilise growing crops and saplings in its area with bone meal from a linked inventory
+//   TEND      shear sheep (anything shears work on) in its area, and milk cows and goats with buckets from a linked
+//             inventory (each at most once a minute); the wool and milk are put away as a harvest is
+// Each is made in the Element Crafter with 100 of the elements its effect matches (DustProviderBasicRecipe). Its item is
+// dust:<id>_rune and its look textures/golem/rune/<id>.png.
 public enum RuneType implements StringRepresentable
 {
-    HARVEST, PLANT;
+    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND;
 
     public static final Codec<RuneType> CODEC = StringRepresentable.fromEnum(RuneType::values);
 

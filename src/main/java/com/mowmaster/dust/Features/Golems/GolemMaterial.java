@@ -7,17 +7,30 @@ import net.minecraft.util.StringRepresentable;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-// What a Work Golem (WorkGolem) is made of: its health, how fast it walks, how many stacks it carries, and the element
-// of the dust it runs on (its fuel). More materials come in later phases. Its texture is
-// textures/entity/golem/<id>.png and its item dust:<id>_golem.
-//   straw    quick and light, one stack; good on the farm (Harvest, Plant)
-//   wood     the all-rounder, two stacks
-//   copper   steady, three stacks; the carrier (Carry, in a later phase)
+// What a Work Golem (WorkGolem) is made of: its health, how fast it walks, how many stacks it carries, the element of the
+// dust it runs on (its fuel), and its trait (WorkGolem carries them out). Its texture is textures/entity/golem/<id>.png
+// and its item dust:<id>_golem.
+//   straw      quick and light, one stack; fire hurts it twice as much
+//   wood       the all-rounder, two stacks
+//   clay       slow but steady, four stacks; hard to knock back
+//   snow       quick; melts in hot places (a hot biome, the Nether), and leaves a trail of snow where it's cold enough
+//   wool       silent, and a fall never hurts it; dye it, and it only takes orders from runes of its colour (a rune can
+//              be dyed with a Golem Wand)
+//   copper     three stacks; slows as it oxidises (honeycomb waxes it, an axe scrapes a stage off)
+//   iron       tough, six stacks; fights monsters near it when it has no work
+//   gold       the fastest, but fragile; a harvest sometimes gives a little extra
+//   netherite  the toughest, eight stacks; fire and lava don't hurt it (and it'll walk through them); fights too
 public enum GolemMaterial implements StringRepresentable
 {
     STRAW(10, 0.32, 1, () -> DustElements.SEEDS, 0xD8C26A),
     WOOD(20, 0.27, 2, () -> DustElements.LIFE, 0x9C7A4C),
-    COPPER(30, 0.25, 3, () -> DustElements.METAL, 0xC46F4E);
+    CLAY(25, 0.22, 4, () -> DustElements.EARTH, 0x9EA4B0),
+    SNOW(14, 0.31, 2, () -> DustElements.ICE, 0xF2F6FA),
+    WOOL(16, 0.27, 2, () -> DustElements.CREATURE, 0xF0F0F0),
+    COPPER(30, 0.26, 3, () -> DustElements.METAL, 0xC46F4E),
+    IRON(40, 0.24, 6, () -> DustElements.ARMOR, 0xD8D8D8),
+    GOLD(12, 0.36, 2, () -> DustElements.GEM, 0xF2CC3E),
+    NETHERITE(60, 0.25, 8, () -> DustElements.FRACTURE, 0x4A4146);
 
     public final String id = name().toLowerCase(Locale.ROOT);
     public final float maxHealth;
@@ -40,6 +53,36 @@ public enum GolemMaterial implements StringRepresentable
     public DustElement fuel()
     {
         return fuel.get();
+    }
+
+    // Fights monsters near it when it has nothing to do (and how hard it hits)
+    public boolean defends()
+    {
+        return this == IRON || this == NETHERITE;
+    }
+
+    public double attackDamage()
+    {
+        return switch (this) {
+            case IRON -> 7.0;
+            case NETHERITE -> 10.0;
+            default -> 2.0;
+        };
+    }
+
+    public double knockbackResistance()
+    {
+        return switch (this) {
+            case CLAY -> 0.6;
+            case IRON -> 0.8;
+            case NETHERITE -> 1.0;
+            default -> 0.0;
+        };
+    }
+
+    public boolean fireproof()
+    {
+        return this == NETHERITE;
     }
 
     @Override

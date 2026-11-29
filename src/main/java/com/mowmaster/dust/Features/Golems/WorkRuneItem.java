@@ -14,7 +14,6 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 // A Work Rune as an item (one per RuneType): right-click a block's face to lay the rune on it. It lies in the block
@@ -44,7 +43,7 @@ public class WorkRuneItem extends Item
         // Not inside a solid block
         if (level.getBlockState(space).isCollisionShapeFullBlock(level, space)) return InteractionResult.FAIL;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!WorkRunes.put(level, new WorkRune(space, side, type, ItemStack.EMPTY, ItemStack.EMPTY, List.of()), false)) {
+        if (!WorkRunes.put(level, WorkRune.of(space, side, type), false)) {
             if (context.getPlayer() != null) context.getPlayer().sendOverlayMessage(Component.translatable("dust.rune.taken"));
             return InteractionResult.FAIL;
         }

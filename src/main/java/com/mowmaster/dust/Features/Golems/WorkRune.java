@@ -18,9 +18,10 @@ import java.util.List;
 
 // One Work Rune: where it sits (a block space and the side of it it's laid on: up to six runes in one space, one a side),
 // what it orders (RuneType), its filter (a MowLib filter item, or empty), its area card (a MowLib Area work card, or
-// empty: the default area) and the inventories it's linked to (links). Kept on its chunk (WorkRunes). A record: a new
-// one is made for every change (with...).
-public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack filter, ItemStack area, List<BlockPos> links)
+// empty: the default area), the inventories it's linked to (links) and its colour (a dye's id, or -1: none; dyed Wool
+// Golems only take orders from runes of their colour). Kept on its chunk (WorkRunes). A record: a new one is made for
+// every change (with...).
+public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack filter, ItemStack area, List<BlockPos> links, int color)
 {
     // The default area: this far round the rune's space across, and this far up and down
     public static final int DEFAULT_RADIUS = 4;
@@ -35,15 +36,28 @@ public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack 
             RuneType.CODEC.fieldOf("type").forGetter(WorkRune::type),
             ItemStack.OPTIONAL_CODEC.optionalFieldOf("filter", ItemStack.EMPTY).forGetter(WorkRune::filter),
             ItemStack.OPTIONAL_CODEC.optionalFieldOf("area", ItemStack.EMPTY).forGetter(WorkRune::area),
-            BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(WorkRune::links)
+            BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(WorkRune::links),
+            Codec.INT.optionalFieldOf("color", -1).forGetter(WorkRune::color)
     ).apply(i, WorkRune::new));
 
     // What clients get: they draw the rune and its links (an item's codec, through the registries)
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkRune> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
-    public WorkRune withFilter(ItemStack filter) { return new WorkRune(space, side, type, filter, area, links); }
-    public WorkRune withArea(ItemStack area) { return new WorkRune(space, side, type, filter, area, links); }
-    public WorkRune withLinks(List<BlockPos> links) { return new WorkRune(space, side, type, filter, area, List.copyOf(links)); }
+    public static WorkRune of(BlockPos space, Direction side, RuneType type)
+    {
+        return new WorkRune(space, side, type, ItemStack.EMPTY, ItemStack.EMPTY, List.of(), -1);
+    }
+
+    public WorkRune withFilter(ItemStack filter) { return new WorkRune(space, side, type, filter, area, links, color); }
+    public WorkRune withArea(ItemStack area) { return new WorkRune(space, side, type, filter, area, links, color); }
+    public WorkRune withLinks(List<BlockPos> links) { return new WorkRune(space, side, type, filter, area, List.copyOf(links), color); }
+    public WorkRune withColor(int color) { return new WorkRune(space, side, type, filter, area, links, color); }
+
+    // The block it's laid on (its inventory, for the runes that use one)
+    public BlockPos attached()
+    {
+        return space.relative(side);
+    }
 
     public boolean at(BlockPos space, Direction side)
     {

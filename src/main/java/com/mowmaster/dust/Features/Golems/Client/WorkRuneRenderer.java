@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 // Work Runes, as the player sees them: only while a Golem Wand is held. Each is a glowing glyph (textures/golem/rune/
-// <type>.png) laid against its side of its block space, 12 pixels across. The rune the wand has picked is outlined, with
+// <type>.png, in its dye's colour if it's been dyed) laid against its side of its block space, 12 pixels across. The rune the wand has picked is outlined, with
 // the inventories it's linked to (MowLib's TimedOutlines). Runes come from the chunks' synced data (WorkRunes); drawn in
 // 26.x's two steps (extract, then submit), as StickyPatchRenderer does.
 @EventBusSubscriber(modid = DustReferences.MODID, value = Dist.CLIENT)
@@ -91,13 +91,14 @@ public final class WorkRuneRenderer
             poseStack.pushPose();
             // Positions are drawn relative to the camera
             poseStack.translate(rune.space().getX() - camera.x, rune.space().getY() - camera.y, rune.space().getZ() - camera.z);
-            event.getSubmitNodeCollector().submitCustomGeometry(poseStack, TYPES.get(rune.type()), (pose, buffer) -> quad(pose, buffer, rune.side()));
+            int color = rune.color() >= 0 ? net.minecraft.world.item.DyeColor.values()[rune.color()].getTextureDiffuseColor() : 0xFFFFFF;
+            event.getSubmitNodeCollector().submitCustomGeometry(poseStack, TYPES.get(rune.type()), (pose, buffer) -> quad(pose, buffer, rune.side(), color));
             poseStack.popPose();
         }
     }
 
     // The glyph against side `side` of the space at 0..1 (2 to 14 pixels across), facing into the space, at full light
-    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, Direction side)
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, Direction side, int color)
     {
         float a = 2 / 16F, b = 14 / 16F, lo = LIFT, hi = 1 - LIFT;
         float[][] corners = switch (side) {
@@ -112,7 +113,7 @@ public final class WorkRuneRenderer
         Direction normal = side.getOpposite();
         for (int i = 0; i < 4; i++) {
             buffer.addVertex(pose, corners[i][0], corners[i][1], corners[i][2])
-                    .setColor(255, 255, 255, 230)
+                    .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 230)
                     .setUv(uvs[i][0], uvs[i][1])
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setLight(0xF000F0)

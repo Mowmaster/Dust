@@ -39,6 +39,31 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         state.material = golem.material();
         state.carrying = golem.carrying();
         state.swing = golem.swingTicks() > 0 ? golem.swingTicks() - partialTicks : 0;
+        state.tint = tint(golem);
+    }
+
+    // A dyed Wool Golem in its dye's colour; a Copper Golem greener with each stage of oxidation (exposed, weathered,
+    // oxidised); everything else as its texture is
+    private static int tint(WorkGolem golem)
+    {
+        if (golem.material() == GolemMaterial.WOOL && golem.color() >= 0) {
+            return 0xFF000000 | net.minecraft.world.item.DyeColor.values()[golem.color()].getTextureDiffuseColor();
+        }
+        if (golem.material() == GolemMaterial.COPPER) {
+            return switch (golem.oxidation()) {
+                case 1 -> 0xFFC9B39A;
+                case 2 -> 0xFF8FB89A;
+                case 3 -> 0xFF6CC6A8;
+                default -> 0xFFFFFFFF;
+            };
+        }
+        return 0xFFFFFFFF;
+    }
+
+    @Override
+    protected int getModelTint(GolemRenderState state)
+    {
+        return state.tint;
     }
 
     @Override

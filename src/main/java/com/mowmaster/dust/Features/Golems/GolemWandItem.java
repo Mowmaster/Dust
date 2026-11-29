@@ -29,6 +29,8 @@ import java.util.function.Consumer;
 //   right-click                         picks it, to link inventories to (dust:selected_rune); its links light up
 //   right-click, a filter in the        puts the filter in it (any MowLib filter: which seeds it plants, later what it
 //     offhand                           moves); the one it had comes back to you
+//   right-click, a dye in the offhand   dyes it: dyed Wool Golems only take orders from runes of their colour (the dye
+//                                       isn't used up)
 //   right-click, an Area work card in   gives it that area (a card reaching further than the configured radius is
 //     the offhand                       refused); the card it had comes back to you
 //   sneak + right-click                 takes it up (the rune, its filter and its card come back to you)
@@ -84,6 +86,13 @@ public class GolemWandItem extends Item
             if (!rune.filter().isEmpty()) StorageInteractions.giveToPlayer(player, rune.filter());
             level.playSound(null, rune.space(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.2F);
             player.sendOverlayMessage(Component.translatable("dust.wand.filter_set"));
+            return InteractionResult.SUCCESS;
+        }
+        net.minecraft.world.item.DyeColor dye = other.get(net.minecraft.core.component.DataComponents.DYE);
+        if (dye != null) {
+            WorkRunes.put(level, rune.withColor(dye.ordinal()), true);
+            level.playSound(null, rune.space(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            player.sendOverlayMessage(Component.translatable("dust.wand.dyed"));
             return InteractionResult.SUCCESS;
         }
         if (other.getItem() instanceof WorkCardAreaItem) {
