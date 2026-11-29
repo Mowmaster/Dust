@@ -21,11 +21,12 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
-// Work Golems (Features/Golems): registers the golem (dust:work_golem, one entity whatever its material), its items
-// (dust:<material>_golem), the Golem Core, the Golem Wand, the Golem Ledger, the Work Runes (dust:<type>_rune) and the accessories
-// (dust:golem_<accessory>).
-// Their recipes are Element Crafter recipes (DustProviderBasicRecipe): the core, each golem (core + its material), each
-// rune (100 of its elements), the wand.
+// Work Golems (Features/Golems; GOLEMS.md in the repository's root describes the whole feature): registers the golem
+// (dust:work_golem, one entity whatever its material), its items (dust:<material>_golem), the Golem Core, the Golem
+// Wand, the Golem Ledger, the Work Runes (dust:<type>_rune) and the accessories (dust:golem_<accessory>).
+// Their recipes are Element Crafter recipes (DustProviderBasicRecipe), each behind its Research tab discovery
+// (ResearchProgress: all unlocked while research.all_unlocked is on): the core, each golem (core + its material), the
+// wand and ledger, each rune (100 of its elements), each accessory.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class Golems
 {
@@ -74,13 +75,18 @@ public final class Golems
         event.put(WORK_GOLEM.get(), WorkGolem.createAttributes().build());
     }
 
-    // A Golem Wand in hand: a click on a rune (or, with a rune picked, on an inventory to link) goes to the wand, not to
-    // the block behind it (a chest would open)
+    // Clicks that go to the item, not to the block (a chest would open): a Work Rune being laid; a Golem Wand's click on a
+    // rune (or, with a rune picked, on an inventory to link); a Golem Ledger's group link at a rune
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event)
     {
         Player player = event.getEntity();
         ItemStack held = event.getItemStack();
+        // A Work Rune in hand: it's laid on the block, not used on it (a chest, Dust's own chests too, would open instead)
+        if (held.getItem() instanceof WorkRuneItem) {
+            event.setUseBlock(TriState.FALSE);
+            return;
+        }
         // A Golem Ledger with a dye, at a rune: the group's link (GolemLedgerItem), not the block behind it
         if (held.getItem() instanceof GolemLedgerItem && !player.isSecondaryUseActive() && WorkRunes.lookedAt(player).isPresent()
                 && player.getItemInHand(event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.InteractionHand.OFF_HAND

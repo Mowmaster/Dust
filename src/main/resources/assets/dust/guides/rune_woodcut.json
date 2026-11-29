@@ -85,22 +85,22 @@
       "text": {
         "translate": "guide.dust.rune_woodcut.1"
       },
-      "ticks": 117
+      "ticks": 136
     },
     {
       "type": "idle",
-      "ticks": 107
+      "ticks": 126
     },
     {
       "type": "text",
       "text": {
         "translate": "guide.dust.rune_woodcut.2"
       },
-      "ticks": 117
+      "ticks": 184
     },
     {
       "type": "idle",
-      "ticks": 107
+      "ticks": 174
     },
     {
       "type": "remove",

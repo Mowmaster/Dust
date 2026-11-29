@@ -38,10 +38,11 @@ import java.util.List;
 import java.util.Map;
 
 // Work Runes, as the player sees them: only while a Golem Wand is in the hotbar or offhand, or a helmet grants reading
-// (GolemWandItem.showsRunes). Each is a glowing glyph (textures/golem/rune/
-// <type>.png, in its dye's colour if it's been dyed) laid against its side of its block space, 12 pixels across. The rune the wand has picked is outlined, with
-// the inventories it's linked to (MowLib's TimedOutlines). Runes come from the chunks' synced data (WorkRunes); drawn in
-// 26.x's two steps (extract, then submit), as StickyPatchRenderer does.
+// (GolemWandItem.showsRunes). Each is a glowing glyph (textures/golem/rune/<type>.png, in its dye's colour if it's been
+// dyed; faint while it gives no orders) laid against its side of its block space, 12 pixels across. With a wand held,
+// the picked rune is outlined, with the inventories and golems linked to it (MowLib's TimedOutlines, sparkle lines to
+// the golems; onClientTick). Runes come from the chunks' synced data (WorkRunes); drawn in 26.x's two steps (extract,
+// then submit), as StickyPatchRenderer does.
 @EventBusSubscriber(modid = DustReferences.MODID, value = Dist.CLIENT)
 public final class WorkRuneRenderer
 {

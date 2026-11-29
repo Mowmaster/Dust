@@ -46,7 +46,7 @@ import java.util.UUID;
 // blocks, so a big area doesn't cost much in one go); creatures and dropped items are looked for all at once.
 //   Harvest   a fully grown crop (a crop at its last age, or nether wart)
 //   Plant     empty farmland (soul sand for nether wart), while a linked inventory holds a seed for it; open ground (dirt
-//             or grass, no log or sapling within SAPLING_SPACING) while one holds a sapling
+//             or grass, sand or terracotta; no log or sapling within SAPLING_SPACING) while one holds a sapling
 //   Grow      a growing crop or sapling that bone meal would help, while a linked inventory holds bone meal
 //   Carry     its inventory holding something (its filter allowing) that one of the linked inventories has room for
 //   Collect   an item lying in its area (its filter allowing)
@@ -60,7 +60,7 @@ import java.util.UUID;
 //   Smelt     its furnace's output to take out; its input empty while a linked inventory holds something it smelts; its
 //             fuel empty while it has something to smelt and a linked inventory holds fuel
 //   Mine      (with an Area work card) a block open from above that a golem may dig (mineable)
-//   Woodcut   the bottom log of a grown tree (on dirt, with leaves at its top)
+//   Woodcut   the bottom log of a grown tree (its joined logs touch leaves that grew there: treeBase)
 //   Light     a dark space (block light under RuneType.LIGHT_LEVEL) on a solid floor, while a linked inventory holds a
 //             light that would stand there (up to RuneType.LIGHT_SPOTS at once)
 //   Compost   a composter not yet full, while a linked inventory holds something compostable; a full one to empty
@@ -69,10 +69,12 @@ import java.util.UUID;
 //   Hunt      a fish, or a grown animal of a kind with more than golems.hunt_keep grown ones in the area
 // Jobs that need a tool (fishing, mining what needs one) go to golems holding one, or able to fetch one from the rune's
 // linked inventories.
-// A golem near the rune (WorkRune.recruits; a dyed Wool Golem only near runes of its colour), or linked to it with a Golem
-// Wand, that has nothing to do takes the nearest job (claim; jobs its held tool suits first), and no other golem takes it meanwhile. A job is handed back (release) when its golem gives up,
-// and forgotten if its golem is gone or has held it for CLAIM_TICKS; it's taken off when done (finish), or once it's no
-// longer there to do.
+// A rune that's off (or its redstone setting not met), or that no working golem would take orders from, isn't looked
+// over. A golem near the rune (WorkRune.recruits; a dyed Wool Golem only near runes of its colour), or linked to it with
+// a Golem Wand, that has nothing to do takes a job (claim): from the highest-priority rune it may work (not already
+// worked by its limit of golems), the nearest its held tool suits, else the nearest; no other golem takes it meanwhile.
+// A job is handed back (release) when its golem gives up, and forgotten if its golem is gone or has held it for
+// CLAIM_TICKS; it's taken off when done (finish), or once it's no longer there to do.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class GolemJobs
 {
@@ -83,7 +85,6 @@ public final class GolemJobs
     public static final int REPAIR_JAR_RANGE = 8;
     public static final float REPAIR_HEALTH = 4.0F;
     public static final int SAPLING_SPACING = 2;
-    private static final int TREE_LOGS = 256;
 
     // A level's jobs, by rune and key (GolemJob.key), and how far each rune's block scan has got
     private static final class Board
@@ -118,12 +119,14 @@ public final class GolemJobs
         return level.getBlockState(spot).isAir() && (below.is(Blocks.FARMLAND) || below.is(Blocks.SOUL_SAND));
     }
 
-    // Where a sapling could go: an empty space on dirt or grass (not farmland), no log or sapling within SAPLING_SPACING
+    // Where a sapling could go: an empty space on dirt or grass (not farmland), or sand or terracotta (where some
+    // elemental saplings grow: whether the sapling itself would grow there is checked when it's planted), no log or
+    // sapling within SAPLING_SPACING
     public static boolean saplingSpot(Level level, BlockPos spot)
     {
         if (!level.getBlockState(spot).isAir()) return false;
         BlockState below = level.getBlockState(spot.below());
-        if (!below.is(BlockTags.DIRT) || below.is(Blocks.FARMLAND)) return false;
+        if (below.is(Blocks.FARMLAND) || !(below.is(BlockTags.DIRT) || below.is(BlockTags.SAND) || below.is(BlockTags.TERRACOTTA))) return false;
         for (BlockPos near : BlockPos.betweenClosed(spot.offset(-SAPLING_SPACING, -1, -SAPLING_SPACING), spot.offset(SAPLING_SPACING, 1, SAPLING_SPACING))) {
             BlockState state = level.getBlockState(near);
             if (state.is(BlockTags.SAPLINGS) || state.is(BlockTags.LOGS)) return false;
@@ -317,40 +320,20 @@ public final class GolemJobs
 
     // ---- trees ----
 
-    // The bottom log of a grown tree: a log on dirt, logs going up to leaves that grew there (not placed ones)
+    // The bottom log of a grown tree: a log with no log under it, whose logs (all those joined to it, however its trunk
+    // bends or branches: fancy oaks, acacias, the elemental trees) touch leaves that grew there (not placed ones). The
+    // same test the Trees felling spell uses (UtilityParts.treeLogs), so a log in a build is never felled.
     public static boolean treeBase(Level level, BlockPos pos)
     {
-        if (!level.getBlockState(pos).is(BlockTags.LOGS) || !level.getBlockState(pos.below()).is(BlockTags.DIRT)) return false;
-        BlockPos.MutableBlockPos at = pos.mutable();
-        for (int up = 0; up < 32 && level.getBlockState(at).is(BlockTags.LOGS); up++, at.move(net.minecraft.core.Direction.UP)) {
-            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
-                BlockState next = level.getBlockState(at.relative(side));
-                if (next.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
-                        && !next.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) return true;
-            }
-        }
-        return false;
+        if (!level.getBlockState(pos).is(BlockTags.LOGS) || level.getBlockState(pos.below()).is(BlockTags.LOGS)) return false;
+        return com.mowmaster.dust.Features.Spells.effects.UtilityParts.treeLogs(level, pos) != null;
     }
 
-    // Every log of the tree standing on base (touching, corners too; none below it, none far out), up to TREE_LOGS
+    // Every log of the tree standing on base (as the felling spell finds them), or none if it isn't a grown tree
     public static List<BlockPos> treeLogs(Level level, BlockPos base)
     {
-        List<BlockPos> logs = new java.util.ArrayList<>();
-        Set<BlockPos> seen = new HashSet<>();
-        java.util.ArrayDeque<BlockPos> open = new java.util.ArrayDeque<>();
-        open.add(base);
-        seen.add(base);
-        while (!open.isEmpty() && logs.size() < TREE_LOGS) {
-            BlockPos pos = open.poll();
-            if (!level.getBlockState(pos).is(BlockTags.LOGS)) continue;
-            logs.add(pos);
-            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1))) {
-                if (near.getY() < base.getY() || Math.abs(near.getX() - base.getX()) > 8 || Math.abs(near.getZ() - base.getZ()) > 8) continue;
-                BlockPos fixed = near.immutable();
-                if (seen.add(fixed)) open.add(fixed);
-            }
-        }
-        return logs;
+        List<BlockPos> logs = com.mowmaster.dust.Features.Spells.effects.UtilityParts.treeLogs(level, base);
+        return logs == null ? List.of() : logs;
     }
 
     // ---- hunting ----
@@ -950,7 +933,7 @@ public final class GolemJobs
                 jobs.computeIfAbsent(animal.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.BREED, animal.blockPosition(), animal.getUUID())).target = animal.blockPosition();
             }
         } else if (rune.type() == RuneType.HUNT) {
-            // Every fish; grown animals past HUNT_KEEP of a kind
+            // Every fish; grown animals past golems.hunt_keep of a kind
             Map<net.minecraft.world.entity.EntityType<?>, Integer> kept = new HashMap<>();
             Map<net.minecraft.world.entity.EntityType<?>, Integer> counts = new HashMap<>();
             List<LivingEntity> creatures = level.getEntitiesOfClass(LivingEntity.class, area, GolemJobs::huntKind);

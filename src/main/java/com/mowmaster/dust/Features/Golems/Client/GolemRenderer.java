@@ -10,8 +10,9 @@ import net.minecraft.resources.Identifier;
 import java.util.EnumMap;
 import java.util.Map;
 
-// Draws a Work Golem: GolemModel in its material's texture (textures/entity/golem/<material>.png), then its armor
-// (GolemArmorLayer) and accessory (GolemAccessoryLayer)
+// Draws a Work Golem: GolemModel in its material's texture (textures/entity/golem/<material>.png, tinted for a dyed
+// Wool Golem or an oxidised Copper Golem), then its armor (GolemArmorLayer), accessories (GolemAccessoryLayer), the tool
+// in its hand (vanilla's ItemInHandLayer) and its group band (GolemBandLayer)
 public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, GolemModel>
 {
     private static final Map<GolemMaterial, Identifier> TEXTURES = new EnumMap<>(GolemMaterial.class);

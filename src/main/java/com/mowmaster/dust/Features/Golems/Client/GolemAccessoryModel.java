@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 // What a Work Golem's accessory looks like on it: placeholder shapes in code on the golem's six parts (the same pivots
-// as GolemModel, posed the same way), one group per accessory, only the worn one shown. Texture
+// as GolemModel, posed the same way), one group per accessory, only the worn ones shown. Texture
 // textures/entity/golem/accessories.png (64 x 64):
 //   resting    a cord round its neck with a pale blue gem          collar (0, 0), gem (0, 8)
 //   mending    the cord with a red gem                             collar (0, 0), gem (8, 8)

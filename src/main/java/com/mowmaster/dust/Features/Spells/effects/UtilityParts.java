@@ -86,6 +86,8 @@ public final class UtilityParts
         List<BlockPos> logs = treeLogs(level, pos);
         if (logs == null) return;
         for (BlockPos log : logs) level.destroyBlock(log, true, cast.caster());
+        // Its leaves fall away faster than usual (trees.felled_leaf_decay_speed)
+        com.mowmaster.dust.Features.Trees.FastLeafDecay.schedule(level, logs);
     }
 
     // The logs of the tree this log is part of (every log connected to it), or null if it isn't a log of a natural tree

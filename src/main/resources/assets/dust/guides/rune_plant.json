@@ -77,11 +77,11 @@
       "text": {
         "translate": "guide.dust.rune_plant.2"
       },
-      "ticks": 105
+      "ticks": 120
     },
     {
       "type": "idle",
-      "ticks": 95
+      "ticks": 110
     },
     {
       "type": "text",

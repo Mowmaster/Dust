@@ -38,40 +38,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 // A Work Golem: a small helper of one material (GolemMaterial: its health, speed, how many stacks it carries, the dust
-// it runs on, and its trait) that takes orders from the Work Runes near it (GolemWorkGoal, GolemJobs). Made in the
-// Element Crafter (its item: GolemItem) and placed from its item.
+// it runs on, its trait and its sounds) that takes orders from the Work Runes near it (GolemWorkGoal, GolemJobs). Made
+// in the Element Crafter (its item: GolemItem) and placed from its item.
 //   traits     straw: fire hurts it double. clay: hard to knock back. snow: melts (a heart every 2 seconds) in a hot
 //              biome, leaves snow where it walks in a cold one (if mobs may change blocks). wool: silent, takes no fall
 //              damage, dyeable (then only takes orders from runes of its colour). copper: oxidises (a stage every
 //              OXIDISE_TICKS on average, each 15% slower) unless waxed with honeycomb; an axe scrapes a stage or the wax
 //              off. iron and netherite: fight monsters near them when they have no work. gold: a harvest sometimes gives
 //              one more. netherite: fire and lava can't hurt it.
-//   fuel       up to MAX_FUEL dust of its material's element; each job done uses golems.fuel_per_job (config). Running low (under
-//              REFUEL_BELOW) it fills up from Dust Jars of that element within REFUEL_RANGE; empty, it does nothing
+//   fuel       up to MAX_FUEL dust of its material's element; each job uses golems.fuel_per_job (heavy jobs more:
+//              useFuel). Running low (under REFUEL_BELOW) it fills up from Dust Jars of that element within REFUEL_RANGE;
+//              empty, it does nothing (and puffs smoke now and then)
 //   carrying   what it's picked up (its material's slots) until it can put it away
-// Accessories (GolemAccessory, one at a time): a Resting Charm (with nothing to do it sits and draws its fuel from the
-// chunk's aura, a dust every REST_EVERY ticks), a Satchel (two more stacks), Swift Bands (a quarter faster), Plating (half
-// as much health again), a Ball and Chain (kept near its anchor), a Lantern (lights dark work), a Magnet (pulls in items
-// while gathering), a Mending Charm (mends itself with fuel). Being mended (a Repair rune's golem: repairedBy) it sits still and works at nothing.
+// Accessories (GolemAccessory: one, two from level SECOND_SLOT_LEVEL): a Resting Charm (with nothing to do it sits and
+// draws its fuel from the chunk's aura, a dust every REST_EVERY ticks), a Satchel (two more stacks), Swift Bands (a
+// quarter faster), Plating (half as much health again), a Ball and Chain (kept near its anchor), a Lantern (lights dark
+// work), a Magnet (pulls in items while collecting), a Mending Charm (mends itself with fuel). Being mended (a Repair
+// rune's golem: beingMended) it sits still and works at nothing.
 // Orders from a Golem Wand (right-click it with one): WORK (takes jobs from runes), FOLLOW (follows you, no jobs), STAY
 // (sits where it is). With a rune picked on the wand, right-clicking it links it to that rune instead (again to unlink;
-// sneaking clears every link): a linked golem takes orders only from its linked runes, wherever it is. Given a tool, a
-// weapon or a fishing rod (right-click it with one) it holds it and takes the jobs it suits first (suits). It can wear armor too, only for its looks (none of the armor's protection or other effects).
+// sneaking clears every link): a linked golem takes orders only from its linked runes, wherever it is. With a dye in the
+// other hand, the wand puts it in that colour's group (a band on its arm; a Golem Ledger and that dye order the group).
+// Given a tool, a weapon or a fishing rod it holds it and takes the jobs it suits first (suits). It can wear armor too,
+// only for its looks (none of the armor's protection or other effects).
 // Right-click it:
 //   with an accessory                 puts it on (what it wore comes back to you)
 //   with a piece of armor             puts it on, for looks only (what it wore there comes back to you)
 //   with shears                       takes off its accessories, else its armor (helmet first), else its tool
 //   with a tool, weapon or rod        it holds it (what it held comes back to you)
-//   with a Golem Wand                 its next order: work, follow you, stay (or, with a rune picked, links it to that rune;
-//                                     with a dye in the other hand, it joins that colour's group)
+//   with a Golem Wand                 its next order: work, follow you, stay (or, with a rune picked, links it to that
+//                                     rune; with a dye in the other hand, it joins that colour's group)
 //   with dust of its fuel's element   feeds it (as much as it needs)
 //   with an empty hand                what it is, its fuel, what it carries and how much work there is near it
-//   sneaking, with an empty hand      picks it up (as its item, keeping its fuel; what it carried drops)
-// Levels: each job done earns it a point of experience; at LEVELS points it goes up a level (up to 5), each a little faster
-// (5% walking, a tick less waiting at jobs) and tougher (two more health); from level SECOND_SLOT_LEVEL it wears two
-// accessories. Tools a rune's jobs need (a fishing rod, a pickaxe) it holds in its hand. It belongs to whoever set it down
-// (owner: their Golem Ledger lists it).
-// It never despawns, and drops what it carried, its tool and its Golem Core when it dies.
+//   sneaking, with an empty hand      picks it up (as its item, keeping its fuel and experience; what it carried drops,
+//                                     what it wears and holds comes back to you)
+// Levels: each job done earns it a point of experience; at experienceFor(level) points it goes up a level (up to
+// TOP_LEVEL), each a little faster (5% walking, a tick less waiting at jobs) and tougher (two more health). Tools a
+// rune's jobs need (a fishing rod, a pickaxe) it fetches and holds in its hand. It belongs to whoever set it down (owner:
+// their Golem Ledger lists it). Clients know its order, accessories, armor, tool, links, group and job (synced data)
+// to draw and animate it; the reading-glasses panel asks the server for the rest (GolemContentsPayload).
+// It never despawns, and drops what it carried, what it wears, its tool and its Golem Core when it dies.
 public class WorkGolem extends PathfinderMob
 {
     public static final int MAX_FUEL = 100;
@@ -909,7 +915,9 @@ public class WorkGolem extends PathfinderMob
             level.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8F, 1.2F);
             return InteractionResult.SUCCESS;
         }
-        if (equippable(held)) {
+        // (an axe on a waxed or oxidised Copper Golem scrapes it instead: traitInteract)
+        boolean scrapes = material() == GolemMaterial.COPPER && held.is(net.minecraft.tags.ItemTags.AXES) && (waxed() || oxidation() > 0);
+        if (equippable(held) && !scrapes) {
             ItemStack before = holdTool(held.split(1));
             if (!before.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, before);
             level.playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL, 1.0F, 1.2F);

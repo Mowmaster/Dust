@@ -18,9 +18,9 @@ import java.util.List;
 
 // One Work Rune: where it sits (a block space and the side of it it's laid on: up to six runes in one space, one a side),
 // what it orders (RuneType), its filter (a MowLib filter item, or empty), its area card (a MowLib Area work card, or
-// empty: the default area), the inventories it's linked to (links) and its colour (a dye's id, or -1: none; dyed Wool
-// Golems only take orders from runes of their colour). Kept on its chunk (WorkRunes). A record: a new one is made for
-// every change (with...).
+// empty: the default area), the inventories it's linked to (links), its colour (a dye's id, or -1: none; dyed Wool
+// Golems only take orders from runes of their colour) and its settings (below). Kept on its chunk (WorkRunes). A
+// record: a new one is made for every change (with...).
 public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack filter, ItemStack area, List<BlockPos> links, int color,
                        int priority, int maxGolems, boolean enabled, int redstone)
 {

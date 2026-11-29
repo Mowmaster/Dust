@@ -4,7 +4,8 @@ import net.minecraft.util.StringRepresentable;
 
 import java.util.Locale;
 
-// What a Work Golem can wear (one at a time: GolemAccessoryItem, put on with a right-click, taken off with shears):
+// What a Work Golem can wear (one, two from level WorkGolem.SECOND_SLOT_LEVEL: GolemAccessoryItem, put on with a
+// right-click, taken off with shears):
 //   RESTING   a Resting Charm: with nothing to do it sits and draws dust from the chunk's aura, turning it into its own
 //             fuel (WorkGolem.REST_EVERY ticks a dust, while the aura has any)
 //   SATCHEL   a Golem Satchel: two more stacks
@@ -14,8 +15,8 @@ import java.util.Locale;
 //             on: it takes no job outside it, won't follow you past it, and walks back if it's pushed out
 //   LANTERN   a Golem Lantern: working somewhere dark (light under LANTERN_LIGHT) it leaves a mote of light (Light's spell
 //             light) above where it stands, for one fuel, at most once every LANTERN_EVERY ticks
-//   MAGNET    a Golem Magnet: while it gathers (harvest, collect, shear, fish) it pulls in items lying within MAGNET_RANGE
-//             of it as well (its rune's filter allowing)
+//   MAGNET    a Golem Magnet: while it collects it pulls in items lying within MAGNET_RANGE of it as well (its rune's
+//             filter allowing)
 //   MENDING   a Mending Charm: hurt, it mends itself a heart every MENDING_EVERY ticks for one fuel
 // Each shows on the golem (Client/GolemAccessoryModel). Its item is dust:golem_<id>.
 public enum GolemAccessory implements StringRepresentable

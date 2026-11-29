@@ -50,7 +50,8 @@ import java.util.List;
 //                         reeled out of the water to land past the golem; anything else lands on the shore; the rod wears down
 //               smelt     fills its furnace's input or fuel with what it fetched, or takes out what's done (dropped)
 //               mine      digs the block (longer for harder blocks, quicker with a better tool), its drops left there
-//               woodcut   fells the whole tree, its logs left on the ground
+//               woodcut   chops a while, then fells the whole tree, its logs left on the ground and its leaves
+//                         falling away fast (FastLeafDecay)
 //               hunt      fights the creature (as guard) until it's dead
 //               light     sets one of its lights there; build: one of its blocks
 //               compost   fills the composter with what it fetched; empties a full one (the bone meal pops out)
@@ -58,7 +59,8 @@ import java.util.List;
 //                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
 //                         dust runs out
 //             it waits a moment there first (WorkGolem.workDelay: hardly at all for gold, or straw at crops); each job done
-//             uses its fuel (golems.fuel_per_job). With a Magnet it pulls in items lying near it while it gathers.
+//             uses its fuel (golems.fuel_per_job; mining, felling and fishing golems.heavy_job_fuel times as much). With a
+//             Magnet it pulls in items lying near it while it collects.
 //   DEPOSIT   puts away what it carries: a carried load where it was going; what it collected in the first of the rune's
 //             linked inventories with room, else the rune's own inventory, else by the rune. It collects on (more jobs
 //             from the same rune) until it's full or there's nothing left.
@@ -671,6 +673,8 @@ public class GolemWorkGoal extends Goal
             level.setBlock(log, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
         if (tool.is(net.minecraft.tags.ItemTags.AXES)) tool.hurtAndBreak(1, golem, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        // Its leaves fall away faster than usual (trees.felled_leaf_decay_speed)
+        com.mowmaster.dust.Features.Trees.FastLeafDecay.schedule(level, logs);
         return true;
     }
 

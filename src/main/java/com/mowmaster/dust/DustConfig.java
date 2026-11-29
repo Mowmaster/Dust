@@ -46,6 +46,7 @@ public final class DustConfig
     public static final ModConfigSpec.IntValue GOLEM_FISH_SPOTS;
     public static final ModConfigSpec.IntValue GOLEM_FISH_SECONDS;
     public static final ModConfigSpec.DoubleValue GOLEM_EXPERIENCE_SCALE;
+    public static final ModConfigSpec.DoubleValue FELLED_LEAF_DECAY_SPEED;
 
     static {
         BUILDER.push("spells").comment("Metal on a block that isn't an ore: the nugget it drops when broken, by weight").push("metal");
@@ -127,6 +128,12 @@ public final class DustConfig
                 .defineInRange("fish_seconds", 15, 2, 120);
         GOLEM_EXPERIENCE_SCALE = BUILDER.comment("How much experience golem levels need, against the default (20, 60, 150, 300, 500)")
                 .defineInRange("experience_scale", 1.0, 0.1, 10.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Trees (Features/Trees)").push("trees");
+        FELLED_LEAF_DECAY_SPEED = BUILDER.comment("How many times faster than usual the leaves of a tree felled by a Woodcut golem or the Trees",
+                        "felling spell fall away (1: as fast as leaves usually decay)")
+                .defineInRange("felled_leaf_decay_speed", 4.0, 1.0, 50.0);
         BUILDER.pop();
     }
 
