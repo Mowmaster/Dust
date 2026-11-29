@@ -130,7 +130,7 @@ public class DustEffectsRegistry
     // Vanilla gravity is 0.08, and ADD_MULTIPLIED_TOTAL multiplies it by (1 + amount): 1 - 1.625 = -0.625, times 0.08 is
     // -0.05; each level another -0.25 (-0.02).
     public static final Holder<MobEffect> INVERTED = MOB_EFFECTS.register("inverted", () -> new SpellMobEffect(MobEffectCategory.NEUTRAL, 0x8A4FD8)
-            .addAttributeModifier(Attributes.GRAVITY, id("effect.inverted"), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, amplifier -> -(1.03125 + 0.03125 * amplifier)));
+            .addAttributeModifier(Attributes.GRAVITY, id("effect.inverted"), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, amplifier -> -(1.0625 + 0.0625 * amplifier)));
     // The Change + Creature fusion on a player: turned into a creature for its duration (Features/Spells/effects/Beastification;
     // the form itself is the player's beast_form attachment, cleared when this ends)
     public static final Holder<MobEffect> BEASTIFIED = MOB_EFFECTS.register("beastified", () -> new SpellMobEffect(MobEffectCategory.NEUTRAL, 0x8B5A2B));
