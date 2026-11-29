@@ -32,6 +32,30 @@ public record DisplayGroup(BlockPos master, int size, List<BlockPos> members)
         return new DisplayGroup(pos.immutable(), 1, List.of(pos.immutable()));
     }
 
+    // The displays joined to pos side by side (pos first), stopping after limit
+    public static List<BlockPos> connected(Level level, BlockPos pos, int limit)
+    {
+        List<BlockPos> found = new ArrayList<>(List.of(pos.immutable()));
+        Set<BlockPos> seen = new HashSet<>(found);
+        Deque<BlockPos> queue = new ArrayDeque<>(found);
+        while (!queue.isEmpty() && found.size() < limit) {
+            BlockPos at = queue.poll();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = at.relative(side);
+                if (!seen.add(next) || !(level.getBlockState(next).getBlock() instanceof CrystalDisplayBlock)) continue;
+                found.add(next);
+                queue.add(next);
+            }
+        }
+        return found;
+    }
+
+    // The display that draws a formed square's big stand: the 2x2's north-west corner (its master), the 3x3's middle
+    public BlockPos anchor()
+    {
+        return size == 3 ? master.offset(1, 0, 1) : master;
+    }
+
     public static DisplayGroup find(Level level, BlockPos pos)
     {
         Set<BlockPos> seen = new HashSet<>();

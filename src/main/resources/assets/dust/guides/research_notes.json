@@ -1,0 +1,221 @@
+{
+  "title": {
+    "translate": "guide.dust.research_notes.title"
+  },
+  "items": [
+    "dust:research_notes"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.research_notes.1"
+      },
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "dust:ancient_ink",
+        "minecraft:feather",
+        "minecraft:book",
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "dust:research_notes",
+      "ticks": 90,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.research_notes.2"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "minecraft:iron_pickaxe",
+        "minecraft:bread",
+        [],
+        "dust:research_notes",
+        [],
+        "minecraft:torch"
+      ],
+      "ticks": 70,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "state": "minecraft:oak_log[axis=y]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "minecraft:iron_ore",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "state": "minecraft:sweet_berry_bush[age=3]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "highlight",
+      "ticks": 70,
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.research_notes.3"
+      },
+      "ticks": 100,
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "highlight",
+      "ticks": 80,
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "color": "#55FFFF"
+    },
+    {
+      "type": "click",
+      "point": [
+        3.5,
+        1.5,
+        2.5
+      ],
+      "button": "left",
+      "ticks": 40,
+      "item": "minecraft:iron_pickaxe"
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "hide",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "ticks": 8
+    },
+    {
+      "type": "item",
+      "id": "ore",
+      "item": "minecraft:raw_iron",
+      "at": [
+        3.5,
+        1.2,
+        2.5
+      ],
+      "ticks": 10,
+      "from": [
+        3.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.research_notes.4"
+      },
+      "ticks": 120,
+      "point": [
+        3.5,
+        1.3,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "remove",
+      "id": "ore"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.research_notes.5"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.research_notes.6"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

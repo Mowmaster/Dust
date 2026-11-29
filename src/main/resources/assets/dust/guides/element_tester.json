@@ -1,0 +1,227 @@
+{
+  "title": {
+    "translate": "guide.dust.element_tester.title"
+  },
+  "items": [
+    "dust:element_tester"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.element_tester.1"
+      },
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "#dust:crystals_or_amethyst",
+        "#dust:crystals_or_amethyst",
+        "#dust:crystals_or_amethyst",
+        "minecraft:stone",
+        "minecraft:stone",
+        "minecraft:stone",
+        "minecraft:stone",
+        [],
+        "minecraft:stone"
+      ],
+      "result": "dust:element_tester",
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:element_tester[crystals=0,facing=south]",
+      "ticks": 12
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.8,
+        2.3
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:crystal_blue"
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:element_tester[crystals=1,facing=south]",
+      "data": {
+        "crystals": [
+          "dust:water"
+        ]
+      }
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.8,
+        2.3
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:crystal_green"
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:element_tester[crystals=2,facing=south]",
+      "data": {
+        "crystals": [
+          "dust:water",
+          "dust:earth"
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.element_tester.2"
+      },
+      "ticks": 90,
+      "point": [
+        2.5,
+        1.8,
+        2.3
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.8,
+        2.75
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "minecraft:blue_wool"
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "data": {
+        "crystals": [
+          "dust:water",
+          "dust:earth"
+        ],
+        "item": {
+          "id": "minecraft:blue_wool",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.element_tester.3"
+      },
+      "ticks": 120,
+      "point": [
+        2.5,
+        1.8,
+        2.75
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.element_tester.4"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.element_tester.5"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.8,
+        2.75
+      ],
+      "button": "left",
+      "ticks": 40
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.element_tester.6"
+      },
+      "ticks": 60,
+      "point": [
+        2.5,
+        1.8,
+        2.75
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    }
+  ]
+}

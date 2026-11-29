@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "form=part": {
+      "model": "dust:block/crystal/crystal_display_part"
+    },
+    "form=single": {
       "model": "dust:block/crystal/crystal_display"
+    },
+    "form=three": {
+      "model": "dust:block/crystal/crystal_display_3"
+    },
+    "form=two": {
+      "model": "dust:block/crystal/crystal_display_2"
     }
   }
 }

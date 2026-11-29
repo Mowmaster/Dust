@@ -1,0 +1,151 @@
+{
+  "title": {
+    "translate": "guide.dust.runes.title"
+  },
+  "items": [
+    "dust:card_rune",
+    "dust:card_rune_duration",
+    "dust:card_permanent"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.runes.1"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "item",
+      "id": "cast",
+      "item": "dust:crystal_red",
+      "at": [
+        2.5,
+        1.1,
+        2.5
+      ],
+      "ticks": 15,
+      "from": [
+        0.5,
+        1.8,
+        0.5
+      ],
+      "scale": 0.3
+    },
+    {
+      "type": "idle",
+      "ticks": 5
+    },
+    {
+      "type": "remove",
+      "id": "cast"
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:rune[glyph=7]",
+      "ticks": 6,
+      "tint": "#FF5A1E"
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.runes.2"
+      },
+      "ticks": 120,
+      "point": [
+        2.5,
+        1.05,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.runes.3"
+      },
+      "ticks": 90,
+      "point": [
+        2.5,
+        1.05,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.runes.4"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "show",
+      "pos": [
+        4,
+        1,
+        4
+      ],
+      "state": "dust:element_crafter[facing=west]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "highlight",
+      "ticks": 110,
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        4.99,
+        4,
+        4.99
+      ],
+      "color": "#55FF55"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.runes.5"
+      },
+      "ticks": 140,
+      "point": [
+        4.5,
+        1.6,
+        4.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    }
+  ]
+}

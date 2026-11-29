@@ -1,0 +1,213 @@
+{
+  "title": {
+    "translate": "guide.dust.dust_fire.title"
+  },
+  "items": [
+    "dust:magical_flint_and_steel"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.dust_fire.1"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "minecraft:flint",
+        [],
+        "minecraft:iron_ingot",
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "dust:magical_flint_and_steel",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:stone",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "burn",
+      "item": "minecraft:redstone",
+      "at": [
+        2.5,
+        2.1,
+        2.5
+      ],
+      "ticks": 10,
+      "from": [
+        2.5,
+        2.6,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        2.0,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:magical_flint_and_steel"
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "remove",
+      "id": "burn"
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "dust:dust_fire",
+      "ticks": 4,
+      "tint": "#E8301C"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.dust_fire.2"
+      },
+      "ticks": 110,
+      "point": [
+        2.5,
+        2.4,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "hide",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "ticks": 6
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "burn",
+      "item": "minecraft:lapis_lazuli",
+      "at": [
+        2.5,
+        2.1,
+        2.5
+      ],
+      "ticks": 10,
+      "from": [
+        2.5,
+        2.6,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        2.0,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:magical_flint_and_steel"
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "remove",
+      "id": "burn"
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "dust:dust_fire",
+      "ticks": 4,
+      "tint": "#2E58D8"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.dust_fire.3"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.dust_fire.4"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.dust_fire.5"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    }
+  ]
+}

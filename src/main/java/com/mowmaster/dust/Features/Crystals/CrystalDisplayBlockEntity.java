@@ -157,6 +157,17 @@ public class CrystalDisplayBlockEntity extends CBSyncedBlockEntity implements ID
     {
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof CrystalDisplayBlockEntity)) return;
         DisplayGroup group = DisplayGroup.find(level, pos);
+        // Not a square: every display joined to it works on its own (one that was part of a square must hear it isn't)
+        if (group.size() == 1) {
+            for (BlockPos at : DisplayGroup.connected(level, pos, 16)) apply(level, DisplayGroup.single(at));
+            return;
+        }
+        apply(level, group);
+    }
+
+    // Tells every member of a group its master, size, colour, light and how it's drawn (CrystalDisplayBlock.FORM)
+    private static void apply(Level level, DisplayGroup group)
+    {
         List<CrystalDisplayBlockEntity> members = new ArrayList<>();
         for (BlockPos at : group.members()) if (level.getBlockEntity(at) instanceof CrystalDisplayBlockEntity display) members.add(display);
         long red = 0, green = 0, blue = 0;
@@ -185,12 +196,15 @@ public class CrystalDisplayBlockEntity extends CBSyncedBlockEntity implements ID
             display.groupColor = ownColor;
             display.groupSpent = ownSpent;
             if (changed) display.sync();
-            // Lit while its crystal (or its group's) is working
+            // Lit while its crystal (or its group's) is working; drawn alone, as a square's big stand, or not at all
             BlockState state = display.getBlockState();
+            if (!state.hasProperty(CrystalDisplayBlock.LIT) || !state.hasProperty(CrystalDisplayBlock.FORM)) continue;
             boolean lit = !ownSpent && display.element != null;
-            if (state.hasProperty(CrystalDisplayBlock.LIT) && state.getValue(CrystalDisplayBlock.LIT) != lit) {
-                level.setBlock(display.worldPosition, state.setValue(CrystalDisplayBlock.LIT, lit), Block.UPDATE_CLIENTS);
-            }
+            CrystalDisplayBlock.Form form = lone ? CrystalDisplayBlock.Form.SINGLE
+                    : !display.worldPosition.equals(group.anchor()) ? CrystalDisplayBlock.Form.PART
+                    : group.size() == 3 ? CrystalDisplayBlock.Form.THREE : CrystalDisplayBlock.Form.TWO;
+            BlockState next = state.setValue(CrystalDisplayBlock.LIT, lit).setValue(CrystalDisplayBlock.FORM, form);
+            if (next != state) level.setBlock(display.worldPosition, next, Block.UPDATE_CLIENTS);
         }
     }
 

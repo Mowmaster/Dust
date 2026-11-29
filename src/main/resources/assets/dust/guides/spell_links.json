@@ -1,0 +1,229 @@
+{
+  "title": {
+    "translate": "guide.dust.spell_links.title"
+  },
+  "items": [
+    "dust:card_fusion",
+    "dust:card_spell_stack",
+    "dust:fused_crystal"
+  ],
+  "plate": {
+    "width": 7,
+    "depth": 5
+  },
+  "camera": {
+    "yaw": 30,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        0
+      ],
+      "state": "dust:spell_pylon[active=true,facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        1
+      ],
+      "state": "dust:shape_pylon[break=none,links=straight,nodes=0,parent=north]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "state": "dust:neutral_pylon[break=fusion,links=none,nodes=0,parent=north]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_links.1"
+      },
+      "ticks": 100,
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        0
+      ],
+      "state": "dust:spell_pylon[active=true,facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        1
+      ],
+      "state": "dust:shape_pylon[break=none,links=straight,nodes=0,parent=north]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        2
+      ],
+      "state": "dust:neutral_pylon[break=none,links=none,nodes=3,parent=north]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_links.2"
+      },
+      "ticks": 60,
+      "point": [
+        5.5,
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:neutral_pylon[break=none,links=none,nodes=3,parent=west]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "dust:neutral_pylon[break=none,links=none,nodes=3,parent=east]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        4,
+        1,
+        2
+      ],
+      "state": "dust:neutral_pylon[break=none,links=none,nodes=3,parent=east]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "highlight",
+      "ticks": 90,
+      "from": [
+        1,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        1,
+        2
+      ],
+      "color": "#55AAFF"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_links.3"
+      },
+      "ticks": 120,
+      "point": [
+        3.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_links.4"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_links.5"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "item",
+      "id": "fused",
+      "item": "dust:fused_crystal",
+      "at": [
+        3.5,
+        1.4,
+        3.5
+      ],
+      "ticks": 15,
+      "from": [
+        3.5,
+        2.0,
+        2.5
+      ],
+      "spin": true
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "title": {
+    "translate": "guide.dust.jar_grinder.title"
+  },
+  "items": [
+    "dust:dust_jar",
+    "dust:dust_grinder"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.1"
+      },
+      "ticks": 60
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "#minecraft:slabs",
+        "#minecraft:slabs",
+        "#minecraft:slabs",
+        "minecraft:glass",
+        "dust:alchemical_soot",
+        "minecraft:glass",
+        "minecraft:glass",
+        "minecraft:glass",
+        "minecraft:glass"
+      ],
+      "result": "dust:dust_jar",
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        1.5,
+        1.6,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": {
+        "id": "dust:dust_red",
+        "count": 16
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "data",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "data": {
+        "contents": {
+          "element": "dust:fire",
+          "amount": 16
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.2"
+      },
+      "ticks": 100,
+      "point": [
+        1.5,
+        1.6,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "click",
+      "point": [
+        1.5,
+        1.6,
+        2.5
+      ],
+      "button": "left",
+      "ticks": 40
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.3"
+      },
+      "ticks": 110,
+      "point": [
+        1.5,
+        1.6,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:dust_grinder",
+      "ticks": 12
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.4"
+      },
+      "ticks": 120,
+      "point": [
+        2.5,
+        1.6,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.9,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": {
+        "id": "dust:crystal_red",
+        "count": 4
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "data": {
+        "input": {
+          "id": "dust:crystal_red",
+          "count": 4
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.5"
+      },
+      "ticks": 80,
+      "point": [
+        2.5,
+        1.9,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "click",
+      "point": [
+        2.8,
+        1.6,
+        2.2
+      ],
+      "button": "right",
+      "ticks": 40
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "data": {
+        "input": {
+          "id": "dust:crystal_red",
+          "count": 3
+        },
+        "turn": 1
+      }
+    },
+    {
+      "type": "data",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "data": {
+        "contents": {
+          "element": "dust:fire",
+          "amount": 17
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.6"
+      },
+      "ticks": 110,
+      "point": [
+        2.8,
+        1.6,
+        2.2
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.jar_grinder.7"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

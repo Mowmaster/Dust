@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -44,27 +46,57 @@ import org.jspecify.annotations.Nullable;
 //   sneak-right-click with an empty hand   takes the spell off (or says what it's doing)
 // Tubes join on to any side but the top, and fill its crystal with its element. Displays side by side in a 2x2 or 3x3
 // square work as one (DisplayGroup): placing or breaking one works its group out again.
+// FORM: how it's drawn. A lone display is its own model (crystal_display.json, a full block high: its top at 17 pixels,
+// where the crystal stands). A formed square is drawn as one big stand by one of its displays (the anchor), the others
+// drawing nothing (part, an empty model):
+//   two     the 2x2 square's north-west display, drawing crystal_display_2.json (0 to 32 pixels: over the whole square)
+//   three   the 3x3 square's middle display, drawing crystal_display_3.json (-16 to 32 pixels)
+// (A block model can only reach from -16 to 32 pixels, which is why the 2x2 is anchored at a corner and the 3x3 in the
+// middle.) The block is noOcclusion (DustBlockRegistry), so the anchor's big faces aren't culled by the other displays.
 public class CrystalDisplayBlock extends Block implements EntityBlock, DustTubeConnectable
 {
+    // An enum as a block state property: StringRepresentable gives each value the name used in the blockstate file
+    public enum Form implements StringRepresentable
+    {
+        SINGLE("single"), TWO("two"), THREE("three"), PART("part");
+
+        private final String name;
+
+        Form(String name)
+        {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName()
+        {
+            return name;
+        }
+    }
+
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 2, 16), Block.box(3, 2, 3, 13, 9, 13), Block.box(1, 9, 1, 15, 12, 15));
+    public static final EnumProperty<Form> FORM = EnumProperty.create("form", Form.class);
+    // Its stand: the base, the pillar and the top (a pixel over a block high)
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 2, 16), Block.box(3, 2, 3, 13, 14, 13), Block.box(0, 14, 0, 16, 17, 16));
+    // Part of a formed square: the big stand covers it
+    private static final VoxelShape FORMED_SHAPE = Block.box(0, 0, 0, 16, 17, 16);
 
     public CrystalDisplayBlock(Properties properties)
     {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(FORM, Form.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
     {
-        builder.add(LIT);
+        builder.add(LIT, FORM);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
-        return SHAPE;
+        return state.getValue(FORM) == Form.SINGLE ? SHAPE : FORMED_SHAPE;
     }
 
     @Override

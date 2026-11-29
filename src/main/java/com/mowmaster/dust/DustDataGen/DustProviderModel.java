@@ -81,9 +81,18 @@ public class DustProviderModel extends ModelProvider {
         blockModels.createDispenserBlock(DustBlockRegistry.SPELL_CASTER.get());
         createElementItems(itemModels);
         createElementCrystals(blockModels, itemModels);
-        // The Crystal Display: one model (models/block/crystal/crystal_display.json) lit or not, for block and item
+        // The Crystal Display (models/block/crystal/, lit or not), by FORM: alone crystal_display (also its item); a
+        // formed 2x2 or 3x3 square's anchor crystal_display_2 / _3 (the whole square's stand); the rest of the square
+        // crystal_display_part (nothing drawn: CrystalDisplayBlock)
         Identifier display = Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/crystal/crystal_display");
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.CRYSTAL_DISPLAY.get(), BlockModelGenerators.plainVariant(display)));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.CRYSTAL_DISPLAY.get()).with(
+                PropertyDispatch.initial(com.mowmaster.dust.Features.Crystals.CrystalDisplayBlock.FORM).generate(form -> BlockModelGenerators.plainVariant(
+                        switch (form) {
+                            case SINGLE -> display;
+                            case TWO -> display.withSuffix("_2");
+                            case THREE -> display.withSuffix("_3");
+                            case PART -> display.withSuffix("_part");
+                        }))));
         blockModels.itemModelOutput.accept(DustBlockRegistry.CRYSTAL_DISPLAY.asItem(), ItemModelUtils.plainModel(display));
         createResearchCrusher(blockModels, itemModels);
         createResearchSeparation(blockModels, itemModels);

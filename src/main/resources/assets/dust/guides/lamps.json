@@ -1,0 +1,264 @@
+{
+  "title": {
+    "translate": "guide.dust.lamps.title"
+  },
+  "items": [
+    "dust:growth_lamp",
+    "dust:lovely_lamp"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.lamps.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:growth_crystal",
+        [],
+        [],
+        "minecraft:lantern",
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "dust:growth_lamp",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:seeds_crystal",
+        [],
+        [],
+        "minecraft:lantern",
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "dust:lovely_lamp",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "show",
+      "pos": [
+        0,
+        1,
+        0
+      ],
+      "state": "minecraft:farmland[moisture=7]",
+      "ticks": 10,
+      "to": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        0,
+        2,
+        0
+      ],
+      "state": "minecraft:wheat[age=1]",
+      "ticks": 8,
+      "to": [
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "state": "minecraft:stone_bricks",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        3
+      ],
+      "state": "dust:growth_lamp[hanging=false,waterlogged=false]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        4,
+        1,
+        4
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 10,
+      "data": {
+        "contents": {
+          "element": "dust:growth",
+          "amount": 500
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.lamps.2"
+      },
+      "ticks": 110,
+      "point": [
+        2.5,
+        2.4,
+        3.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "place",
+      "pos": [
+        0,
+        2,
+        0
+      ],
+      "state": "minecraft:wheat[age=3]",
+      "to": [
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        0,
+        2,
+        0
+      ],
+      "state": "minecraft:wheat[age=5]",
+      "to": [
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        0,
+        2,
+        0
+      ],
+      "state": "minecraft:wheat[age=7]",
+      "to": [
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.lamps.3"
+      },
+      "ticks": 120,
+      "point": [
+        2.5,
+        2.3,
+        1.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        2,
+        3
+      ],
+      "state": "dust:lovely_lamp[hanging=false,waterlogged=false]"
+    },
+    {
+      "type": "data",
+      "pos": [
+        4,
+        1,
+        4
+      ],
+      "data": {
+        "contents": {
+          "element": "dust:seeds",
+          "amount": 500
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.lamps.4"
+      },
+      "ticks": 130,
+      "point": [
+        2.5,
+        2.4,
+        3.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.lamps.5"
+      },
+      "ticks": 60
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    }
+  ]
+}

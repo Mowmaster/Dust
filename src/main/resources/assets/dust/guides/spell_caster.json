@@ -1,0 +1,229 @@
+{
+  "title": {
+    "translate": "guide.dust.spell_caster.title"
+  },
+  "items": [
+    "dust:spell_caster"
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_caster.1"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "minecraft:stone",
+        "minecraft:stone",
+        "minecraft:stone",
+        "minecraft:stone",
+        "dust:alchemical_soot",
+        "dust:energy_crystal",
+        "minecraft:stone",
+        "minecraft:stone",
+        "minecraft:stone"
+      ],
+      "result": "dust:spell_caster",
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "state": "dust:spell_caster[facing=east]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:spell_scroll"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_caster.2"
+      },
+      "ticks": 80,
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "click",
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:energy_crystal"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_caster.3"
+      },
+      "ticks": 100,
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "show",
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:lever[face=floor,facing=east,powered=false]",
+      "ticks": 6
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        0.5,
+        1.1,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "place",
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:lever[face=floor,facing=east,powered=true]"
+    },
+    {
+      "type": "item",
+      "id": "bolt",
+      "item": "dust:crystal_red",
+      "at": [
+        3.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 12,
+      "from": [
+        2.0,
+        1.5,
+        2.5
+      ],
+      "scale": 0.3
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "remove",
+      "id": "bolt"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_caster.4"
+      },
+      "ticks": 80,
+      "point": [
+        2.2,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        1
+      ],
+      "state": "minecraft:chest[facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 10,
+      "data": {
+        "contents": {
+          "element": "dust:seeds",
+          "amount": 400
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.spell_caster.5"
+      },
+      "ticks": 130,
+      "point": [
+        1.5,
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    }
+  ]
+}

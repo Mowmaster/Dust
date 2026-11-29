@@ -1,0 +1,163 @@
+{
+  "title": {
+    "translate": "guide.dust.casting.title"
+  },
+  "items": [
+    "dust:spell_scroll",
+    "dust:grimoire"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.casting.1"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "minecraft:paper",
+        "dust:alchemical_soot",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "dust:spell_scroll",
+      "ticks": 80,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.casting.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.casting.3"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "dust:ancient_ink",
+        "minecraft:feather",
+        "minecraft:book",
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "dust:grimoire",
+      "ticks": 80,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.casting.4"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:grimoire",
+        [],
+        "dust:spell_scroll",
+        []
+      ],
+      "ticks": 60,
+      "button": "left",
+      "cursor": "dust:spell_scroll",
+      "from": 2,
+      "to": 0
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:grimoire",
+        [],
+        [],
+        []
+      ],
+      "ticks": 30,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.casting.5",
+        "with": [
+          {
+            "keybind": "key.dust.grimoire_cast"
+          },
+          {
+            "keybind": "key.dust.grimoire_next"
+          }
+        ]
+      },
+      "ticks": 150
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.casting.6"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}
