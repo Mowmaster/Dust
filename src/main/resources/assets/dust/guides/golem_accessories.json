@@ -1,0 +1,83 @@
+{
+  "title": {
+    "translate": "guide.dust.golem_accessories.title"
+  },
+  "items": [
+    "dust:golem_resting",
+    "dust:golem_satchel",
+    "dust:golem_swift",
+    "dust:golem_plated",
+    "dust:golem_ball_and_chain",
+    "dust:golem_lantern",
+    "dust:golem_magnet",
+    "dust:golem_mending"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_accessories.1"
+      },
+      "ticks": 102
+    },
+    {
+      "type": "idle",
+      "ticks": 92
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:golem_resting",
+        "dust:golem_satchel",
+        "dust:golem_swift",
+        "dust:golem_plated"
+      ],
+      "ticks": 70,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_accessories.2"
+      },
+      "ticks": 141
+    },
+    {
+      "type": "idle",
+      "ticks": 131
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:golem_ball_and_chain",
+        "dust:golem_lantern",
+        "dust:golem_magnet",
+        "dust:golem_mending"
+      ],
+      "ticks": 70,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_accessories.3"
+      },
+      "ticks": 153
+    },
+    {
+      "type": "idle",
+      "ticks": 143
+    }
+  ]
+}

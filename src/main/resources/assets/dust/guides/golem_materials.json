@@ -1,0 +1,96 @@
+{
+  "title": {
+    "translate": "guide.dust.golem_materials.title"
+  },
+  "items": [
+    "dust:straw_golem",
+    "dust:wood_golem",
+    "dust:clay_golem",
+    "dust:snow_golem",
+    "dust:wool_golem",
+    "dust:copper_golem",
+    "dust:iron_golem",
+    "dust:gold_golem",
+    "dust:netherite_golem"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_materials.1"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:straw_golem",
+        "dust:wood_golem",
+        "dust:clay_golem",
+        "dust:snow_golem",
+        "dust:wool_golem",
+        "dust:copper_golem",
+        "dust:iron_golem",
+        "dust:gold_golem",
+        "dust:netherite_golem"
+      ],
+      "ticks": 80,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_materials.2"
+      },
+      "ticks": 125
+    },
+    {
+      "type": "idle",
+      "ticks": 115
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_materials.3"
+      },
+      "ticks": 157
+    },
+    {
+      "type": "idle",
+      "ticks": 147
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_materials.4"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_materials.5"
+      },
+      "ticks": 149
+    },
+    {
+      "type": "idle",
+      "ticks": 139
+    }
+  ]
+}

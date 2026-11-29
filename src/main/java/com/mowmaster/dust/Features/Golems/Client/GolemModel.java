@@ -1,6 +1,7 @@
 package com.mowmaster.dust.Features.Golems.Client;
 
 import com.mowmaster.dust.DustReferences;
+import com.mowmaster.dust.Features.Golems.GolemJob;
 import com.mowmaster.dust.Features.Golems.GolemMaterial;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -27,11 +28,15 @@ import net.minecraft.util.Mth;
 // The boxes and the placeholder textures were made from one list, so their places match: keep the texture offsets when
 // changing a box.
 // Model space: y grows downward, 24 is the ground. It walks swinging its arms and legs, holds its arms forward while it
-// carries something, swings them down when it works, and sits with its legs out while it rests, stays or is being mended.
+// carries something, works its arms as its job does (a pick swung down, an axe swung across, a rod held out and flicked,
+// punches, hammer taps, or both arms down over crops), sways and tilts its head when it stands about, and sits with its
+// legs out while it rests, stays or is being mended (stretching now and then).
 // What it wears is drawn over it: its accessories (GolemAccessoryModel) and its armor (GolemArmorModel); a tool it holds
 // (a fishing rod, a pickaxe) is in its right hand.
 public class GolemModel extends EntityModel<GolemRenderState> implements net.minecraft.client.model.ArmedModel<GolemRenderState>
 {
+    private static final float STRETCH_EVERY = 240.0F;
+    private static final float STRETCH_TICKS = 30.0F;
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(DustReferences.MODID, "work_golem"), "main");
 
     private final ModelPart head;
@@ -163,16 +168,50 @@ public class GolemModel extends EntityModel<GolemRenderState> implements net.min
         leftLeg.xRot = Mth.cos(walk + Mth.PI) * 1.4F * amount;
         rightArm.xRot = Mth.cos(walk + Mth.PI) * 0.9F * amount;
         leftArm.xRot = Mth.cos(walk) * 0.9F * amount;
+        boolean still = amount < 0.1F;
+        // Standing about: arms sway a little, the head tilts now and then
+        if (still && !state.sitting) {
+            float sway = Mth.sin(state.ageInTicks * 0.067F) * 0.05F;
+            rightArm.xRot += sway;
+            leftArm.xRot -= sway;
+            head.zRot = Mth.sin(state.ageInTicks * 0.03F) * 0.06F;
+        }
         // Carrying: both arms held out in front
         if (state.carrying) {
             rightArm.xRot = -0.9F;
             leftArm.xRot = -0.9F;
         }
-        // Working: both arms swing down from up high (as an iron golem's)
+        // Fishing (standing at the water): the right arm out, holding the rod over it
+        if (state.job == GolemJob.Kind.FISH && still && !state.carrying) rightArm.xRot = -1.1F;
+        // Working: the arms move as its job does (a swing lasts 10 ticks)
         if (state.swing > 0) {
-            float swing = -2.0F + 1.5F * Mth.triangleWave(state.swing, 10.0F);
-            rightArm.xRot = swing;
-            leftArm.xRot = swing;
+            float swing = Mth.triangleWave(state.swing, 10.0F);
+            GolemJob.Kind job = state.job;
+            if (job == GolemJob.Kind.MINE) {
+                // a pick swung down with the right arm
+                rightArm.xRot = -2.6F + 2.4F * swing;
+            } else if (job == GolemJob.Kind.WOODCUT) {
+                // an axe swung across, both arms
+                rightArm.xRot = -1.4F;
+                leftArm.xRot = -1.4F;
+                rightArm.yRot = -0.8F + 1.6F * swing;
+                leftArm.yRot = -0.8F + 1.6F * swing;
+            } else if (job == GolemJob.Kind.FISH) {
+                // the rod flicked up as the catch comes in
+                rightArm.xRot = -2.2F + 1.1F * swing;
+            } else if (job == GolemJob.Kind.GUARD || job == GolemJob.Kind.HUNT) {
+                // punches, one arm then the other
+                rightArm.xRot = -1.6F * swing;
+                leftArm.xRot = -1.6F * (1.0F - swing);
+            } else if (job == GolemJob.Kind.REPAIR) {
+                // quick hammer taps
+                rightArm.xRot = -1.4F + 0.6F * Mth.triangleWave(state.swing, 4.0F);
+            } else {
+                // both arms down from up high (as an iron golem's), bending over its work
+                rightArm.xRot = -2.0F + 1.5F * swing;
+                leftArm.xRot = -2.0F + 1.5F * swing;
+                if (job == GolemJob.Kind.HARVEST || job == GolemJob.Kind.PLANT || job == GolemJob.Kind.GROW) head.xRot += 0.5F * swing;
+            }
         }
         // Sitting (resting, staying, or being mended): everything six pixels lower, legs straight out in front, hands on
         // knees
@@ -187,6 +226,15 @@ public class GolemModel extends EntityModel<GolemRenderState> implements net.min
             leftLeg.y += 4.0F;
             rightLeg.xRot = -Mth.HALF_PI;
             leftLeg.xRot = -Mth.HALF_PI;
+        }
+        // Resting a while: a stretch now and then, arms up over its head
+        if (state.sitting) {
+            float phase = state.ageInTicks % STRETCH_EVERY;
+            if (phase < STRETCH_TICKS) {
+                float up = Mth.sin(phase / STRETCH_TICKS * Mth.PI);
+                rightArm.xRot = -0.4F - 2.6F * up;
+                leftArm.xRot = -0.4F - 2.6F * up;
+            }
         }
     }
 }

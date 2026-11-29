@@ -1,0 +1,148 @@
+{
+  "title": {
+    "translate": "guide.dust.rune_collect.title"
+  },
+  "items": [
+    "dust:collect_rune"
+  ],
+  "plate": {
+    "width": 7,
+    "depth": 7
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        6,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=west]",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "drop0",
+      "item": "minecraft:wheat",
+      "at": [
+        1.5,
+        1.2,
+        1.5
+      ],
+      "ticks": 0,
+      "spin": true
+    },
+    {
+      "type": "item",
+      "id": "drop1",
+      "item": "minecraft:wheat_seeds",
+      "at": [
+        2.5,
+        1.2,
+        4.5
+      ],
+      "ticks": 0,
+      "spin": true
+    },
+    {
+      "type": "item",
+      "id": "drop2",
+      "item": "minecraft:cobblestone",
+      "at": [
+        4.5,
+        1.2,
+        2.5
+      ],
+      "ticks": 0,
+      "spin": true
+    },
+    {
+      "type": "item",
+      "id": "drop3",
+      "item": "minecraft:white_wool",
+      "at": [
+        1.5,
+        1.2,
+        5.5
+      ],
+      "ticks": 0,
+      "spin": true
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "rune",
+      "item": "dust:collect_rune",
+      "at": [
+        3.5,
+        1.05,
+        6.5
+      ],
+      "ticks": 10,
+      "from": [
+        3.5,
+        2.0,
+        6.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_collect.1"
+      },
+      "ticks": 136
+    },
+    {
+      "type": "idle",
+      "ticks": 126
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_collect.2"
+      },
+      "ticks": 135
+    },
+    {
+      "type": "idle",
+      "ticks": 125
+    },
+    {
+      "type": "remove",
+      "id": "rune"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_collect.3"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "dust:glyph_stone",
+        "dust:alchemical_soot"
+      ],
+      "result": "dust:collect_rune",
+      "ticks": 80,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}

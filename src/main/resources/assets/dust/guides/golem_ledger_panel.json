@@ -1,0 +1,58 @@
+{
+  "title": {
+    "translate": "guide.dust.golem_ledger_panel.title"
+  },
+  "items": [
+    "dust:golem_ledger"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_ledger_panel.1"
+      },
+      "ticks": 155
+    },
+    {
+      "type": "idle",
+      "ticks": 145
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:golem_ledger"
+      ],
+      "ticks": 40,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_ledger_panel.2"
+      },
+      "ticks": 162
+    },
+    {
+      "type": "idle",
+      "ticks": 152
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_ledger_panel.3"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    }
+  ]
+}

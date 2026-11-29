@@ -1,0 +1,58 @@
+{
+  "title": {
+    "translate": "guide.dust.golem_orders.title"
+  },
+  "items": [
+    "dust:golem_wand"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_orders.1"
+      },
+      "ticks": 108
+    },
+    {
+      "type": "idle",
+      "ticks": 98
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:golem_wand"
+      ],
+      "ticks": 40,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_orders.2"
+      },
+      "ticks": 185
+    },
+    {
+      "type": "idle",
+      "ticks": 175
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_orders.3"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

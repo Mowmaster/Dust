@@ -94,13 +94,16 @@ public final class WorkRuneRenderer
             // Positions are drawn relative to the camera
             poseStack.translate(rune.space().getX() - camera.x, rune.space().getY() - camera.y, rune.space().getZ() - camera.z);
             int color = rune.color() >= 0 ? net.minecraft.world.item.DyeColor.values()[rune.color()].getTextureDiffuseColor() : 0xFFFFFF;
-            event.getSubmitNodeCollector().submitCustomGeometry(poseStack, TYPES.get(rune.type()), (pose, buffer) -> quad(pose, buffer, rune.side(), color));
+            // A rune giving no orders now (off, or its redstone setting not met) is drawn faint
+            ClientLevel level = Minecraft.getInstance().level;
+            int alpha = level == null || rune.active(level) ? 230 : 70;
+            event.getSubmitNodeCollector().submitCustomGeometry(poseStack, TYPES.get(rune.type()), (pose, buffer) -> quad(pose, buffer, rune.side(), color, alpha));
             poseStack.popPose();
         }
     }
 
     // The glyph against side `side` of the space at 0..1 (2 to 14 pixels across), facing into the space, at full light
-    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, Direction side, int color)
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, Direction side, int color, int alpha)
     {
         float a = 2 / 16F, b = 14 / 16F, lo = LIFT, hi = 1 - LIFT;
         float[][] corners = switch (side) {
@@ -115,7 +118,7 @@ public final class WorkRuneRenderer
         Direction normal = side.getOpposite();
         for (int i = 0; i < 4; i++) {
             buffer.addVertex(pose, corners[i][0], corners[i][1], corners[i][2])
-                    .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 230)
+                    .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, alpha)
                     .setUv(uvs[i][0], uvs[i][1])
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setLight(0xF000F0)

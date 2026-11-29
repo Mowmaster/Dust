@@ -34,6 +34,14 @@ import java.util.function.Consumer;
 //                                       isn't used up)
 //   right-click, an Area work card in   gives it that area (a card reaching further than the configured radius is
 //     the offhand                       refused); the card it had comes back to you
+//   right-click, a redstone torch in    switches it on or off
+//     the offhand
+//   right-click, redstone dust in the   steps its redstone control: ignored, works only while powered, only while not
+//     offhand                           (power on its space or the block it's laid on)
+//   right-click, glowstone dust in the  steps its priority (1-5): golems take jobs from higher-priority runes first
+//     offhand
+//   right-click, a Golem Core in the    steps how many golems may work it at once (any, 1, 2, 3, 4, 6, 8)
+//     offhand
 //   sneak + right-click                 takes it up (the rune, its filter and its card come back to you)
 // With a rune picked, right-click an inventory to link it (again to unlink; up to WorkRune.MAX_LINKS, within the
 // configured radius). Right-click the air (no rune in sight) to forget the picked rune.
@@ -101,6 +109,37 @@ public class GolemWandItem extends Item
             player.sendOverlayMessage(Component.translatable("dust.wand.filter_set"));
             return InteractionResult.SUCCESS;
         }
+        // Its settings (WorkRune): a redstone torch switches it on or off, redstone dust steps its redstone control, glowstone
+        // dust its priority, a Golem Core how many golems may work it
+        if (other.is(net.minecraft.world.item.Items.REDSTONE_TORCH)) {
+            WorkRune changed = rune.withEnabled(!rune.enabled());
+            WorkRunes.put(level, changed, true);
+            settingChanged(level, player, changed, Component.translatable(changed.enabled() ? "dust.wand.rune_on" : "dust.wand.rune_off"));
+            return InteractionResult.SUCCESS;
+        }
+        if (other.is(net.minecraft.world.item.Items.REDSTONE)) {
+            WorkRune changed = rune.withRedstone((rune.redstone() + 1) % 3);
+            WorkRunes.put(level, changed, true);
+            settingChanged(level, player, changed, Component.translatable("dust.wand.rune_redstone." + changed.redstone()));
+            return InteractionResult.SUCCESS;
+        }
+        if (other.is(net.minecraft.world.item.Items.GLOWSTONE_DUST)) {
+            WorkRune changed = rune.withPriority(rune.priority() % WorkRune.MAX_PRIORITY + 1);
+            WorkRunes.put(level, changed, true);
+            settingChanged(level, player, changed, Component.translatable("dust.wand.rune_priority", changed.priority(), WorkRune.MAX_PRIORITY));
+            return InteractionResult.SUCCESS;
+        }
+        if (other.is(Golems.CORE.get())) {
+            int next = 0;
+            for (int i = 0; i < WorkRune.GOLEM_LIMITS.length; i++) {
+                if (WorkRune.GOLEM_LIMITS[i] == rune.maxGolems()) next = WorkRune.GOLEM_LIMITS[(i + 1) % WorkRune.GOLEM_LIMITS.length];
+            }
+            WorkRune changed = rune.withMaxGolems(next);
+            WorkRunes.put(level, changed, true);
+            settingChanged(level, player, changed, next == 0 ? Component.translatable("dust.wand.rune_limit_any")
+                    : Component.translatable("dust.wand.rune_limit", next));
+            return InteractionResult.SUCCESS;
+        }
         net.minecraft.world.item.DyeColor dye = other.get(net.minecraft.core.component.DataComponents.DYE);
         if (dye != null) {
             WorkRunes.put(level, rune.withColor(dye.ordinal()), true);
@@ -121,9 +160,25 @@ public class GolemWandItem extends Item
         }
         wand.set(DustComponentDataRegistry.SELECTED_RUNE.get(), RuneRef.of(rune));
         player.sendOverlayMessage(Component.translatable("dust.wand.picked", Component.translatable("item.dust." + rune.type().id + "_rune"), rune.links().size(),
-                WorkRune.MAX_LINKS));
+                WorkRune.MAX_LINKS).append(" ").append(settings(rune)));
         level.playSound(null, rune.space(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.4F);
         return InteractionResult.SUCCESS;
+    }
+
+    // A setting changed: what changed, then all its settings
+    private static void settingChanged(Level level, Player player, WorkRune rune, Component what)
+    {
+        player.sendOverlayMessage(what.copy().append(" ").append(settings(rune)));
+        level.playSound(null, rune.space(), SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.6F, rune.active(level) ? 1.2F : 0.8F);
+    }
+
+    // "(on, priority 3, any golems, redstone ignored)"
+    public static Component settings(WorkRune rune)
+    {
+        return Component.translatable("dust.wand.rune_settings",
+                Component.translatable(rune.enabled() ? "dust.wand.on" : "dust.wand.off"), rune.priority(),
+                rune.maxGolems() == 0 ? Component.translatable("dust.wand.any") : Component.literal(String.valueOf(rune.maxGolems())),
+                Component.translatable("dust.wand.redstone_short." + rune.redstone()));
     }
 
     private static void takeUp(Level level, Player player, WorkRune rune)

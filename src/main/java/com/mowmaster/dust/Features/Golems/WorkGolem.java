@@ -111,6 +111,8 @@ public class WorkGolem extends PathfinderMob
     private final List<RuneRef> linkedRunes = new ArrayList<>();
     // The same, for clients (to draw the links while a Golem Wand is held): "x,y,z,side;..."
     private static final EntityDataAccessor<String> LINKS = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
+    // The kind of job it's doing (its place in GolemJob.Kind, -1: none), for clients to animate it
+    private static final EntityDataAccessor<Integer> JOB = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
     public static final int SECOND_SLOT_LEVEL = 3;
     private static final EntityDataAccessor<String> WORN_SECOND = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
     private int experience;
@@ -160,6 +162,7 @@ public class WorkGolem extends PathfinderMob
         builder.define(WORN, "");
         builder.define(WORN_SECOND, "");
         builder.define(LINKS, "");
+        builder.define(JOB, -1);
         builder.define(ARMOR_HEAD, ItemStack.EMPTY);
         builder.define(ARMOR_CHEST, ItemStack.EMPTY);
         builder.define(ARMOR_LEGS, ItemStack.EMPTY);
@@ -358,6 +361,35 @@ public class WorkGolem extends PathfinderMob
     void setDoing(@Nullable GolemJob job)
     {
         doing = job;
+        int kind = job == null ? -1 : job.kind.ordinal();
+        if (entityData.get(JOB) != kind) entityData.set(JOB, kind);
+    }
+
+    // The kind of job it's doing, as clients know it (null: none)
+    public GolemJob.@Nullable Kind jobKind()
+    {
+        int id = entityData.get(JOB);
+        return id >= 0 && id < GolemJob.Kind.values().length ? GolemJob.Kind.values()[id] : null;
+    }
+
+    // ---- sounds: its material's blocks' ----
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source)
+    {
+        return material().soundType().getHitSound();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound()
+    {
+        return material().soundType().getBreakSound();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state)
+    {
+        playSound(material().soundType().getStepSound(), 0.15F, 1.2F);
     }
 
     // The tool in its hand (EMPTY: none)

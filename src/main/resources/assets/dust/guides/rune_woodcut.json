@@ -1,0 +1,135 @@
+{
+  "title": {
+    "translate": "guide.dust.rune_woodcut.title"
+  },
+  "items": [
+    "dust:woodcut_rune"
+  ],
+  "plate": {
+    "width": 7,
+    "depth": 7
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        0,
+        1,
+        0
+      ],
+      "state": "minecraft:grass_block",
+      "ticks": 10,
+      "to": [
+        6,
+        1,
+        6
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "minecraft:oak_log",
+      "ticks": 10,
+      "to": [
+        2,
+        5,
+        2
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        1,
+        5,
+        1
+      ],
+      "state": "minecraft:oak_leaves",
+      "ticks": 10,
+      "to": [
+        3,
+        6,
+        3
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "rune",
+      "item": "dust:woodcut_rune",
+      "at": [
+        3.5,
+        1.05,
+        6.5
+      ],
+      "ticks": 10,
+      "from": [
+        3.5,
+        2.0,
+        6.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_woodcut.1"
+      },
+      "ticks": 117
+    },
+    {
+      "type": "idle",
+      "ticks": 107
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_woodcut.2"
+      },
+      "ticks": 117
+    },
+    {
+      "type": "idle",
+      "ticks": 107
+    },
+    {
+      "type": "remove",
+      "id": "rune"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_woodcut.3"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "dust:glyph_stone",
+        "dust:alchemical_soot"
+      ],
+      "result": "dust:woodcut_rune",
+      "ticks": 80,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}

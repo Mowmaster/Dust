@@ -21,8 +21,23 @@ import java.util.List;
 // empty: the default area), the inventories it's linked to (links) and its colour (a dye's id, or -1: none; dyed Wool
 // Golems only take orders from runes of their colour). Kept on its chunk (WorkRunes). A record: a new one is made for
 // every change (with...).
-public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack filter, ItemStack area, List<BlockPos> links, int color)
+public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack filter, ItemStack area, List<BlockPos> links, int color,
+                       int priority, int maxGolems, boolean enabled, int redstone)
 {
+    // Its settings (set with a Golem Wand: GolemWandItem):
+    //   priority     1-5 (default 3): golems take jobs from higher-priority runes first
+    //   maxGolems    how many golems may work it at once (0: any number)
+    //   enabled      off: it gives no orders
+    //   redstone     REDSTONE_IGNORED, REDSTONE_POWERED (works only while its space or the block it's on is powered),
+    //                REDSTONE_UNPOWERED (only while neither is)
+    public static final int DEFAULT_PRIORITY = 3;
+    public static final int MAX_PRIORITY = 5;
+    public static final int REDSTONE_IGNORED = 0;
+    public static final int REDSTONE_POWERED = 1;
+    public static final int REDSTONE_UNPOWERED = 2;
+    // The golem limits the wand steps through (0: any number)
+    public static final int[] GOLEM_LIMITS = {0, 1, 2, 3, 4, 6, 8};
+
     // The default area: this far round the rune's space across, and this far up and down
     public static final int DEFAULT_RADIUS = 4;
     public static final int DEFAULT_HEIGHT = 2;
@@ -36,7 +51,11 @@ public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack 
             ItemStack.OPTIONAL_CODEC.optionalFieldOf("filter", ItemStack.EMPTY).forGetter(WorkRune::filter),
             ItemStack.OPTIONAL_CODEC.optionalFieldOf("area", ItemStack.EMPTY).forGetter(WorkRune::area),
             BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(WorkRune::links),
-            Codec.INT.optionalFieldOf("color", -1).forGetter(WorkRune::color)
+            Codec.INT.optionalFieldOf("color", -1).forGetter(WorkRune::color),
+            Codec.INT.optionalFieldOf("priority", DEFAULT_PRIORITY).forGetter(WorkRune::priority),
+            Codec.INT.optionalFieldOf("max_golems", 0).forGetter(WorkRune::maxGolems),
+            Codec.BOOL.optionalFieldOf("enabled", true).forGetter(WorkRune::enabled),
+            Codec.INT.optionalFieldOf("redstone", REDSTONE_IGNORED).forGetter(WorkRune::redstone)
     ).apply(i, WorkRune::new));
 
     // What clients get: they draw the rune and its links (an item's codec, through the registries)
@@ -44,13 +63,26 @@ public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack 
 
     public static WorkRune of(BlockPos space, Direction side, RuneType type)
     {
-        return new WorkRune(space, side, type, ItemStack.EMPTY, ItemStack.EMPTY, List.of(), -1);
+        return new WorkRune(space, side, type, ItemStack.EMPTY, ItemStack.EMPTY, List.of(), -1, DEFAULT_PRIORITY, 0, true, REDSTONE_IGNORED);
     }
 
-    public WorkRune withFilter(ItemStack filter) { return new WorkRune(space, side, type, filter, area, links, color); }
-    public WorkRune withArea(ItemStack area) { return new WorkRune(space, side, type, filter, area, links, color); }
-    public WorkRune withLinks(List<BlockPos> links) { return new WorkRune(space, side, type, filter, area, List.copyOf(links), color); }
-    public WorkRune withColor(int color) { return new WorkRune(space, side, type, filter, area, links, color); }
+    public WorkRune withFilter(ItemStack filter) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withArea(ItemStack area) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withLinks(List<BlockPos> links) { return new WorkRune(space, side, type, filter, area, List.copyOf(links), color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withColor(int color) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withPriority(int priority) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withMaxGolems(int maxGolems) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withEnabled(boolean enabled) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+    public WorkRune withRedstone(int redstone) { return new WorkRune(space, side, type, filter, area, links, color, priority, maxGolems, enabled, redstone); }
+
+    // Whether it gives orders now: switched on, and its redstone setting met
+    public boolean active(net.minecraft.world.level.Level level)
+    {
+        if (!enabled) return false;
+        if (redstone == REDSTONE_IGNORED || !level.isLoaded(space)) return true;
+        boolean powered = level.hasNeighborSignal(space) || level.hasNeighborSignal(attached());
+        return redstone == REDSTONE_POWERED ? powered : !powered;
+    }
 
     // The block it's laid on (its inventory, for the runes that use one)
     public BlockPos attached()

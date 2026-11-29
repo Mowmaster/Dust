@@ -1,0 +1,76 @@
+{
+  "title": {
+    "translate": "guide.dust.golem_tools_levels.title"
+  },
+  "items": [
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_axe",
+    "minecraft:fishing_rod",
+    "minecraft:iron_sword"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_tools_levels.1"
+      },
+      "ticks": 181
+    },
+    {
+      "type": "idle",
+      "ticks": 171
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "minecraft:iron_pickaxe",
+        "minecraft:iron_axe",
+        "minecraft:fishing_rod",
+        "minecraft:iron_sword",
+        "minecraft:iron_hoe"
+      ],
+      "ticks": 70,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_tools_levels.2"
+      },
+      "ticks": 113
+    },
+    {
+      "type": "idle",
+      "ticks": 103
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_tools_levels.3"
+      },
+      "ticks": 133
+    },
+    {
+      "type": "idle",
+      "ticks": 123
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_tools_levels.4"
+      },
+      "ticks": 159
+    },
+    {
+      "type": "idle",
+      "ticks": 149
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "title": {
+    "translate": "guide.dust.rune_build.title"
+  },
+  "items": [
+    "dust:build_rune"
+  ],
+  "plate": {
+    "width": 7,
+    "depth": 7
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "state": "minecraft:stone",
+      "ticks": 10,
+      "to": [
+        6,
+        0,
+        6
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        6,
+        1,
+        6
+      ],
+      "state": "minecraft:chest[facing=west]",
+      "ticks": 10
+    },
+    {
+      "type": "highlight",
+      "ticks": 80,
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        4.99,
+        2.99,
+        4.99
+      ],
+      "color": "#FFD34D"
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "rune",
+      "item": "dust:build_rune",
+      "at": [
+        3.5,
+        1.05,
+        6.5
+      ],
+      "ticks": 10,
+      "from": [
+        3.5,
+        2.0,
+        6.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_build.1"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_build.2"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "remove",
+      "id": "rune"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_build.3"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "dust:glyph_stone",
+        "dust:alchemical_soot"
+      ],
+      "result": "dust:build_rune",
+      "ticks": 80,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}

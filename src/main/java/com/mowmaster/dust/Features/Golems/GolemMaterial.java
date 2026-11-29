@@ -80,6 +80,22 @@ public enum GolemMaterial implements StringRepresentable
         };
     }
 
+    // How it sounds: walking, hurt, breaking (its material's blocks' sounds: straw like grass, clay like gravel, iron
+    // and gold like metal...)
+    public net.minecraft.world.level.block.SoundType soundType()
+    {
+        return switch (this) {
+            case STRAW -> net.minecraft.world.level.block.SoundType.GRASS;
+            case WOOD -> net.minecraft.world.level.block.SoundType.WOOD;
+            case CLAY -> net.minecraft.world.level.block.SoundType.GRAVEL;
+            case SNOW -> net.minecraft.world.level.block.SoundType.SNOW;
+            case WOOL -> net.minecraft.world.level.block.SoundType.WOOL;
+            case COPPER -> net.minecraft.world.level.block.SoundType.COPPER;
+            case IRON, GOLD -> net.minecraft.world.level.block.SoundType.METAL;
+            case NETHERITE -> net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK;
+        };
+    }
+
     public boolean fireproof()
     {
         return this == NETHERITE;

@@ -629,19 +629,21 @@ public final class GolemJobs
         return null;
     }
 
-    // The job a golem would take: the nearest its tool suits, else the nearest of all
+    // The job a golem would take: from the highest-priority rune it may work (on, its redstone setting met, not already
+    // worked by its limit of golems), the nearest its tool suits, else the nearest of all
     private static @Nullable GolemJob nearest(ServerLevel level, WorkGolem golem)
     {
         Board board = board(level);
         BlockPos at = golem.blockPosition();
         Map<RuneRef, List<ItemStack>> linkTools = new HashMap<>();
-        // The nearest job of all, and the nearest its tool suits (taken first)
-        GolemJob best = null, suited = null;
-        double bestDistance = Double.MAX_VALUE, suitedDistance = Double.MAX_VALUE;
+        GolemJob best = null;
+        int bestPriority = Integer.MIN_VALUE;
+        boolean bestSuits = false;
+        double bestDistance = Double.MAX_VALUE;
         for (WorkRune rune : WorkRunes.loaded(level)) {
-            if (!takesOrdersFrom(golem, rune)) continue;
+            if (!takesOrdersFrom(golem, rune) || !rune.active(level) || rune.priority() < bestPriority) continue;
             Map<Object, GolemJob> jobs = board.jobs.get(RuneRef.of(rune));
-            if (jobs == null) continue;
+            if (jobs == null || atLimit(jobs, rune, golem)) continue;
             for (GolemJob job : jobs.values()) {
                 // Taken, or its own mending (a golem can't mend itself)
                 if (job.claimedBy != null || golem.getUUID().equals(job.entity)) continue;
@@ -649,19 +651,25 @@ public final class GolemJobs
                 if (!golem.mayReach(job.target)) continue;
                 double distance = job.target.distSqr(at);
                 boolean suits = golem.suits(job.kind, job.target);
-                if ((distance < bestDistance || (suits && distance < suitedDistance)) && toolReady(level, golem, rune, job, linkTools)) {
-                    if (distance < bestDistance) {
-                        best = job;
-                        bestDistance = distance;
-                    }
-                    if (suits && distance < suitedDistance) {
-                        suited = job;
-                        suitedDistance = distance;
-                    }
-                }
+                boolean better = rune.priority() > bestPriority
+                        || (rune.priority() == bestPriority && (suits && !bestSuits || (suits == bestSuits && distance < bestDistance)));
+                if (!better || !toolReady(level, golem, rune, job, linkTools)) continue;
+                best = job;
+                bestPriority = rune.priority();
+                bestSuits = suits;
+                bestDistance = distance;
             }
         }
-        return suited != null ? suited : best;
+        return best;
+    }
+
+    // Whether the rune is worked by as many golems as it allows (not counting this one)
+    private static boolean atLimit(Map<Object, GolemJob> jobs, WorkRune rune, WorkGolem golem)
+    {
+        if (rune.maxGolems() <= 0) return false;
+        Set<UUID> working = new HashSet<>();
+        for (GolemJob job : jobs.values()) if (job.claimedBy != null && !job.claimedBy.equals(golem.getUUID())) working.add(job.claimedBy);
+        return working.size() >= rune.maxGolems();
     }
 
     public static void release(Level level, GolemJob job)
@@ -681,7 +689,7 @@ public final class GolemJobs
         int open = 0;
         Board board = board(level);
         for (WorkRune rune : WorkRunes.loaded(level)) {
-            if (!takesOrdersFrom(golem, rune)) continue;
+            if (!takesOrdersFrom(golem, rune) || !rune.active(level)) continue;
             Map<Object, GolemJob> jobs = board.jobs.get(RuneRef.of(rune));
             if (jobs != null) for (GolemJob job : jobs.values()) if (job.claimedBy == null) open++;
         }
@@ -710,7 +718,8 @@ public final class GolemJobs
             RuneRef ref = RuneRef.of(rune);
             present.add(ref);
             Map<Object, GolemJob> jobs = board.jobs.computeIfAbsent(ref, key -> new HashMap<>());
-            if (!served(golems, rune)) {
+            // Off (or its redstone setting not met), or no golem would take its orders: not looked over
+            if (!rune.active(level) || !served(golems, rune)) {
                 jobs.values().removeIf(job -> job.claimedBy == null);
                 continue;
             }

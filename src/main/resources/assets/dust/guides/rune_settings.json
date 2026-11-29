@@ -1,0 +1,140 @@
+{
+  "title": {
+    "translate": "guide.dust.rune_settings.title"
+  },
+  "items": [
+    "dust:golem_wand",
+    "minecraft:redstone_torch",
+    "minecraft:redstone",
+    "minecraft:glowstone_dust",
+    "dust:golem_core"
+  ],
+  "plate": {
+    "width": 5,
+    "depth": 5
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "minecraft:lever[face=floor,facing=east]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "rune",
+      "item": "dust:carry_rune",
+      "at": [
+        2.5,
+        2.05,
+        2.5
+      ],
+      "ticks": 10,
+      "from": [
+        2.5,
+        2.8,
+        2.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_settings.1"
+      },
+      "ticks": 91,
+      "point": [
+        2.5,
+        2.1,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 81
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "minecraft:redstone_torch",
+        "minecraft:redstone",
+        "minecraft:glowstone_dust",
+        "dust:golem_core"
+      ],
+      "ticks": 70,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_settings.2"
+      },
+      "ticks": 142
+    },
+    {
+      "type": "idle",
+      "ticks": 132
+    },
+    {
+      "type": "place",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "minecraft:lever[face=floor,facing=east,powered=true]"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_settings.3"
+      },
+      "ticks": 119
+    },
+    {
+      "type": "idle",
+      "ticks": 109
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_settings.4"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "remove",
+      "id": "rune"
+    }
+  ]
+}

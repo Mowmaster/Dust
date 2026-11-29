@@ -1,0 +1,110 @@
+{
+  "title": {
+    "translate": "guide.dust.luminance_lamp.title"
+  },
+  "items": [
+    "dust:luminance_lamp"
+  ],
+  "plate": {
+    "width": 5,
+    "depth": 5
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "dust:luminance_lamp",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.luminance_lamp.1"
+      },
+      "ticks": 99,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 89
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:radiance_crystal",
+        [],
+        [],
+        "minecraft:lantern",
+        []
+      ],
+      "result": "dust:luminance_lamp",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.luminance_lamp.2"
+      },
+      "ticks": 122
+    },
+    {
+      "type": "idle",
+      "ticks": 112
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.luminance_lamp.3"
+      },
+      "ticks": 107
+    },
+    {
+      "type": "idle",
+      "ticks": 97
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.luminance_lamp.4"
+      },
+      "ticks": 137
+    },
+    {
+      "type": "idle",
+      "ticks": 127
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.luminance_lamp.5"
+      },
+      "ticks": 126
+    },
+    {
+      "type": "idle",
+      "ticks": 116
+    }
+  ]
+}

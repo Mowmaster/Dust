@@ -20,4 +20,6 @@ public class GolemRenderState extends HumanoidRenderState
     // The accessory it wears (null: none)
     public @Nullable GolemAccessory accessory;
     public @Nullable GolemAccessory secondAccessory;
+    // The kind of job it's doing (null: none): how it works its arms
+    public com.mowmaster.dust.Features.Golems.GolemJob.@Nullable Kind job;
 }

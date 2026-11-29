@@ -281,7 +281,11 @@ public class GolemWorkGoal extends Goal
                 else if (job != null && job.kind.fights()) guard(level);
                 else if (job != null && job.kind == GolemJob.Kind.FISH) fish(level);
                 else if (job != null && job.kind == GolemJob.Kind.MINE && !mined(level)) return;
-                else if (job != null && job.kind == GolemJob.Kind.WOODCUT && waited++ < woodcutTicks()) return;
+                else if (job != null && job.kind == GolemJob.Kind.WOODCUT && waited++ < woodcutTicks()) {
+                    // Chopping at it meanwhile
+                    if (waited % 10 == 1) golem.workSwing();
+                    return;
+                }
                 else if (job != null && job.kind != GolemJob.Kind.MINE && job.kind != GolemJob.Kind.WOODCUT && waited++ < golem.workDelay(job.kind)) return;
                 else work(level);
             }

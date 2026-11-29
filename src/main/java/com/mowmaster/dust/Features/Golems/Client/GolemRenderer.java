@@ -47,6 +47,7 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         state.tint = tint(golem);
         state.accessory = golem.wornAccessory();
         state.secondAccessory = golem.wornSecondAccessory();
+        state.job = golem.jobKind();
         // The tool in its hand
         net.minecraft.client.renderer.entity.state.ArmedEntityRenderState.extractArmedEntityRenderState(golem, state, itemModelResolver, partialTicks);
         state.headEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.HEAD);

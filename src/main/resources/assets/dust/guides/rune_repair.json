@@ -1,0 +1,122 @@
+{
+  "title": {
+    "translate": "guide.dust.rune_repair.title"
+  },
+  "items": [
+    "dust:repair_rune"
+  ],
+  "plate": {
+    "width": 7,
+    "depth": 7
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        1
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 10,
+      "data": {
+        "contents": {
+          "element": "dust:armor",
+          "amount": 500
+        }
+      }
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        3
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 10,
+      "data": {
+        "contents": {
+          "element": "dust:tool",
+          "amount": 500
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "id": "rune",
+      "item": "dust:repair_rune",
+      "at": [
+        3.5,
+        1.05,
+        6.5
+      ],
+      "ticks": 10,
+      "from": [
+        3.5,
+        2.0,
+        6.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_repair.1"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_repair.2"
+      },
+      "ticks": 95
+    },
+    {
+      "type": "idle",
+      "ticks": 85
+    },
+    {
+      "type": "remove",
+      "id": "rune"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.rune_repair.3"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "dust:glyph_stone",
+        "dust:alchemical_soot"
+      ],
+      "result": "dust:repair_rune",
+      "ticks": 80,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}
