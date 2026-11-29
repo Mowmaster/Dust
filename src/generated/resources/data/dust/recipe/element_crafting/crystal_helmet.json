@@ -1,0 +1,30 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 1000,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:water"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:earth"
+    }
+  ],
+  "result": {
+    "id": "dust:crystal_helmet"
+  },
+  "shaped": {
+    "key": {
+      "C": "#dust:magical_crystals",
+      "D": "minecraft:diamond"
+    },
+    "pattern": [
+      "CCC",
+      "CDC"
+    ]
+  }
+}

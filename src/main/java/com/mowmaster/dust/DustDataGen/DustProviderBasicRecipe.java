@@ -481,7 +481,7 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 List.of(" S ", "S S", "GCG"), cost(DustElements.HEALING, 50), cost(DustElements.LIFE, 50));
     }
 
-    // The crystal tools: vanilla's diamond tool recipes with any element crystal for the diamonds and diamonds for the sticks,
+    // The crystal tools (and armor, below): vanilla's diamond tool recipes with any element crystal for the diamonds and diamonds for the sticks,
     // in the Element Crafter with 1000 each of Fire, Water and Earth dust. The Mattock (a pickaxe and axe in one) and the
     // Hammer (crystal blocks, mining 3x3) have no vanilla recipe: a pickaxe's head with an axe's blade, and a pickaxe of
     // crystal blocks.
@@ -498,6 +498,12 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         crystalTool(DustItemRegistry.CRYSTAL_SPEAR.get(), key, "  C", " D ", "D  ");
         crystalTool(DustItemRegistry.CRYSTAL_MATTOCK.get(), key, "CCC", "CD ", " D ");
         crystalTool(DustItemRegistry.CRYSTAL_HAMMER.get(), java.util.Map.of('C', block, 'D', diamond), "CCC", " D ", " D ");
+        // The crystal armor: vanilla's diamond armor shapes in crystals, with a diamond in the middle
+        crystalTool(DustItemRegistry.CRYSTAL_HELMET.get(), key, "CCC", "CDC");
+        crystalTool(DustItemRegistry.CRYSTAL_CHESTPLATE.get(), key, "CDC", "CCC", "CCC");
+        crystalTool(DustItemRegistry.CRYSTAL_LEGGINGS.get(), key, "CCC", "CDC", "C C");
+        crystalTool(DustItemRegistry.CRYSTAL_BOOTS.get(), key, "CDC", "C C");
+        crystalTool(DustItemRegistry.CRYSTAL_HORSE_ARMOR.get(), key, "  C", "CDC", "CCC");
     }
 
     private void crystalTool(Item tool, java.util.Map<Character, Ingredient> key, String... rows) {
