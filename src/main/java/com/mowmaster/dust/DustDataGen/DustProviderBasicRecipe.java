@@ -396,7 +396,7 @@ public class DustProviderBasicRecipe extends RecipeProvider {
     // (a core on two of its material, with its fuel's dust: hay, logs, copper, clay, snow, wool, iron, gold blocks, or
     // netherite ingots); the Golem Wand (a stick through a Glyph Stone); each Work Rune (a Glyph Stone and soot, with 100
     // of each element its order matches: Harvest Plants + Tool, Plant Seeds, Carry Motion, Collect Vacuum, Grow Growth,
-    // Tend Tool, Repair Healing); the accessories
+    // Tend Tool, Repair Healing, Guard Protection, Breed Creature, Fish Water, Smelt Fire); the accessories
     private void golemRecipes(Item soot) {
         elementShaped(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), "golem_core", Optional.empty(),
                 java.util.Map.of('S', Ingredient.of(soot), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.CREATURE).get())),
@@ -429,7 +429,11 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 com.mowmaster.dust.Features.Golems.RuneType.COLLECT, DustElements.VACUUM,
                 com.mowmaster.dust.Features.Golems.RuneType.GROW, DustElements.GROWTH,
                 com.mowmaster.dust.Features.Golems.RuneType.TEND, DustElements.TOOL,
-                com.mowmaster.dust.Features.Golems.RuneType.REPAIR, DustElements.HEALING);
+                com.mowmaster.dust.Features.Golems.RuneType.REPAIR, DustElements.HEALING,
+                com.mowmaster.dust.Features.Golems.RuneType.GUARD, DustElements.PROTECTION,
+                com.mowmaster.dust.Features.Golems.RuneType.BREED, DustElements.CREATURE,
+                com.mowmaster.dust.Features.Golems.RuneType.FISH, DustElements.WATER,
+                com.mowmaster.dust.Features.Golems.RuneType.SMELT, DustElements.FIRE);
         for (var entry : runeElements.entrySet()) {
             elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(entry.getKey()).get(), 1, entry.getKey().id + "_rune", Optional.empty(),
                     List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(entry.getValue(), 100));
@@ -450,6 +454,21 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.PLATED).get(), "golem_plated", Optional.empty(),
                 java.util.Map.of('I', Ingredient.of(Items.IRON_INGOT), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.ARMOR).get())),
                 List.of("I I", "ICI", "III"), cost(DustElements.ARMOR, 50));
+        // A Ball and Chain (an iron block on chains, Stone and Earth dust); a Lantern (a lantern with a Light crystal); a
+        // Magnet (iron round a Vacuum crystal); a Mending Charm (a Healing crystal on a string, with gold)
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.BALL_AND_CHAIN).get(), "golem_ball_and_chain", Optional.empty(),
+                java.util.Map.of('L', Ingredient.of(Items.IRON_CHAIN), 'B', Ingredient.of(Items.IRON_BLOCK)),
+                List.of("L  ", " L ", "  B"), cost(DustElements.STONE, 50), cost(DustElements.EARTH, 50));
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.LANTERN).get(), "golem_lantern", Optional.empty(),
+                java.util.Map.of('L', Ingredient.of(Items.LANTERN), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.LIGHT).get())),
+                List.of("C", "L"), cost(DustElements.LIGHT, 50));
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.MAGNET).get(), "golem_magnet", Optional.empty(),
+                java.util.Map.of('I', Ingredient.of(Items.IRON_INGOT), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.VACUUM).get())),
+                List.of("I I", "I I", " C "), cost(DustElements.VACUUM, 50));
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.MENDING).get(), "golem_mending", Optional.empty(),
+                java.util.Map.of('S', Ingredient.of(Items.STRING), 'G', Ingredient.of(Items.GOLD_INGOT),
+                        'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.HEALING).get())),
+                List.of(" S ", "S S", "GCG"), cost(DustElements.HEALING, 50), cost(DustElements.LIFE, 50));
     }
 
     // The crystal tools: vanilla's diamond tool recipes with any element crystal for the diamonds and diamonds for the sticks,

@@ -23,5 +23,6 @@ public final class GolemClient
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event)
     {
         event.registerLayerDefinition(GolemModel.LAYER, GolemModel::createBodyLayer);
+        event.registerLayerDefinition(GolemAccessoryModel.LAYER, GolemAccessoryModel::createLayer);
     }
 }

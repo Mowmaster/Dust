@@ -1,0 +1,23 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:vacuum"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_magnet"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:vacuum_crystal",
+      "I": "minecraft:iron_ingot"
+    },
+    "pattern": [
+      "I I",
+      "I I",
+      " C "
+    ]
+  }
+}

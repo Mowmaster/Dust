@@ -10,7 +10,8 @@ import net.minecraft.resources.Identifier;
 import java.util.EnumMap;
 import java.util.Map;
 
-// Draws a Work Golem: GolemModel in its material's texture (textures/entity/golem/<material>.png)
+// Draws a Work Golem: GolemModel in its material's texture (textures/entity/golem/<material>.png), then its armor
+// (GolemArmorLayer) and accessory (GolemAccessoryLayer)
 public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, GolemModel>
 {
     private static final Map<GolemMaterial, Identifier> TEXTURES = new EnumMap<>(GolemMaterial.class);
@@ -24,6 +25,8 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
     public GolemRenderer(EntityRendererProvider.Context context)
     {
         super(context, new GolemModel(context.bakeLayer(GolemModel.LAYER)), 0.4F);
+        addLayer(new GolemArmorLayer(this, context));
+        addLayer(new GolemAccessoryLayer(this, context));
     }
 
     @Override
@@ -41,6 +44,11 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         state.sitting = golem.sitting();
         state.swing = golem.swingTicks() > 0 ? golem.swingTicks() - partialTicks : 0;
         state.tint = tint(golem);
+        state.accessory = golem.wornAccessory();
+        state.headEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        state.chestEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        state.legsEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.LEGS);
+        state.feetEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.FEET);
     }
 
     // A dyed Wool Golem in its dye's colour; a Copper Golem greener with each stage of oxidation (exposed, weathered,

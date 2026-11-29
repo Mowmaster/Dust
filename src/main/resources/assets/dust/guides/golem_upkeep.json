@@ -7,6 +7,10 @@
     "dust:golem_satchel",
     "dust:golem_swift",
     "dust:golem_plated",
+    "dust:golem_ball_and_chain",
+    "dust:golem_lantern",
+    "dust:golem_magnet",
+    "dust:golem_mending",
     "dust:repair_rune"
   ],
   "plate": {
@@ -71,9 +75,57 @@
       "ticks": 80
     },
     {
+      "type": "slots",
+      "slots": [
+        "dust:golem_ball_and_chain",
+        "dust:golem_lantern",
+        "dust:golem_magnet",
+        "dust:golem_mending"
+      ],
+      "ticks": 80,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
       "type": "text",
       "text": {
         "translate": "guide.dust.golem_upkeep.3"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.4"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.5"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.6"
       },
       "ticks": 140
     },

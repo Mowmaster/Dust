@@ -36,7 +36,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-// Work Runes, as the player sees them: only while a Golem Wand is held. Each is a glowing glyph (textures/golem/rune/
+// Work Runes, as the player sees them: only while a Golem Wand is in the hotbar or offhand, or a helmet grants reading
+// (GolemWandItem.showsRunes). Each is a glowing glyph (textures/golem/rune/
 // <type>.png, in its dye's colour if it's been dyed) laid against its side of its block space, 12 pixels across. The rune the wand has picked is outlined, with
 // the inventories it's linked to (MowLib's TimedOutlines). Runes come from the chunks' synced data (WorkRunes); drawn in
 // 26.x's two steps (extract, then submit), as StickyPatchRenderer does.
@@ -57,16 +58,16 @@ public final class WorkRuneRenderer
 
     private WorkRuneRenderer() {}
 
-    private static boolean holdingWand()
+    private static boolean showingRunes()
     {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && GolemWandItem.holding(player);
+        return player != null && GolemWandItem.showsRunes(player);
     }
 
     @SubscribeEvent
     public static void onExtract(ExtractLevelRenderStateEvent event)
     {
-        if (!holdingWand()) return;
+        if (!showingRunes()) return;
         ClientLevel level = event.getLevel();
         BlockPos camera = BlockPos.containing(event.getCamera().position());
         int cx = camera.getX() >> 4, cz = camera.getZ() >> 4;

@@ -17,13 +17,23 @@ import java.util.Locale;
 //   GROW      fertilise growing crops and saplings in its area with bone meal from a linked inventory
 //   TEND      shear sheep (anything shears work on) in its area, and milk cows and goats with buckets from a linked
 //             inventory (each at most once a minute); the wool and milk are put away as a harvest is
+//   GUARD     fight monsters that come into its area (each golem with its material's strength)
+//   BREED     feed grown animals in its area that could breed (two or more of a kind, fewer than BREED_LIMIT of that kind
+//             there) with their food from a linked inventory
+//   FISH      fish in water in its area (up to FISH_SPOTS golems at once): the catch (fish and junk: golems find no
+//             treasure) is put away as a harvest is
+//   SMELT     laid on a furnace (or smoker, blast furnace): keeps it going with something to smelt (its filter: which) and
+//             fuel from linked inventories, and takes out what's done to a linked inventory
 //   REPAIR    mend hurt Work Golems in its area with Armor and Tool dust from Dust Jars near the rune (one of each for every
 //             REPAIR_HEALTH health); the golem being mended stops what it's doing and sits until it's done
 // Each is made in the Element Crafter with 100 of the elements its effect matches (DustProviderBasicRecipe). Its item is
 // dust:<id>_rune and its look textures/golem/rune/<id>.png.
 public enum RuneType implements StringRepresentable
 {
-    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND, REPAIR;
+    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND, REPAIR, GUARD, BREED, FISH, SMELT;
+
+    public static final int BREED_LIMIT = 16;
+    public static final int FISH_SPOTS = 4;
 
     public static final Codec<RuneType> CODEC = StringRepresentable.fromEnum(RuneType::values);
 

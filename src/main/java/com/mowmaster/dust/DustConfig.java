@@ -37,6 +37,8 @@ public final class DustConfig
     public static final ModConfigSpec.DoubleValue SPAWNER_KEY_CHANCE;
     public static final ModConfigSpec.BooleanValue ALL_RESEARCH_UNLOCKED;
     public static final ModConfigSpec.IntValue GOLEM_MAX_RADIUS;
+    public static final ModConfigSpec.IntValue GOLEM_FUEL_PER_JOB;
+    public static final ModConfigSpec.IntValue GOLEM_ANCHOR_RADIUS;
 
     static {
         BUILDER.push("spells").comment("Metal on a block that isn't an ore: the nugget it drops when broken, by weight").push("metal");
@@ -99,6 +101,10 @@ public final class DustConfig
         GOLEM_MAX_RADIUS = BUILDER.comment("How far from its rune (across, and up or down) an Area work card may reach for a Work Rune's area. A card reaching",
                         "further is ignored and the rune works its default 9 x 9 area")
                 .defineInRange("max_area_radius", 32, 4, 63);
+        GOLEM_FUEL_PER_JOB = BUILDER.comment("How much dust a Work Golem uses for each job it does (0: golems need no fuel)")
+                .defineInRange("fuel_per_job", 1, 0, 20);
+        GOLEM_ANCHOR_RADIUS = BUILDER.comment("How far a golem wearing a Ball and Chain may go from where it was put on (its anchor)")
+                .defineInRange("anchor_radius", 16, 4, 64);
         BUILDER.pop();
     }
 

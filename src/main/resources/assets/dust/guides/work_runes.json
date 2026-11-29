@@ -10,7 +10,11 @@
     "dust:collect_rune",
     "dust:grow_rune",
     "dust:tend_rune",
-    "dust:repair_rune"
+    "dust:repair_rune",
+    "dust:guard_rune",
+    "dust:breed_rune",
+    "dust:fish_rune",
+    "dust:smelt_rune"
   ],
   "plate": {
     "width": 7,
@@ -98,7 +102,7 @@
       "text": {
         "translate": "guide.dust.work_runes.2"
       },
-      "ticks": 110,
+      "ticks": 120,
       "point": [
         5.5,
         1.1,
@@ -107,7 +111,7 @@
     },
     {
       "type": "idle",
-      "ticks": 100
+      "ticks": 110
     },
     {
       "type": "click",
@@ -198,6 +202,17 @@
       "type": "text",
       "text": {
         "translate": "guide.dust.work_runes.6"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.7"
       },
       "ticks": 110
     },

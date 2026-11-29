@@ -1,0 +1,16 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 100,
+      "element": "dust:water"
+    }
+  ],
+  "ingredients": [
+    "dust:glyph_stone",
+    "dust:alchemical_soot"
+  ],
+  "result": {
+    "id": "dust:fish_rune"
+  }
+}

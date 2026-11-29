@@ -1,0 +1,28 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:healing"
+    },
+    {
+      "amount": 50,
+      "element": "dust:life"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_mending"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:healing_crystal",
+      "G": "minecraft:gold_ingot",
+      "S": "minecraft:string"
+    },
+    "pattern": [
+      " S ",
+      "S S",
+      "GCG"
+    ]
+  }
+}

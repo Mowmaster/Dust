@@ -61,7 +61,13 @@ public final class Golems
     private Golems() {}
 
     // Loads the class (and so registers everything above) from the mod constructor (Dust)
-    public static void init() {}
+    public static void init()
+    {
+        // Reading glasses (MowLib's reading HUD) looking at a golem: its order, fuel, accessory, anchor, load and work
+        com.mowmaster.mowlib.reading.ReadingRegistry.addEntityLabelLines((entity, player, lines) -> {
+            if (entity instanceof WorkGolem golem) golem.readingLines(player, lines);
+        });
+    }
 
     @SubscribeEvent
     public static void onAttributes(EntityAttributeCreationEvent event)

@@ -42,17 +42,23 @@ import java.util.List;
 //               collect   picks up the items lying there (its rune's filter allowing)
 //               shear     shears it, carrying what comes off
 //               milk      fills one of its buckets
+//               guard     fights the monster (a hit every GUARD_EVERY ticks) until it's dead or gone from the area
+//               breed     feeds the animal one of its food
+//               fish      fishes there for FISH_TICKS (half for a Gold Golem), then carries what it caught
+//               smelt     fills its furnace's input or fuel with what it fetched, or takes out what's done
 //               repair    stays by the hurt golem (which sits still meanwhile) mending REPAIR_HEALTH every REPAIR_EVERY
 //                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
 //                         dust runs out
-//             each job done uses its fuel (WorkGolem.FUEL_PER_JOB)
+//             it waits a moment there first (WorkGolem.workDelay: hardly at all for gold, or straw at crops); each job done
+//             uses its fuel (golems.fuel_per_job). With a Magnet it pulls in items lying near it while it gathers.
 //   DEPOSIT   puts away what it carries: a carried load where it was going; what it gathered (harvest, collect, wool,
 //             milk) in the first of the rune's linked inventories with room, else the rune's own inventory, else by the
 //             rune. It gathers on (more jobs from the same rune) until it's full or there's nothing left.
 // Seeds, bone meal and buckets it has left over it keeps for that rune's next jobs; anything else left over goes back (a
 // Carry rune's load to its inventory). A step that takes longer than STEP_TICKS (it can't get there) gives up: the job
 // goes back on the board, and anything it meant to put away is left where it stands. Out of fuel it takes no jobs, and
-// fills up from Dust Jars when it can.
+// fills up from Dust Jars when it can. It only works while its order is WORK (a Golem Wand), and a Copper Golem hurries
+// with a Carry rune's loads.
 public class GolemWorkGoal extends Goal
 {
     private enum Step { SUPPLY, PICKUP, TARGET, DEPOSIT }
@@ -61,6 +67,8 @@ public class GolemWorkGoal extends Goal
     private static final double REACH = 2.2;
     private static final int SUPPLY_STACK = 16;
     private static final int REPAIR_EVERY = 20;
+    private static final int GUARD_EVERY = 20;
+    private static final int FISH_TICKS = 20 * 15;
 
     private final WorkGolem golem;
     private @Nullable GolemJob job;
@@ -70,6 +78,9 @@ public class GolemWorkGoal extends Goal
     private @Nullable BlockPos goal;
     private int stepTicks;
     private int cooldown;
+    // Ticks spent at the job so far (its wait, or its fishing)
+    private int waited;
+    private int fishFor;
 
     public GolemWorkGoal(WorkGolem golem)
     {
@@ -85,10 +96,10 @@ public class GolemWorkGoal extends Goal
     @Override
     public boolean canUse()
     {
-        if (!(golem.level() instanceof ServerLevel level) || golem.beingMended()) return false;
+        if (!(golem.level() instanceof ServerLevel level) || golem.beingMended() || golem.mode() != WorkGolem.Mode.WORK) return false;
         if (step != null) return true;
         if (--cooldown > 0) return false;
-        cooldown = 20;
+        cooldown = golem.material() == GolemMaterial.GOLD ? 8 : 20;
         if (golem.fuel() < WorkGolem.REFUEL_BELOW) golem.refuel(level);
         // Things left over from earlier work: put away first (unless they're what that rune's jobs need)
         WorkRune workRune = workRune(level);
@@ -106,7 +117,7 @@ public class GolemWorkGoal extends Goal
     @Override
     public boolean canContinueToUse()
     {
-        return step != null && !golem.beingMended();
+        return step != null && !golem.beingMended() && golem.mode() == WorkGolem.Mode.WORK;
     }
 
     @Override
@@ -147,7 +158,7 @@ public class GolemWorkGoal extends Goal
             return;
         }
         if (claimed.kind.needsSupply() && supplySlot(level, workRune, claimed.kind, claimed.target) < 0) {
-            BlockPos supply = GolemJobs.supplyAt(level, workRune, claimed.kind);
+            BlockPos supply = GolemJobs.supplyAt(level, workRune, claimed.kind, claimed.target);
             if (supply == null) {
                 giveUp(level);
                 return;
@@ -163,14 +174,25 @@ public class GolemWorkGoal extends Goal
         step = next;
         goal = where;
         stepTicks = 0;
+        waited = 0;
+        fishFor = 0;
         moveTo(where);
     }
 
     private void moveTo(BlockPos where)
     {
         Entity entity = followed();
-        if (entity != null) golem.getNavigation().moveTo(entity, 1.0);
-        else golem.getNavigation().moveTo(where.getX() + 0.5, where.getY(), where.getZ() + 0.5, 1.0);
+        double speed = golem.jobSpeed(carryingLoad());
+        if (entity != null) golem.getNavigation().moveTo(entity, speed);
+        else golem.getNavigation().moveTo(where.getX() + 0.5, where.getY(), where.getZ() + 0.5, speed);
+    }
+
+    // Fetching or delivering a Carry rune's load
+    private boolean carryingLoad()
+    {
+        if (step != Step.PICKUP && step != Step.DEPOSIT || !(golem.level() instanceof ServerLevel level)) return false;
+        WorkRune workRune = workRune(level);
+        return workRune != null && workRune.type() == RuneType.CARRY;
     }
 
     // The creature or item the job is about, while walking to it
@@ -218,6 +240,9 @@ public class GolemWorkGoal extends Goal
             case PICKUP -> pickUp(level);
             case TARGET -> {
                 if (job != null && job.kind == GolemJob.Kind.REPAIR) repair(level);
+                else if (job != null && job.kind == GolemJob.Kind.GUARD) guard(level);
+                else if (job != null && job.kind == GolemJob.Kind.FISH) fish(level);
+                else if (job != null && waited++ < golem.workDelay(job.kind)) return;
                 else work(level);
             }
             case DEPOSIT -> deposit(level);
@@ -326,17 +351,27 @@ public class GolemWorkGoal extends Goal
             case COLLECT -> collect(level, workRune, doing);
             case SHEAR -> shear(level, doing);
             case MILK -> milk(level, doing);
+            case BREED -> breed(level, doing);
+            case SMELT_FILL -> fillFurnace(level, workRune, doing.target, 0);
+            case SMELT_FUEL -> fillFurnace(level, workRune, doing.target, 1);
+            case SMELT_EMPTY -> emptyFurnace(level, doing.target);
             default -> false;
         };
+        finishWork(level, workRune, doing, worked);
+    }
+
+    // After a job: its fuel, a swing, a Magnet's pull, then more of the same rune's work while it can (gathering until
+    // full, using up what it fetched), else putting away what it gathered
+    private void finishWork(ServerLevel level, WorkRune workRune, GolemJob doing, boolean worked)
+    {
         GolemJobs.finish(level, doing);
         job = null;
         if (worked) {
             golem.useFuel();
             golem.workSwing();
         }
-        // More of the same rune's work while it can: gathering until full, using up what it fetched
-        boolean gathering = doing.kind == GolemJob.Kind.HARVEST || doing.kind == GolemJob.Kind.COLLECT || doing.kind == GolemJob.Kind.SHEAR
-                || doing.kind == GolemJob.Kind.MILK;
+        boolean gathering = doing.kind.gathers();
+        if (gathering && golem.accessory() == GolemAccessory.MAGNET) magnet(level, workRune);
         boolean keepGoing = golem.canWork() && (gathering ? !full() : carriesSupplyFor(level, workRune));
         GolemJob next = keepGoing ? claimFromSameRune(level) : null;
         if (next != null) {
@@ -348,6 +383,51 @@ public class GolemWorkGoal extends Goal
             return;
         }
         done();
+    }
+
+    // Guarding: a hit every GUARD_EVERY ticks while the monster's in reach, until it's dead or gone (a kill uses fuel)
+    private void guard(ServerLevel level)
+    {
+        GolemJob doing = job;
+        Entity entity = doing == null || doing.entity == null ? null : level.getEntity(doing.entity);
+        if (doing == null || entity == null || !GolemJobs.stillThere(level, doing)) {
+            if (doing != null) GolemJobs.finish(level, doing);
+            if (entity != null && !entity.isAlive()) golem.useFuel();
+            done();
+            return;
+        }
+        stepTicks = 0;
+        if (golem.tickCount % GUARD_EVERY != 0) return;
+        golem.workSwing();
+        golem.doHurtTarget(level, entity);
+    }
+
+    // Fishing: FISH_TICKS (half for a Gold Golem) by the water, splashes now and then, then the catch (the fishing loot
+    // table, as a hook out of open water would get it: fish and junk)
+    private void fish(ServerLevel level)
+    {
+        GolemJob doing = job;
+        WorkRune workRune = workRune(level);
+        if (doing == null || workRune == null || !GolemJobs.stillThere(level, doing)) {
+            if (doing != null) GolemJobs.finish(level, doing);
+            done();
+            return;
+        }
+        stepTicks = 0;
+        if (fishFor == 0) fishFor = (golem.material() == GolemMaterial.GOLD ? FISH_TICKS / 2 : FISH_TICKS) + golem.getRandom().nextInt(100);
+        Vec3 water = Vec3.atCenterOf(doing.target).add(0, 0.5, 0);
+        if (golem.getRandom().nextInt(40) == 0) level.sendParticles(ParticleTypes.FISHING, water.x, water.y, water.z, 2, 0.2, 0, 0.2, 0);
+        if (++waited < fishFor) return;
+        level.sendParticles(ParticleTypes.SPLASH, water.x, water.y, water.z, 8, 0.3, 0, 0.3, 0);
+        level.playSound(null, doing.target, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        net.minecraft.world.level.storage.loot.LootParams params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, water)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, golem)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.FISHING);
+        var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING);
+        for (ItemStack caught : table.getRandomItems(params)) carryOrDrop(level, caught, golem.position());
+        finishWork(level, workRune, doing, true);
     }
 
     // Mending: the hurt golem sits still while this one works at it; a dust of each every REPAIR_EVERY ticks
@@ -430,6 +510,79 @@ public class GolemWorkGoal extends Goal
         if (stack.isEmpty()) return;
         ItemStack left = golem.carry(stack);
         if (!left.isEmpty()) level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, left));
+    }
+
+    // A Magnet: items lying within MAGNET_RANGE (its rune's filter allowing), as many as it can carry
+    private void magnet(ServerLevel level, WorkRune workRune)
+    {
+        boolean any = false;
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, golem.getBoundingBox().inflate(GolemAccessory.MAGNET_RANGE),
+                item -> item.isAlive() && !item.hasPickUpDelay() && GolemJobs.allows(workRune, item.getItem()))) {
+            if (full()) break;
+            ItemStack left = golem.carry(item.getItem().copy());
+            if (left.getCount() == item.getItem().getCount()) continue;
+            any = true;
+            if (left.isEmpty()) item.discard();
+            else item.setItem(left);
+        }
+        if (any) level.playSound(null, golem.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 0.8F);
+    }
+
+    // Feeds the animal one of its food: it's ready to breed
+    private boolean breed(ServerLevel level, GolemJob doing)
+    {
+        Entity target = doing.entity == null ? null : level.getEntity(doing.entity);
+        if (!(target instanceof net.minecraft.world.entity.animal.Animal animal) || !GolemJobs.breedable(animal)) return false;
+        for (int slot = 0; slot < golem.inventory().getContainerSize(); slot++) {
+            ItemStack stack = golem.inventory().getItem(slot);
+            if (stack.isEmpty() || !animal.isFood(stack)) continue;
+            stack.shrink(1);
+            used();
+            animal.setInLove(null);
+            level.sendParticles(ParticleTypes.HEART, animal.getX(), animal.getY() + animal.getBbHeight(), animal.getZ(), 3, 0.3, 0.2, 0.3, 0);
+            return true;
+        }
+        return false;
+    }
+
+    // Puts what it fetched for this furnace slot (0: input, 1: fuel) into it, as much as fits
+    private boolean fillFurnace(ServerLevel level, WorkRune workRune, BlockPos pos, int slot)
+    {
+        var furnace = GolemJobs.furnace(level, pos);
+        if (furnace == null) return false;
+        GolemJob.Kind kind = slot == 0 ? GolemJob.Kind.SMELT_FILL : GolemJob.Kind.SMELT_FUEL;
+        boolean any = false;
+        for (int i = 0; i < golem.inventory().getContainerSize(); i++) {
+            ItemStack stack = golem.inventory().getItem(i);
+            if (stack.isEmpty() || !GolemJobs.supplyFor(kind, workRune, stack, level, pos)) continue;
+            ItemStack in = furnace.getItem(slot);
+            if (!in.isEmpty() && !ItemStack.isSameItemSameComponents(in, stack)) continue;
+            int room = Math.min(stack.getMaxStackSize(), furnace.getMaxStackSize()) - in.getCount();
+            int moved = Math.min(room, stack.getCount());
+            if (moved <= 0) continue;
+            furnace.setItem(slot, stack.copyWithCount(in.getCount() + moved));
+            stack.shrink(moved);
+            any = true;
+        }
+        if (!any) return false;
+        furnace.setChanged();
+        used();
+        level.playSound(null, pos, SoundEvents.BUNDLE_INSERT, SoundSource.BLOCKS, 0.6F, 1.0F);
+        return true;
+    }
+
+    // Takes out what the furnace has made
+    private boolean emptyFurnace(ServerLevel level, BlockPos pos)
+    {
+        var furnace = GolemJobs.furnace(level, pos);
+        if (furnace == null || furnace.getItem(2).isEmpty()) return false;
+        ItemStack done = furnace.getItem(2);
+        ItemStack left = golem.carry(done.copy());
+        if (left.getCount() == done.getCount()) return false;
+        furnace.setItem(2, left);
+        furnace.setChanged();
+        level.playSound(null, pos, SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.BLOCKS, 0.6F, 1.0F);
+        return true;
     }
 
     private boolean plant(ServerLevel level, WorkRune workRune, BlockPos spot)
@@ -524,15 +677,20 @@ public class GolemWorkGoal extends Goal
     // Whether everything it carries is what that rune's jobs use (seeds, bone meal, buckets: kept, not put away)
     private boolean carriesSupplyFor(ServerLevel level, WorkRune workRune)
     {
-        GolemJob.Kind kind = switch (workRune.type()) {
-            case PLANT -> GolemJob.Kind.PLANT;
-            case GROW -> GolemJob.Kind.GROW;
-            case TEND -> GolemJob.Kind.MILK;
-            default -> null;
+        List<GolemJob.Kind> kinds = switch (workRune.type()) {
+            case PLANT -> List.of(GolemJob.Kind.PLANT);
+            case GROW -> List.of(GolemJob.Kind.GROW);
+            case TEND -> List.of(GolemJob.Kind.MILK);
+            case BREED -> List.of(GolemJob.Kind.BREED);
+            case SMELT -> List.of(GolemJob.Kind.SMELT_FILL, GolemJob.Kind.SMELT_FUEL);
+            default -> List.of();
         };
-        if (kind == null || !golem.carrying()) return false;
+        if (kinds.isEmpty() || !golem.carrying()) return false;
         for (ItemStack stack : golem.inventory().getItems()) {
-            if (!stack.isEmpty() && !GolemJobs.supplyFor(kind, workRune, stack, level, null)) return false;
+            if (stack.isEmpty()) continue;
+            boolean supply = false;
+            for (GolemJob.Kind kind : kinds) if (GolemJobs.supplyFor(kind, workRune, stack, level, workRune.type() == RuneType.SMELT ? workRune.attached() : null)) supply = true;
+            if (!supply) return false;
         }
         return true;
     }

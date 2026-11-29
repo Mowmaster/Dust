@@ -64,6 +64,12 @@ public class GolemModel extends EntityModel<GolemRenderState>
     {
         // Back to the resting pose first
         super.setupAnim(state);
+        pose(state, head, body, rightArm, leftArm, rightLeg, leftLeg);
+    }
+
+    // Its pose this frame, on any six parts set at its pivots (this model's, GolemAccessoryModel's, GolemArmorModel's)
+    public static void pose(GolemRenderState state, ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg)
+    {
         head.yRot = state.yRot * Mth.DEG_TO_RAD;
         head.xRot = state.xRot * Mth.DEG_TO_RAD;
         // Walking: legs and arms swing opposite ways, as far as it's moving fast
@@ -84,7 +90,8 @@ public class GolemModel extends EntityModel<GolemRenderState>
             rightArm.xRot = swing;
             leftArm.xRot = swing;
         }
-        // Sitting (resting, or being mended): everything six pixels lower, legs straight out in front, hands on knees
+        // Sitting (resting, staying, or being mended): everything six pixels lower, legs straight out in front, hands on
+        // knees
         if (state.sitting) {
             body.y += 6.0F;
             head.y += 6.0F;

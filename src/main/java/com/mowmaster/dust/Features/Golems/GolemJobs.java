@@ -52,6 +52,12 @@ import java.util.UUID;
 //   Tend      a sheep (anything shearable) ready to be sheared; a grown cow or goat not milked in the last minute,
 //             while a linked inventory holds an empty bucket
 //   Repair    a hurt Work Golem, while Dust Jars near the rune hold Armor and Tool dust
+//   Guard     a monster in its area
+//   Breed     a grown animal ready to breed, with another of its kind ready too, fewer than RuneType.BREED_LIMIT of its
+//             kind in the area, and its food in a linked inventory
+//   Fish      water open to the sky above it (up to RuneType.FISH_SPOTS spots at once)
+//   Smelt     its furnace's output to take out; its input empty while a linked inventory holds something it smelts; its
+//             fuel empty while it has something to smelt and a linked inventory holds fuel
 // A golem near the rune (WorkRune.recruits; a dyed Wool Golem only near runes of its colour) that has nothing to do takes
 // the nearest job (claim), and no other golem takes it meanwhile. A job is handed back (release) when its golem gives up,
 // and forgotten if its golem is gone or has held it for CLAIM_TICKS; it's taken off when done (finish), or once it's no
@@ -134,8 +140,86 @@ public final class GolemJobs
             case PLANT -> seedFor(rune, stack, level, spot);
             case GROW -> stack.is(Items.BONE_MEAL);
             case MILK -> stack.is(Items.BUCKET);
+            case BREED -> breedFood(level, rune, stack, spot);
+            case SMELT_FILL -> allows(rune, stack) && level instanceof ServerLevel server && smeltable(server, spot != null ? spot : rune.attached(), stack);
+            case SMELT_FUEL -> furnaceFuel(level, stack);
             default -> false;
         };
+    }
+
+    // ---- breeding ----
+
+    // A grown animal that would breed now (not a baby, not waiting to breed again, not already in love)
+    public static boolean breedable(Entity entity)
+    {
+        return entity instanceof Animal animal && animal.isAlive() && !animal.isBaby() && animal.getAge() == 0 && !animal.isInLove() && animal.canFallInLove();
+    }
+
+    // Whether a stack is food (its filter allowing) for the animal at spot, or (null spot) for any breedable animal in its area
+    public static boolean breedFood(Level level, WorkRune rune, ItemStack stack, @Nullable BlockPos spot)
+    {
+        if (stack.isEmpty() || !allows(rune, stack)) return false;
+        AABB box = spot != null ? new AABB(spot).inflate(1.5) : area(rune);
+        for (Animal animal : level.getEntitiesOfClass(Animal.class, box, GolemJobs::breedable)) if (animal.isFood(stack)) return true;
+        return false;
+    }
+
+    // ---- smelting ----
+
+    // The furnace (smoker, blast furnace) a rune is laid on, or null
+    public static net.minecraft.world.level.block.entity.@Nullable AbstractFurnaceBlockEntity furnace(Level level, BlockPos pos)
+    {
+        if (!level.isLoaded(pos)) return null;
+        return level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace ? furnace : null;
+    }
+
+    // Whether the furnace at pos has a recipe for this (a smoker's or blast furnace's own recipes for those)
+    public static boolean smeltable(ServerLevel level, BlockPos pos, ItemStack stack)
+    {
+        if (stack.isEmpty()) return false;
+        net.minecraft.world.item.crafting.SingleRecipeInput input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack.copyWithCount(1));
+        var block = level.getBlockEntity(pos);
+        if (block instanceof net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity) {
+            return level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BLASTING, input, level).isPresent();
+        }
+        if (block instanceof net.minecraft.world.level.block.entity.SmokerBlockEntity) {
+            return level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMOKING, input, level).isPresent();
+        }
+        return level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level).isPresent();
+    }
+
+    // Whether it burns in a furnace (26.3: the cooking_fuel component; before, the level's fuel table)
+    public static boolean furnaceFuel(Level level, ItemStack stack)
+    {
+        if (stack.isEmpty()) return false;
+        //? if >=26.3 {
+        return stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+        //?} else {
+        /*return level.fuelValues().isFuel(stack);
+        *///?}
+    }
+
+    // ---- fishing ----
+
+    // Still water with open air above it
+    public static boolean fishable(Level level, BlockPos pos)
+    {
+        return level.getFluidState(pos).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER) && level.getBlockState(pos.above()).isAir()
+                && level.canSeeSky(pos.above());
+    }
+
+    // A monster in the rune's area
+    public static boolean guardTarget(WorkRune rune, Entity entity)
+    {
+        return entity instanceof net.minecraft.world.entity.monster.Enemy && entity instanceof LivingEntity living && living.isAlive()
+                && area(rune).contains(entity.position());
+    }
+
+    // Its work area as a box of space
+    public static AABB area(WorkRune rune)
+    {
+        BoundingBox box = rune.workArea();
+        return new AABB(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
     }
 
     // Whether any of the rune's linked inventories holds a supply for this kind of job
@@ -147,12 +231,19 @@ public final class GolemJobs
     // The first linked inventory holding a supply for this kind of job, or null
     public static @Nullable BlockPos supplyAt(ServerLevel level, WorkRune rune, GolemJob.Kind kind)
     {
+        return supplyAt(level, rune, kind, null);
+    }
+
+    // The same, for a job at spot (an animal's food, a furnace's recipes)
+    public static @Nullable BlockPos supplyAt(ServerLevel level, WorkRune rune, GolemJob.Kind kind, @Nullable BlockPos spot)
+    {
         for (BlockPos link : rune.links()) {
+            if (kind.sharesBlock() && link.equals(rune.attached())) continue;
             ResourceHandler<ItemResource> handler = handler(level, link);
             if (handler == null) continue;
             for (int slot = 0; slot < handler.size(); slot++) {
                 ItemResource resource = handler.getResource(slot);
-                if (!resource.isEmpty() && supplyFor(kind, rune, resource.toStack(1), level, null)) return link;
+                if (!resource.isEmpty() && supplyFor(kind, rune, resource.toStack(1), level, spot)) return link;
             }
         }
         return null;
@@ -208,9 +299,12 @@ public final class GolemJobs
     public static @Nullable BlockPos depositTarget(ServerLevel level, WorkRune rune, List<ItemStack> carried)
     {
         for (BlockPos link : rune.links()) {
+            // A Smelt rune's furnace isn't where its output goes
+            if (rune.type() == RuneType.SMELT && link.equals(rune.attached())) continue;
             ResourceHandler<ItemResource> handler = handler(level, link);
             if (handler != null && fitsSome(handler, carried)) return link;
         }
+        if (rune.type() == RuneType.SMELT) return null;
         ResourceHandler<ItemResource> own = handler(level, rune.attached());
         return own != null && fitsSome(own, carried) ? rune.attached() : null;
     }
@@ -267,6 +361,11 @@ public final class GolemJobs
                 case SHEAR -> shearable(entity);
                 case MILK -> milkable(level, entity);
                 case REPAIR -> entity instanceof WorkGolem golem && golem.getHealth() < golem.getMaxHealth();
+                case GUARD -> {
+                    WorkRune guarding = WorkRunes.at(level, job.rune.space(), job.rune.side());
+                    yield guarding != null && guardTarget(guarding, entity);
+                }
+                case BREED -> breedable(entity);
                 default -> true;
             };
         }
@@ -277,6 +376,8 @@ public final class GolemJobs
             case PLANT -> plantable(level, job.target);
             case GROW -> growable(level, job.target);
             case CARRY -> rune != null && somethingToCarry(level, rune);
+            case FISH -> fishable(level, job.target);
+            case SMELT_EMPTY, SMELT_FILL, SMELT_FUEL -> rune != null && smeltWork(level, rune, job.kind);
             default -> false;
         };
     }
@@ -297,6 +398,8 @@ public final class GolemJobs
             for (GolemJob job : jobs.values()) {
                 // Taken, or its own mending (a golem can't mend itself)
                 if (job.claimedBy != null || golem.getUUID().equals(job.entity)) continue;
+                // A Ball and Chain: nothing past its radius
+                if (!golem.mayReach(job.target)) continue;
                 double distance = job.target.distSqr(at);
                 if (distance < bestDistance) {
                     best = job;
@@ -355,7 +458,9 @@ public final class GolemJobs
                 case PLANT -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.PLANT);
                 case GROW -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.GROW);
                 case CARRY -> postCarry(level, rune, ref, jobs);
-                case COLLECT, TEND, REPAIR -> scanEntities(level, rune, ref, jobs);
+                case FISH -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.FISH);
+                case SMELT -> postSmelt(level, rune, ref, jobs);
+                case COLLECT, TEND, REPAIR, GUARD, BREED -> scanEntities(level, rune, ref, jobs);
             }
         }
         // Runes taken away (or unloaded): their jobs go
@@ -395,8 +500,11 @@ public final class GolemJobs
             boolean work = switch (kind) {
                 case HARVEST -> harvestable(level.getBlockState(pos));
                 case PLANT -> plantable(level, pos);
+                case FISH -> fishable(level, pos);
                 default -> growable(level, pos);
             };
+            // Fishing: only so many spots at once
+            if (work && kind == GolemJob.Kind.FISH && !jobs.containsKey(pos) && jobs.size() >= RuneType.FISH_SPOTS) continue;
             if (work) jobs.computeIfAbsent(pos.immutable(), target -> new GolemJob(ref, kind, (BlockPos) target, null));
             else {
                 GolemJob job = jobs.get(pos);
@@ -419,7 +527,37 @@ public final class GolemJobs
         else jobs.values().removeIf(job -> job.claimedBy == null);
     }
 
-    // Dropped items (Collect), or sheep, cows and goats (Tend), in its area
+    // A Smelt rune's jobs: what its furnace needs doing
+    private static void postSmelt(ServerLevel level, WorkRune rune, RuneRef ref, Map<Object, GolemJob> jobs)
+    {
+        BlockPos at = rune.attached();
+        for (GolemJob.Kind kind : new GolemJob.Kind[] {GolemJob.Kind.SMELT_EMPTY, GolemJob.Kind.SMELT_FILL, GolemJob.Kind.SMELT_FUEL}) {
+            Object key = GolemJob.key(kind, at);
+            if (smeltWork(level, rune, kind)) jobs.computeIfAbsent(key, k -> new GolemJob(ref, kind, at, null));
+            else {
+                GolemJob job = jobs.get(key);
+                if (job != null && job.claimedBy == null) jobs.remove(key);
+            }
+        }
+    }
+
+    // Whether its furnace needs this done: emptying (something done), filling (input empty, something to smelt linked),
+    // fuelling (fuel empty, something in it or coming, fuel linked)
+    static boolean smeltWork(ServerLevel level, WorkRune rune, GolemJob.Kind kind)
+    {
+        var furnace = furnace(level, rune.attached());
+        if (furnace == null) return false;
+        return switch (kind) {
+            case SMELT_EMPTY -> !furnace.getItem(2).isEmpty();
+            case SMELT_FILL -> furnace.getItem(0).isEmpty() && supplyAt(level, rune, kind, rune.attached()) != null;
+            case SMELT_FUEL -> furnace.getItem(1).isEmpty() && (!furnace.getItem(0).isEmpty() || supplyAt(level, rune, GolemJob.Kind.SMELT_FILL, rune.attached()) != null)
+                    && supplyAt(level, rune, kind, rune.attached()) != null;
+            default -> false;
+        };
+    }
+
+    // Dropped items (Collect), sheep, cows and goats (Tend), hurt golems (Repair), monsters (Guard) or animals (Breed) in
+    // its area
     private static void scanEntities(ServerLevel level, WorkRune rune, RuneRef ref, Map<Object, GolemJob> jobs)
     {
         BoundingBox box = rune.workArea();
@@ -429,6 +567,25 @@ public final class GolemJobs
             for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, area, item -> item.isAlive() && allows(rune, item.getItem()))) {
                 seen.add(item.getUUID());
                 jobs.computeIfAbsent(item.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.COLLECT, item.blockPosition(), item.getUUID())).target = item.blockPosition();
+            }
+        } else if (rune.type() == RuneType.GUARD) {
+            for (LivingEntity monster : level.getEntitiesOfClass(LivingEntity.class, area, entity -> guardTarget(rune, entity))) {
+                seen.add(monster.getUUID());
+                jobs.computeIfAbsent(monster.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.GUARD, monster.blockPosition(), monster.getUUID())).target = monster.blockPosition();
+            }
+        } else if (rune.type() == RuneType.BREED) {
+            List<Animal> animals = level.getEntitiesOfClass(Animal.class, area, Animal::isAlive);
+            for (Animal animal : animals) {
+                if (!breedable(animal)) continue;
+                int kind = 0, ready = 0;
+                for (Animal other : animals) {
+                    if (other.getType() != animal.getType()) continue;
+                    kind++;
+                    if (breedable(other)) ready++;
+                }
+                if (ready < 2 || kind >= RuneType.BREED_LIMIT || supplyAt(level, rune, GolemJob.Kind.BREED, animal.blockPosition()) == null) continue;
+                seen.add(animal.getUUID());
+                jobs.computeIfAbsent(animal.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.BREED, animal.blockPosition(), animal.getUUID())).target = animal.blockPosition();
             }
         } else if (rune.type() == RuneType.REPAIR) {
             if (canRepair(level, rune)) {

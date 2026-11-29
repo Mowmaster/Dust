@@ -1,0 +1,22 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:light"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_lantern"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:light_crystal",
+      "L": "minecraft:lantern"
+    },
+    "pattern": [
+      "C",
+      "L"
+    ]
+  }
+}

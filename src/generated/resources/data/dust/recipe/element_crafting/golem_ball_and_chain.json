@@ -1,0 +1,27 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:stone"
+    },
+    {
+      "amount": 50,
+      "element": "dust:earth"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_ball_and_chain"
+  },
+  "shaped": {
+    "key": {
+      "B": "minecraft:iron_block",
+      "L": "minecraft:iron_chain"
+    },
+    "pattern": [
+      "L  ",
+      " L ",
+      "  B"
+    ]
+  }
+}

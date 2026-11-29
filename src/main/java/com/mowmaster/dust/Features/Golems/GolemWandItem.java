@@ -24,7 +24,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-// The Golem Wand: while it's held (either hand) Work Runes show (Client/WorkRuneRenderer), and they can be worked on.
+// The Golem Wand: while it's in the hotbar or offhand Work Runes show (Client/WorkRuneRenderer; reading glasses show them
+// too), and while it's held they can be worked on.
 // Looking at a rune:
 //   right-click                         picks it, to link inventories to (dust:selected_rune); its links light up
 //   right-click, a filter in the        puts the filter in it (any MowLib filter: which seeds it plants, later what it
@@ -46,6 +47,18 @@ public class GolemWandItem extends Item
     public static boolean holding(Player player)
     {
         return player.getMainHandItem().getItem() instanceof GolemWandItem || player.getOffhandItem().getItem() instanceof GolemWandItem;
+    }
+
+    // Whether Work Runes show for this player: a wand anywhere in the hotbar or the offhand (working on a rune still
+    // needs it in hand), or a helmet that grants reading (MowLib's ReadingSight: Bibliomania's Reading Glasses, or a
+    // helmet with its Reading enchantment)
+    public static boolean showsRunes(Player player)
+    {
+        if (holding(player)) return true;
+        for (int slot = 0; slot < 9; slot++) {
+            if (player.getInventory().getItem(slot).getItem() instanceof GolemWandItem) return true;
+        }
+        return com.mowmaster.mowlib.reading.ReadingSight.canRead(player);
     }
 
     @Override
