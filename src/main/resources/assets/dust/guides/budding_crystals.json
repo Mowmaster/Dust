@@ -195,9 +195,7 @@
       "item": {
         "id": "minecraft:iron_pickaxe",
         "components": {
-          "minecraft:enchantments": {
-            "minecraft:silk_touch": 1
-          }
+          "minecraft:enchantment_glint_override": true
         }
       }
     },

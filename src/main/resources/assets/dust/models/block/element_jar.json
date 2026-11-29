@@ -3,9 +3,9 @@
 	"credit": "Made with Blockbench",
 	"render_type": "cutout",
 	"textures": {
-		"0": "P:/Dev/Minecraft/26.x/NeoForge/dust/src/main/resources/assets/dust/models/block/crystal_stone",
-		"1": "P:/Dev/Minecraft/26.x/NeoForge/dust/src/main/resources/assets/dust/models/block/crystalglass",
-		"particle": "P:/Dev/Minecraft/26.x/NeoForge/dust/src/main/resources/assets/dust/models/block/crystal_stone"
+		"0": "dust:block/station/crystal_stone",
+		"1": "dust:block/station/crystalglass",
+		"particle": "dust:block/station/crystal_stone"
 	},
 	"elements": [
 		{

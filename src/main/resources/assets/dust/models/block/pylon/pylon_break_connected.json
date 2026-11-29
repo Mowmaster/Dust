@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"textures": {
 		"1": "dust:block/station/crystal_stone",
+		"particle": "#1",
 		"2": "dust:block/blockofcrystal_black",
 		"3": "dust:block/blockofdust_red"
 	},

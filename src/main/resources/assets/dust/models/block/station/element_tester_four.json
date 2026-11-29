@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"textures": {
 		"1": "dust:block/glyph_stone/glyph_stone_front",
+		"particle": "#1",
 		"2": "dust:block/blockofcrystal_white"
 	},
 	"elements": [
