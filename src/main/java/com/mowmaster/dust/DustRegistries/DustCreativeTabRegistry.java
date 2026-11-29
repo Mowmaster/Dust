@@ -52,6 +52,7 @@ public class DustCreativeTabRegistry {
                         com.mowmaster.dust.Features.Golems.Golems.ITEMS.values().forEach(item -> output.accept(item.get()));
                         output.accept(com.mowmaster.dust.Features.Golems.Golems.WAND.get());
                         com.mowmaster.dust.Features.Golems.Golems.RUNES.values().forEach(item -> output.accept(item.get()));
+                        com.mowmaster.dust.Features.Golems.Golems.ACCESSORIES.values().forEach(item -> output.accept(item.get()));
                         output.accept(DustBlockRegistry.SPELL_CASTER.asItem());
                         output.accept(DustBlockRegistry.RESEARCH_CRUSHER.asItem());
                         output.accept(DustBlockRegistry.RESEARCH_SEPARATION.asItem());

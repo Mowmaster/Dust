@@ -1,0 +1,176 @@
+{
+  "title": {
+    "translate": "guide.dust.work_golems.title"
+  },
+  "items": [
+    "dust:golem_core",
+    "dust:straw_golem",
+    "dust:wood_golem",
+    "dust:clay_golem",
+    "dust:snow_golem",
+    "dust:wool_golem",
+    "dust:copper_golem",
+    "dust:iron_golem",
+    "dust:gold_golem",
+    "dust:netherite_golem"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_golems.1"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:alchemical_soot",
+        [],
+        "dust:alchemical_soot",
+        "dust:creature_crystal",
+        "dust:alchemical_soot",
+        [],
+        "dust:alchemical_soot",
+        []
+      ],
+      "result": "dust:golem_core",
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_golems.2"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:golem_core",
+        [],
+        [],
+        "minecraft:hay_block",
+        [],
+        [],
+        "minecraft:hay_block",
+        []
+      ],
+      "result": "dust:straw_golem",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:golem_core",
+        [],
+        [],
+        "#minecraft:logs",
+        [],
+        [],
+        "#minecraft:logs",
+        []
+      ],
+      "result": "dust:wood_golem",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [],
+        "dust:golem_core",
+        [],
+        [],
+        "minecraft:iron_block",
+        [],
+        [],
+        "minecraft:iron_block",
+        []
+      ],
+      "result": "dust:iron_golem",
+      "ticks": 70
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_golems.3"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:straw_golem",
+        [
+          "dust:seeds_dust",
+          "dust:life_dust",
+          "dust:metal_dust"
+        ],
+        [],
+        "dust:golem_wand"
+      ],
+      "ticks": 80,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_golems.4"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_golems.5"
+      },
+      "ticks": 150
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    }
+  ]
+}

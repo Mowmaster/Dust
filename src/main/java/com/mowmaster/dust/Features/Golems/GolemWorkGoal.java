@@ -42,6 +42,9 @@ import java.util.List;
 //               collect   picks up the items lying there (its rune's filter allowing)
 //               shear     shears it, carrying what comes off
 //               milk      fills one of its buckets
+//               repair    stays by the hurt golem (which sits still meanwhile) mending REPAIR_HEALTH every REPAIR_EVERY
+//                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
+//                         dust runs out
 //             each job done uses its fuel (WorkGolem.FUEL_PER_JOB)
 //   DEPOSIT   puts away what it carries: a carried load where it was going; what it gathered (harvest, collect, wool,
 //             milk) in the first of the rune's linked inventories with room, else the rune's own inventory, else by the
@@ -57,6 +60,7 @@ public class GolemWorkGoal extends Goal
     private static final int STEP_TICKS = 20 * 20;
     private static final double REACH = 2.2;
     private static final int SUPPLY_STACK = 16;
+    private static final int REPAIR_EVERY = 20;
 
     private final WorkGolem golem;
     private @Nullable GolemJob job;
@@ -81,7 +85,7 @@ public class GolemWorkGoal extends Goal
     @Override
     public boolean canUse()
     {
-        if (!(golem.level() instanceof ServerLevel level)) return false;
+        if (!(golem.level() instanceof ServerLevel level) || golem.beingMended()) return false;
         if (step != null) return true;
         if (--cooldown > 0) return false;
         cooldown = 20;
@@ -102,7 +106,7 @@ public class GolemWorkGoal extends Goal
     @Override
     public boolean canContinueToUse()
     {
-        return step != null;
+        return step != null && !golem.beingMended();
     }
 
     @Override
@@ -212,7 +216,10 @@ public class GolemWorkGoal extends Goal
         switch (step) {
             case SUPPLY -> fetchSupply(level);
             case PICKUP -> pickUp(level);
-            case TARGET -> work(level);
+            case TARGET -> {
+                if (job != null && job.kind == GolemJob.Kind.REPAIR) repair(level);
+                else work(level);
+            }
             case DEPOSIT -> deposit(level);
         }
     }
@@ -341,6 +348,44 @@ public class GolemWorkGoal extends Goal
             return;
         }
         done();
+    }
+
+    // Mending: the hurt golem sits still while this one works at it; a dust of each every REPAIR_EVERY ticks
+    private void repair(ServerLevel level)
+    {
+        GolemJob doing = job;
+        WorkRune workRune = workRune(level);
+        Entity entity = doing == null || doing.entity == null ? null : level.getEntity(doing.entity);
+        if (doing == null || workRune == null || !(entity instanceof WorkGolem hurt) || !hurt.isAlive() || hurt.getHealth() >= hurt.getMaxHealth()) {
+            if (doing != null) GolemJobs.finish(level, doing);
+            done();
+            return;
+        }
+        hurt.mendedNow();
+        // Keep the step going while it works (it's in reach, so the step's clock isn't a walk)
+        stepTicks = 0;
+        if (golem.tickCount % REPAIR_EVERY != 0) return;
+        var armor = GolemJobs.repairJar(level, workRune, com.mowmaster.dust.Features.DustComposition.DustElements.ARMOR);
+        var tool = GolemJobs.repairJar(level, workRune, com.mowmaster.dust.Features.DustComposition.DustElements.TOOL);
+        if (armor == null || tool == null || armor.extract(1) < 1 || tool.extract(1) < 1) {
+            GolemJobs.finish(level, doing);
+            done();
+            return;
+        }
+        Vec3 to = hurt.position().add(0, hurt.getBbHeight() / 2, 0);
+        com.mowmaster.dust.Features.DustStorage.DustStream.send(level, Vec3.atCenterOf(armor.getBlockPos()), to,
+                com.mowmaster.dust.Features.DustComposition.DustElements.ARMOR.color(), 1);
+        com.mowmaster.dust.Features.DustStorage.DustStream.send(level, Vec3.atCenterOf(tool.getBlockPos()), to,
+                com.mowmaster.dust.Features.DustComposition.DustElements.TOOL.color(), 1);
+        hurt.heal(GolemJobs.REPAIR_HEALTH);
+        golem.workSwing();
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, to.x, to.y, to.z, 4, 0.3, 0.3, 0.3, 0);
+        level.playSound(null, hurt.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.3F, 1.6F);
+        if (hurt.getHealth() >= hurt.getMaxHealth()) {
+            GolemJobs.finish(level, doing);
+            golem.useFuel();
+            done();
+        }
     }
 
     // The nearest job, as long as it's the same rune's (otherwise it goes back on the board)

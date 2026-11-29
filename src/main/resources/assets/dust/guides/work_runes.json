@@ -1,0 +1,213 @@
+{
+  "title": {
+    "translate": "guide.dust.work_runes.title"
+  },
+  "items": [
+    "dust:golem_wand",
+    "dust:harvest_rune",
+    "dust:plant_rune",
+    "dust:carry_rune",
+    "dust:collect_rune",
+    "dust:grow_rune",
+    "dust:tend_rune",
+    "dust:repair_rune"
+  ],
+  "plate": {
+    "width": 7,
+    "depth": 7
+  },
+  "camera": {
+    "yaw": 40,
+    "pitch": 40,
+    "zoom": 1
+  },
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        0,
+        1,
+        0
+      ],
+      "state": "minecraft:farmland[moisture=7]",
+      "ticks": 10,
+      "to": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        0,
+        2,
+        0
+      ],
+      "state": "minecraft:wheat[age=7]",
+      "ticks": 8,
+      "to": [
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "type": "show",
+      "pos": [
+        6,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=west]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.1"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "item",
+      "id": "rune",
+      "item": "dust:harvest_rune",
+      "at": [
+        5.5,
+        1.05,
+        2.5
+      ],
+      "ticks": 10,
+      "from": [
+        5.5,
+        1.8,
+        2.5
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.2"
+      },
+      "ticks": 110,
+      "point": [
+        5.5,
+        1.1,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "click",
+      "point": [
+        5.5,
+        1.1,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:golem_wand"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.3"
+      },
+      "ticks": 120,
+      "point": [
+        5.5,
+        1.1,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "click",
+      "point": [
+        6.5,
+        1.6,
+        2.5
+      ],
+      "button": "right",
+      "ticks": 40,
+      "item": "dust:golem_wand"
+    },
+    {
+      "type": "highlight",
+      "ticks": 60,
+      "pos": [
+        6,
+        1,
+        2
+      ],
+      "color": "#55FF77"
+    },
+    {
+      "type": "highlight",
+      "ticks": 110,
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        4.99,
+        3,
+        4.99
+      ],
+      "color": "#FFD34D"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.4"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.5"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.6"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "remove",
+      "id": "rune"
+    }
+  ]
+}

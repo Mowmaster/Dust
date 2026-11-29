@@ -109,6 +109,7 @@ public class DustProviderModel extends ModelProvider {
         itemModels.generateFlatItem(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         com.mowmaster.dust.Features.Golems.Golems.ITEMS.values().forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
         com.mowmaster.dust.Features.Golems.Golems.RUNES.values().forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
+        com.mowmaster.dust.Features.Golems.Golems.ACCESSORIES.values().forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
         createPylons(blockModels);
         createCounterPylons(blockModels);
         // The Rune modifier's glyph: one model per letter (models/block/spell/rune/rune_<a-z>.json), by its glyph

@@ -22,7 +22,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 // Work Golems (Features/Golems): registers the golem (dust:work_golem, one entity whatever its material), its items
-// (dust:<material>_golem), the Golem Core, the Golem Wand and the Work Runes (dust:<type>_rune).
+// (dust:<material>_golem), the Golem Core, the Golem Wand, the Work Runes (dust:<type>_rune) and the accessories
+// (dust:golem_<accessory>).
 // Their recipes are Element Crafter recipes (DustProviderBasicRecipe): the core, each golem (core + its material), each
 // rune (100 of its elements), the wand.
 @EventBusSubscriber(modid = DustReferences.MODID)
@@ -36,6 +37,7 @@ public final class Golems
             properties -> new GolemWandItem(properties.stacksTo(1)));
     public static final Map<GolemMaterial, DeferredItem<GolemItem>> ITEMS;
     public static final Map<RuneType, DeferredItem<WorkRuneItem>> RUNES;
+    public static final Map<GolemAccessory, DeferredItem<GolemAccessoryItem>> ACCESSORIES;
 
     static {
         Map<GolemMaterial, DeferredItem<GolemItem>> items = new EnumMap<>(GolemMaterial.class);
@@ -48,6 +50,12 @@ public final class Golems
             runes.put(type, DustItemRegistry.DUSTITEMS.registerItem(type.id + "_rune", properties -> new WorkRuneItem(type, properties)));
         }
         RUNES = Collections.unmodifiableMap(runes);
+        Map<GolemAccessory, DeferredItem<GolemAccessoryItem>> accessories = new EnumMap<>(GolemAccessory.class);
+        for (GolemAccessory accessory : GolemAccessory.values()) {
+            accessories.put(accessory, DustItemRegistry.DUSTITEMS.registerItem("golem_" + accessory.id,
+                    properties -> new GolemAccessoryItem(accessory, properties.stacksTo(1))));
+        }
+        ACCESSORIES = Collections.unmodifiableMap(accessories);
     }
 
     private Golems() {}

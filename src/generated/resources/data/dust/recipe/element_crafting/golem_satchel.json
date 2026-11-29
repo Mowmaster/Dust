@@ -1,0 +1,23 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 20,
+      "element": "dust:creature"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_satchel"
+  },
+  "shaped": {
+    "key": {
+      "C": "minecraft:chest",
+      "L": "minecraft:leather"
+    },
+    "pattern": [
+      "LLL",
+      "LCL",
+      "LLL"
+    ]
+  }
+}

@@ -17,11 +17,13 @@ import java.util.Locale;
 //   GROW      fertilise growing crops and saplings in its area with bone meal from a linked inventory
 //   TEND      shear sheep (anything shears work on) in its area, and milk cows and goats with buckets from a linked
 //             inventory (each at most once a minute); the wool and milk are put away as a harvest is
+//   REPAIR    mend hurt Work Golems in its area with Armor and Tool dust from Dust Jars near the rune (one of each for every
+//             REPAIR_HEALTH health); the golem being mended stops what it's doing and sits until it's done
 // Each is made in the Element Crafter with 100 of the elements its effect matches (DustProviderBasicRecipe). Its item is
 // dust:<id>_rune and its look textures/golem/rune/<id>.png.
 public enum RuneType implements StringRepresentable
 {
-    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND;
+    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND, REPAIR;
 
     public static final Codec<RuneType> CODEC = StringRepresentable.fromEnum(RuneType::values);
 

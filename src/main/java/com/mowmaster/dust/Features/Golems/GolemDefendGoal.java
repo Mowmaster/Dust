@@ -19,6 +19,6 @@ public class GolemDefendGoal extends NearestAttackableTargetGoal<LivingEntity>
     @Override
     public boolean canUse()
     {
-        return golem.material().defends() && !golem.busy() && super.canUse();
+        return golem.material().defends() && !golem.busy() && !golem.sitting() && super.canUse();
     }
 }

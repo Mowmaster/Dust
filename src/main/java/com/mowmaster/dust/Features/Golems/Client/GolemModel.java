@@ -20,12 +20,13 @@ import net.minecraft.util.Mth;
 //   arms  3 x 9 x 3 each                       texture (32, 16)
 //   legs  3 x 6 x 3 each                       texture (32, 32)
 // Model space: y grows downward, 24 is the ground. It walks swinging its arms and legs, holds its arms forward while it
-// carries something, and swings them down when it works.
+// carries something, swings them down when it works, and sits with its legs out while it rests or is being mended.
 public class GolemModel extends EntityModel<GolemRenderState>
 {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(DustReferences.MODID, "work_golem"), "main");
 
     private final ModelPart head;
+    private final ModelPart body;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
     private final ModelPart rightLeg;
@@ -35,6 +36,7 @@ public class GolemModel extends EntityModel<GolemRenderState>
     {
         super(root);
         this.head = root.getChild("head");
+        this.body = root.getChild("body");
         this.rightArm = root.getChild("right_arm");
         this.leftArm = root.getChild("left_arm");
         this.rightLeg = root.getChild("right_leg");
@@ -81,6 +83,19 @@ public class GolemModel extends EntityModel<GolemRenderState>
             float swing = -2.0F + 1.5F * Mth.triangleWave(state.swing, 10.0F);
             rightArm.xRot = swing;
             leftArm.xRot = swing;
+        }
+        // Sitting (resting, or being mended): everything six pixels lower, legs straight out in front, hands on knees
+        if (state.sitting) {
+            body.y += 6.0F;
+            head.y += 6.0F;
+            rightArm.y += 6.0F;
+            leftArm.y += 6.0F;
+            rightArm.xRot = -0.4F;
+            leftArm.xRot = -0.4F;
+            rightLeg.y += 4.0F;
+            leftLeg.y += 4.0F;
+            rightLeg.xRot = -Mth.HALF_PI;
+            leftLeg.xRot = -Mth.HALF_PI;
         }
     }
 }

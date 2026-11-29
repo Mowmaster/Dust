@@ -1,0 +1,23 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:armor"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_plated"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:armor_crystal",
+      "I": "minecraft:iron_ingot"
+    },
+    "pattern": [
+      "I I",
+      "ICI",
+      "III"
+    ]
+  }
+}

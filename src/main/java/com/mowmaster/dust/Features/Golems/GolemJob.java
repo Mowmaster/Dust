@@ -11,7 +11,7 @@ public final class GolemJob
 {
     public enum Kind
     {
-        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK;
+        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR;
 
         // Kinds that need something fetched from a linked inventory first (seeds, bone meal, a bucket)
         public boolean needsSupply()

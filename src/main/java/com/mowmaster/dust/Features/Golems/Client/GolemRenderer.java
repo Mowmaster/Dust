@@ -38,6 +38,7 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         super.extractRenderState(golem, state, partialTicks);
         state.material = golem.material();
         state.carrying = golem.carrying();
+        state.sitting = golem.sitting();
         state.swing = golem.swingTicks() > 0 ? golem.swingTicks() - partialTicks : 0;
         state.tint = tint(golem);
     }

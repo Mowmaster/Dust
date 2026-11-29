@@ -49,7 +49,11 @@ import java.util.List;
 //   fuel       up to MAX_FUEL dust of its material's element; each job done uses FUEL_PER_JOB. Running low (under
 //              REFUEL_BELOW) it fills up from Dust Jars of that element within REFUEL_RANGE; empty, it does nothing
 //   carrying   what it's picked up (its material's slots) until it can put it away
+// Accessories (GolemAccessory, one at a time): a Resting Charm (with nothing to do it sits and draws its fuel from the
+// chunk's aura, a dust every REST_EVERY ticks), a Satchel (two more stacks), Swift Bands (a quarter faster), Plating (half
+// as much health again). Being mended (a Repair rune's golem: repairedBy) it sits still and works at nothing.
 // Right-click it:
+//   with an accessory                 puts it on (what it wore comes back to you); shears take it off
 //   with dust of its fuel's element   feeds it (as much as it needs)
 //   with an empty hand                what it is, its fuel, what it carries and how much work there is near it
 //   sneaking, with an empty hand      picks it up (as its item, keeping its fuel; what it carried drops)
@@ -68,6 +72,12 @@ public class WorkGolem extends PathfinderMob
     private static final EntityDataAccessor<Integer> OXIDATION = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> WAXED = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.BOOLEAN);
     public static final int OXIDISE_TICKS = 20 * 60 * 20;
+    private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.BOOLEAN);
+    public static final int REST_EVERY = 40;
+    // Being mended: until this game time (the mender renews it each tick it works)
+    private long mendedUntil;
+    private ItemStack accessory = ItemStack.EMPTY;
+    private int idleTicks;
 
     private int fuel;
     private SimpleContainer inventory = new SimpleContainer(GolemMaterial.WOOD.slots);
@@ -93,6 +103,7 @@ public class WorkGolem extends PathfinderMob
         builder.define(COLOR, -1);
         builder.define(OXIDATION, 0);
         builder.define(WAXED, false);
+        builder.define(SITTING, false);
     }
 
     @Override
@@ -120,22 +131,92 @@ public class WorkGolem extends PathfinderMob
     {
         entityData.set(MATERIAL, material.id);
         var health = getAttribute(Attributes.MAX_HEALTH);
-        if (health != null) health.setBaseValue(material.maxHealth);
+        if (health != null) health.setBaseValue(material.maxHealth * (accessory() == GolemAccessory.PLATED ? 1.5 : 1.0));
         var damage = getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) damage.setBaseValue(material.attackDamage());
         var knockback = getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (knockback != null) knockback.setBaseValue(material.knockbackResistance());
         updateSpeed();
         setHealth(getMaxHealth());
-        resize(material.slots);
+        resize(slots());
         applyTraits();
+    }
+
+    // How many stacks it carries: its material's, two more with a Satchel
+    public int slots()
+    {
+        return material().slots + (accessory() == GolemAccessory.SATCHEL ? 2 : 0);
+    }
+
+    // ---- accessories ----
+
+    public @Nullable GolemAccessory accessory()
+    {
+        return accessory.getItem() instanceof GolemAccessoryItem item ? item.accessory() : null;
+    }
+
+    public ItemStack accessoryStack()
+    {
+        return accessory;
+    }
+
+    // Puts on what it wears (EMPTY: nothing), its health, speed and stacks following; returns what it wore before
+    public ItemStack wear(ItemStack stack)
+    {
+        ItemStack before = accessory;
+        accessory = stack;
+        float health = getHealth();
+        setMaterial(material());
+        setHealth(Math.min(health, getMaxHealth()));
+        return before;
+    }
+
+    // ---- sitting: resting, or being mended ----
+
+    public boolean sitting()
+    {
+        return entityData.get(SITTING);
+    }
+
+    // A Repair rune's golem is mending it (call each tick it works at it)
+    public void mendedNow()
+    {
+        mendedUntil = level().getGameTime() + 5;
+    }
+
+    public boolean beingMended()
+    {
+        return level().getGameTime() < mendedUntil;
+    }
+
+    // Sitting, it doesn't walk anywhere
+    @Override
+    protected boolean isImmobile()
+    {
+        return sitting() || super.isImmobile();
+    }
+
+    // Each tick: sitting while being mended, or resting with a Resting Charm when idle and short of fuel (drawing a dust
+    // from the aura every REST_EVERY ticks)
+    private void sitTick(ServerLevel level)
+    {
+        idleTicks = busy() ? 0 : idleTicks + 1;
+        boolean resting = accessory() == GolemAccessory.RESTING && !busy() && idleTicks > 60 && fuel < MAX_FUEL
+                && com.mowmaster.dust.Features.Magic.ChunkAura.of(level, blockPosition()).total() >= 1;
+        boolean sit = beingMended() || resting;
+        if (sit != sitting()) entityData.set(SITTING, sit);
+        if (sit) getNavigation().stop();
+        if (resting && tickCount % REST_EVERY == 0 && com.mowmaster.dust.Features.Magic.ChunkAura.take(level, blockPosition(), 1) >= 1) {
+            fuel = Math.min(MAX_FUEL, fuel + 1);
+            level.sendParticles(new DustParticleOptions(material().fuel().color(), 0.8F), getX(), getY() + getBbHeight() + 0.2, getZ(), 3, 0.3, 0.2, 0.3, 0);
+        }
     }
 
     // Its speed: its material's, less 15% for each stage of oxidation
     private void updateSpeed()
     {
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.setBaseValue(material().speed * (1.0 - 0.15 * oxidation()));
+        if (speed != null) speed.setBaseValue(material().speed * (1.0 - 0.15 * oxidation()) * (accessory() == GolemAccessory.SWIFT ? 1.25 : 1.0));
     }
 
     // What its material changes about how it moves and sounds
@@ -269,7 +350,10 @@ public class WorkGolem extends PathfinderMob
     {
         super.aiStep();
         if (swingTicks > 0) swingTicks--;
-        if (level() instanceof ServerLevel level) traitTick(level);
+        if (level() instanceof ServerLevel level) {
+            traitTick(level);
+            sitTick(level);
+        }
     }
 
     // How far through a swing its arms are (0: none)
@@ -316,7 +400,8 @@ public class WorkGolem extends PathfinderMob
     protected InteractionResult mobInteract(Player player, InteractionHand hand)
     {
         ItemStack held = player.getItemInHand(hand);
-        if (!(level() instanceof ServerLevel level)) return held.isEmpty() || isFuel(held) || traitItem(held) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        if (!(level() instanceof ServerLevel level)) return held.isEmpty() || isFuel(held) || traitItem(held) || held.getItem() instanceof GolemAccessoryItem
+                || (held.is(net.minecraft.world.item.Items.SHEARS) && !accessory.isEmpty()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         if (isFuel(held)) {
             int room = MAX_FUEL - fuel;
             if (room <= 0) {
@@ -327,6 +412,17 @@ public class WorkGolem extends PathfinderMob
             fuel += fed;
             held.consume(fed, player);
             level.sendParticles(new DustParticleOptions(material().fuel().color(), 1.0F), getX(), getY() + getBbHeight() * 0.6, getZ(), 10, 0.25, 0.3, 0.25, 0);
+            return InteractionResult.SUCCESS;
+        }
+        if (held.getItem() instanceof GolemAccessoryItem) {
+            ItemStack before = wear(held.split(1));
+            if (!before.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, before);
+            level.playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+            return InteractionResult.SUCCESS;
+        }
+        if (held.is(net.minecraft.world.item.Items.SHEARS) && !accessory.isEmpty()) {
+            com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, wear(ItemStack.EMPTY));
+            level.playSound(null, blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }
         InteractionResult trait = traitInteract(level, player, held);
@@ -397,6 +493,7 @@ public class WorkGolem extends PathfinderMob
     private void pickUp(ServerLevel level, Player player)
     {
         dropCarried(level);
+        if (!accessory.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, wear(ItemStack.EMPTY));
         ItemStack item = new ItemStack(Golems.ITEMS.get(material()).get());
         item.set(DustComponentDataRegistry.GOLEM_FUEL.get(), fuel);
         com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, item);
@@ -415,6 +512,7 @@ public class WorkGolem extends PathfinderMob
     {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         dropCarried(level);
+        if (!accessory.isEmpty()) spawnAtLocation(level, accessory);
         spawnAtLocation(level, new ItemStack(Golems.CORE.get()));
     }
 
@@ -442,6 +540,7 @@ public class WorkGolem extends PathfinderMob
         output.putInt("color", color());
         output.putInt("oxidation", oxidation());
         output.putBoolean("waxed", waxed());
+        if (!accessory.isEmpty()) output.store("accessory", ItemStack.CODEC, accessory);
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack stack : inventory.getItems()) items.add(stack.copy());
         output.store("carried", ItemStack.OPTIONAL_CODEC.listOf(), items);
@@ -453,7 +552,8 @@ public class WorkGolem extends PathfinderMob
         super.readAdditionalSaveData(input);
         GolemMaterial material = GolemMaterial.byId(input.getStringOr("material", GolemMaterial.WOOD.id));
         entityData.set(MATERIAL, material.id);
-        inventory = new SimpleContainer(material.slots);
+        accessory = input.read("accessory", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        inventory = new SimpleContainer(slots());
         fuel = input.getIntOr("fuel", 0);
         entityData.set(COLOR, input.getIntOr("color", -1));
         entityData.set(OXIDATION, input.getIntOr("oxidation", 0));

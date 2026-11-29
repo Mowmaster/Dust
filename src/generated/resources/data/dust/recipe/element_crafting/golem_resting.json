@@ -1,0 +1,27 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:life"
+    },
+    {
+      "amount": 50,
+      "element": "dust:change"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_resting"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:spirit_crystal",
+      "S": "minecraft:string"
+    },
+    "pattern": [
+      " S ",
+      "S S",
+      " C "
+    ]
+  }
+}

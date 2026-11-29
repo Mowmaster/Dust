@@ -51,6 +51,7 @@ import java.util.UUID;
 //   Collect   an item lying in its area (its filter allowing)
 //   Tend      a sheep (anything shearable) ready to be sheared; a grown cow or goat not milked in the last minute,
 //             while a linked inventory holds an empty bucket
+//   Repair    a hurt Work Golem, while Dust Jars near the rune hold Armor and Tool dust
 // A golem near the rune (WorkRune.recruits; a dyed Wool Golem only near runes of its colour) that has nothing to do takes
 // the nearest job (claim), and no other golem takes it meanwhile. A job is handed back (release) when its golem gives up,
 // and forgotten if its golem is gone or has held it for CLAIM_TICKS; it's taken off when done (finish), or once it's no
@@ -61,6 +62,9 @@ public final class GolemJobs
     public static final int SCAN_PER_SECOND = 1024;
     private static final long CLAIM_TICKS = 20 * 60;
     public static final long MILK_COOLDOWN = 20 * 60;
+    // How far round a Repair rune its Dust Jars may be, and how much one Armor and one Tool dust mend
+    public static final int REPAIR_JAR_RANGE = 8;
+    public static final float REPAIR_HEALTH = 4.0F;
 
     // A level's jobs, by rune and key (GolemJob.key), and how far each rune's block scan has got
     private static final class Board
@@ -236,6 +240,22 @@ public final class GolemJobs
         MILKED.put(entity.getUUID(), level.getGameTime());
     }
 
+    // A Dust Jar near the rune holding dust of this element, or null
+    public static com.mowmaster.dust.Features.DustStorage.@Nullable DustJarBlockEntity repairJar(ServerLevel level, WorkRune rune,
+                                                                                                 com.mowmaster.dust.Features.DustComposition.DustElement element)
+    {
+        for (var jar : com.mowmaster.dust.Features.DustStorage.DustJars.nearby(level, rune.space(), REPAIR_JAR_RANGE)) {
+            if (element.equals(jar.element()) && jar.amount() > 0) return jar;
+        }
+        return null;
+    }
+
+    public static boolean canRepair(ServerLevel level, WorkRune rune)
+    {
+        return repairJar(level, rune, com.mowmaster.dust.Features.DustComposition.DustElements.ARMOR) != null
+                && repairJar(level, rune, com.mowmaster.dust.Features.DustComposition.DustElements.TOOL) != null;
+    }
+
     // Whether the job is still there to do
     public static boolean stillThere(ServerLevel level, GolemJob job)
     {
@@ -246,6 +266,7 @@ public final class GolemJobs
                 case COLLECT -> entity instanceof ItemEntity;
                 case SHEAR -> shearable(entity);
                 case MILK -> milkable(level, entity);
+                case REPAIR -> entity instanceof WorkGolem golem && golem.getHealth() < golem.getMaxHealth();
                 default -> true;
             };
         }
@@ -274,7 +295,8 @@ public final class GolemJobs
             Map<Object, GolemJob> jobs = board.jobs.get(RuneRef.of(rune));
             if (jobs == null) continue;
             for (GolemJob job : jobs.values()) {
-                if (job.claimedBy != null) continue;
+                // Taken, or its own mending (a golem can't mend itself)
+                if (job.claimedBy != null || golem.getUUID().equals(job.entity)) continue;
                 double distance = job.target.distSqr(at);
                 if (distance < bestDistance) {
                     best = job;
@@ -333,7 +355,7 @@ public final class GolemJobs
                 case PLANT -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.PLANT);
                 case GROW -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.GROW);
                 case CARRY -> postCarry(level, rune, ref, jobs);
-                case COLLECT, TEND -> scanEntities(level, rune, ref, jobs);
+                case COLLECT, TEND, REPAIR -> scanEntities(level, rune, ref, jobs);
             }
         }
         // Runes taken away (or unloaded): their jobs go
@@ -407,6 +429,13 @@ public final class GolemJobs
             for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, area, item -> item.isAlive() && allows(rune, item.getItem()))) {
                 seen.add(item.getUUID());
                 jobs.computeIfAbsent(item.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.COLLECT, item.blockPosition(), item.getUUID())).target = item.blockPosition();
+            }
+        } else if (rune.type() == RuneType.REPAIR) {
+            if (canRepair(level, rune)) {
+                for (WorkGolem hurt : level.getEntitiesOfClass(WorkGolem.class, area, golem -> golem.isAlive() && golem.getHealth() < golem.getMaxHealth())) {
+                    seen.add(hurt.getUUID());
+                    jobs.computeIfAbsent(hurt.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.REPAIR, hurt.blockPosition(), hurt.getUUID())).target = hurt.blockPosition();
+                }
             }
         } else {
             boolean buckets = hasSupply(level, rune, GolemJob.Kind.MILK);

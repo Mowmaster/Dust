@@ -1,0 +1,22 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:motion"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_swift"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:motion_crystal",
+      "L": "minecraft:leather"
+    },
+    "pattern": [
+      "L L",
+      "LCL"
+    ]
+  }
+}
