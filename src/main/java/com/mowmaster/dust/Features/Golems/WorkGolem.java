@@ -63,7 +63,11 @@ import java.util.List;
 //   with dust of its fuel's element   feeds it (as much as it needs)
 //   with an empty hand                what it is, its fuel, what it carries and how much work there is near it
 //   sneaking, with an empty hand      picks it up (as its item, keeping its fuel; what it carried drops)
-// It never despawns, and drops what it carried and its Golem Core when it dies.
+// Levels: each job done earns it a point of experience; at LEVELS points it goes up a level (up to 5), each a little faster
+// (5% walking, a tick less waiting at jobs) and tougher (two more health); from level SECOND_SLOT_LEVEL it wears two
+// accessories. Tools a rune's jobs need (a fishing rod, a pickaxe) it holds in its hand. It belongs to whoever set it down
+// (owner: their Golem Ledger lists it).
+// It never despawns, and drops what it carried, its tool and its Golem Core when it dies.
 public class WorkGolem extends PathfinderMob
 {
     public static final int MAX_FUEL = 100;
@@ -96,6 +100,17 @@ public class WorkGolem extends PathfinderMob
         public final String id = name().toLowerCase(java.util.Locale.ROOT);
     }
 
+    // Experience needed for each level (index: the level)
+    public static final int[] LEVELS = {0, 20, 60, 150, 300, 500};
+    public static final int SECOND_SLOT_LEVEL = 3;
+    private static final EntityDataAccessor<String> WORN_SECOND = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
+    private int experience;
+    private ItemStack secondAccessory = ItemStack.EMPTY;
+    // Whoever set it down (null: nobody, e.g. summoned)
+    private java.util.@Nullable UUID owner;
+    // The job it's doing now (GolemWorkGoal sets it), for the reading HUD
+    private @Nullable GolemJob doing;
+
     // Who it follows (FOLLOW), and where its Ball and Chain holds it (null: nowhere)
     private java.util.@Nullable UUID followed;
     private net.minecraft.core.@Nullable BlockPos anchor;
@@ -112,6 +127,8 @@ public class WorkGolem extends PathfinderMob
     {
         super(type, level);
         setPersistenceRequired();
+        // Its tool always drops when it dies
+        setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 2.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes()
@@ -132,6 +149,7 @@ public class WorkGolem extends PathfinderMob
         builder.define(SITTING, false);
         builder.define(MODE, Mode.WORK.ordinal());
         builder.define(WORN, "");
+        builder.define(WORN_SECOND, "");
         builder.define(ARMOR_HEAD, ItemStack.EMPTY);
         builder.define(ARMOR_CHEST, ItemStack.EMPTY);
         builder.define(ARMOR_LEGS, ItemStack.EMPTY);
@@ -166,7 +184,7 @@ public class WorkGolem extends PathfinderMob
     {
         entityData.set(MATERIAL, material.id);
         var health = getAttribute(Attributes.MAX_HEALTH);
-        if (health != null) health.setBaseValue(material.maxHealth * (accessory() == GolemAccessory.PLATED ? 1.5 : 1.0));
+        if (health != null) health.setBaseValue(material.maxHealth * (wears(GolemAccessory.PLATED) ? 1.5 : 1.0) + 2.0 * golemLevel());
         var damage = getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) damage.setBaseValue(material.attackDamage());
         var knockback = getAttribute(Attributes.KNOCKBACK_RESISTANCE);
@@ -180,7 +198,7 @@ public class WorkGolem extends PathfinderMob
     // How many stacks it carries: its material's, two more with a Satchel
     public int slots()
     {
-        return material().slots + (accessory() == GolemAccessory.SATCHEL ? 2 : 0);
+        return material().slots + (wears(GolemAccessory.SATCHEL) ? 2 : 0);
     }
 
     // ---- accessories ----
@@ -195,25 +213,139 @@ public class WorkGolem extends PathfinderMob
         return accessory;
     }
 
+    // Its second accessory (from level SECOND_SLOT_LEVEL), or null
+    public @Nullable GolemAccessory secondAccessory()
+    {
+        return secondAccessory.getItem() instanceof GolemAccessoryItem item ? item.accessory() : null;
+    }
+
+    // Whether it wears this accessory, in either slot
+    public boolean wears(GolemAccessory accessory)
+    {
+        return accessory() == accessory || secondAccessory() == accessory;
+    }
+
     // Puts on what it wears (EMPTY: nothing), its health, speed and stacks following; returns what it wore before. A Ball
     // and Chain anchors it where it stands.
     public ItemStack wear(ItemStack stack)
     {
         ItemStack before = accessory;
         accessory = stack;
-        GolemAccessory worn = accessory();
-        entityData.set(WORN, worn == null ? "" : worn.id);
-        anchorAt(worn == GolemAccessory.BALL_AND_CHAIN ? blockPosition() : null);
-        float health = getHealth();
-        setMaterial(material());
-        setHealth(Math.min(health, getMaxHealth()));
+        accessoriesChanged();
         return before;
     }
 
-    // The accessory it wears, as clients know it (to draw it)
+    // The same, in its second slot
+    public ItemStack wearSecond(ItemStack stack)
+    {
+        ItemStack before = secondAccessory;
+        secondAccessory = stack;
+        accessoriesChanged();
+        return before;
+    }
+
+    // Puts on an accessory where it goes: over the same one if it wears it, else in an empty slot (the second only from
+    // level SECOND_SLOT_LEVEL), else over the first; returns what it took off
+    public ItemStack putOn(ItemStack stack)
+    {
+        GolemAccessory adding = stack.getItem() instanceof GolemAccessoryItem item ? item.accessory() : null;
+        boolean second = golemLevel() >= SECOND_SLOT_LEVEL;
+        if (second && adding != null && secondAccessory() == adding) return wearSecond(stack);
+        if (adding != null && accessory() == adding) return wear(stack);
+        if (accessory.isEmpty()) return wear(stack);
+        if (second && secondAccessory.isEmpty()) return wearSecond(stack);
+        return wear(stack);
+    }
+
+    private void accessoriesChanged()
+    {
+        GolemAccessory first = accessory(), second = secondAccessory();
+        entityData.set(WORN, first == null ? "" : first.id);
+        entityData.set(WORN_SECOND, second == null ? "" : second.id);
+        boolean chained = wears(GolemAccessory.BALL_AND_CHAIN);
+        if (chained != (anchor != null)) anchorAt(chained ? blockPosition() : null);
+        float health = getHealth();
+        setMaterial(material());
+        setHealth(Math.min(health, getMaxHealth()));
+    }
+
+    // The accessories it wears, as clients know them (to draw them)
     public @Nullable GolemAccessory wornAccessory()
     {
         return GolemAccessory.byId(entityData.get(WORN));
+    }
+
+    public @Nullable GolemAccessory wornSecondAccessory()
+    {
+        return GolemAccessory.byId(entityData.get(WORN_SECOND));
+    }
+
+    // ---- levels ----
+
+    public int experience()
+    {
+        return experience;
+    }
+
+    public int golemLevel()
+    {
+        int level = 0;
+        while (level + 1 < LEVELS.length && experience >= LEVELS[level + 1]) level++;
+        return level;
+    }
+
+    // A point of experience for a job done; a level up brightens it up (and makes it faster and tougher)
+    public void gainExperience(int amount)
+    {
+        int before = golemLevel();
+        experience = Math.min(LEVELS[LEVELS.length - 1], experience + amount);
+        if (golemLevel() == before || !(level() instanceof ServerLevel level)) return;
+        float health = getHealth();
+        setMaterial(material());
+        setHealth(Math.min(getMaxHealth(), health + 2.0F));
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight(), getZ(), 12, 0.4, 0.4, 0.4, 0);
+        level.playSound(null, blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.6F, 1.6F);
+    }
+
+    public void setExperience(int experience)
+    {
+        this.experience = Math.max(0, experience);
+    }
+
+    // ---- owner, tool and job ----
+
+    public java.util.@Nullable UUID owner()
+    {
+        return owner;
+    }
+
+    public void setOwner(java.util.@Nullable UUID owner)
+    {
+        this.owner = owner;
+    }
+
+    public @Nullable GolemJob doing()
+    {
+        return doing;
+    }
+
+    void setDoing(@Nullable GolemJob job)
+    {
+        doing = job;
+    }
+
+    // The tool in its hand (EMPTY: none)
+    public ItemStack tool()
+    {
+        return getMainHandItem();
+    }
+
+    // Takes a tool in hand; returns what it held before
+    public ItemStack holdTool(ItemStack stack)
+    {
+        ItemStack before = getMainHandItem();
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, stack);
+        return before;
     }
 
     // ---- the Ball and Chain ----
@@ -247,6 +379,14 @@ public class WorkGolem extends PathfinderMob
     public java.util.@Nullable UUID followed()
     {
         return followed;
+    }
+
+    // Told to follow this player (a Golem Ledger's recall)
+    public void orderFollow(Player player)
+    {
+        entityData.set(MODE, Mode.FOLLOW.ordinal());
+        followed = player.getUUID();
+        getNavigation().stop();
     }
 
     // Its next order (a Golem Wand): work, follow the player, stay
@@ -325,7 +465,7 @@ public class WorkGolem extends PathfinderMob
     private void sitTick(ServerLevel level)
     {
         idleTicks = busy() ? 0 : idleTicks + 1;
-        boolean resting = accessory() == GolemAccessory.RESTING && !busy() && idleTicks > 60 && fuel < MAX_FUEL
+        boolean resting = wears(GolemAccessory.RESTING) && !busy() && idleTicks > 60 && fuel < MAX_FUEL
                 && com.mowmaster.dust.Features.Magic.ChunkAura.of(level, blockPosition()).total() >= 1;
         boolean sit = beingMended() || resting || mode() == Mode.STAY;
         if (sit != sitting()) entityData.set(SITTING, sit);
@@ -340,7 +480,8 @@ public class WorkGolem extends PathfinderMob
     private void updateSpeed()
     {
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.setBaseValue(material().speed * (1.0 - 0.15 * oxidation()) * (accessory() == GolemAccessory.SWIFT ? 1.25 : 1.0));
+        if (speed != null) speed.setBaseValue(material().speed * (1.0 - 0.15 * oxidation()) * (wears(GolemAccessory.SWIFT) ? 1.25 : 1.0)
+                * (1.0 + 0.05 * golemLevel()));
     }
 
     // How long it waits at a job of this kind before doing it: a Gold Golem works fast at everything, a Straw Golem at
@@ -350,7 +491,7 @@ public class WorkGolem extends PathfinderMob
         GolemMaterial material = material();
         if (material == GolemMaterial.GOLD) return 1;
         if (material == GolemMaterial.STRAW && (kind == GolemJob.Kind.HARVEST || kind == GolemJob.Kind.PLANT)) return 1;
-        return WORK_DELAY;
+        return Math.max(1, WORK_DELAY - golemLevel());
     }
 
     // How fast it walks for a job (1: its usual speed): a Copper Golem hurries with a Carry rune's loads
@@ -359,11 +500,13 @@ public class WorkGolem extends PathfinderMob
         return carryingLoad && material() == GolemMaterial.COPPER ? 1.5 : 1.0;
     }
 
-    // Lantern and Mending Charm
+    // Lantern and Mending Charm; smoke now and then while it's out of fuel and has been told to work
     private void accessoryTick(ServerLevel level)
     {
-        GolemAccessory worn = accessory();
-        if (worn == GolemAccessory.LANTERN && tickCount % GolemAccessory.LANTERN_EVERY == 0 && busy() && canWork()) {
+        if (mode() == Mode.WORK && !canWork() && tickCount % 60 == 0) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, getX(), getY() + getBbHeight(), getZ(), 3, 0.15, 0.1, 0.15, 0.01);
+        }
+        if (wears(GolemAccessory.LANTERN) && tickCount % GolemAccessory.LANTERN_EVERY == 0 && busy() && canWork()) {
             net.minecraft.core.BlockPos pos = blockPosition();
             if (level.getMaxLocalRawBrightness(pos) < GolemAccessory.LANTERN_LIGHT
                     && level.getMaxLocalRawBrightness(pos.above()) < GolemAccessory.LANTERN_LIGHT
@@ -373,7 +516,7 @@ public class WorkGolem extends PathfinderMob
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.5F, 1.6F);
             }
         }
-        if (worn == GolemAccessory.MENDING && tickCount % GolemAccessory.MENDING_EVERY == 0 && getHealth() < getMaxHealth() && !beingMended()
+        if (wears(GolemAccessory.MENDING) && tickCount % GolemAccessory.MENDING_EVERY == 0 && getHealth() < getMaxHealth() && !beingMended()
                 && fuel >= Math.max(1, fuelPerJob())) {
             fuel -= Math.max(1, fuelPerJob());
             heal(2.0F);
@@ -590,7 +733,7 @@ public class WorkGolem extends PathfinderMob
             return InteractionResult.SUCCESS;
         }
         if (held.getItem() instanceof GolemAccessoryItem) {
-            ItemStack before = wear(held.split(1));
+            ItemStack before = putOn(held.split(1));
             if (!before.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, before);
             level.playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
@@ -605,7 +748,8 @@ public class WorkGolem extends PathfinderMob
         }
         if (held.is(net.minecraft.world.item.Items.SHEARS) && wearsAnything()) {
             ItemStack off = ItemStack.EMPTY;
-            if (!accessory.isEmpty()) off = wear(ItemStack.EMPTY);
+            if (!secondAccessory.isEmpty()) off = wearSecond(ItemStack.EMPTY);
+            else if (!accessory.isEmpty()) off = wear(ItemStack.EMPTY);
             else for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) {
                 if (cosmetic(slot).isEmpty()) continue;
                 off = cosmetic(slot);
@@ -632,7 +776,7 @@ public class WorkGolem extends PathfinderMob
 
     private boolean wearsAnything()
     {
-        if (!accessory.isEmpty()) return true;
+        if (!accessory.isEmpty() || !secondAccessory.isEmpty()) return true;
         for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) if (!cosmetic(slot).isEmpty()) return true;
         return false;
     }
@@ -641,9 +785,17 @@ public class WorkGolem extends PathfinderMob
     public void readingLines(Player player, List<Component> lines)
     {
         lines.add(Component.translatable("dust.golem.reading.mode", Component.translatable("dust.golem.mode_name." + mode().id)));
+        int golemLevel = golemLevel();
+        lines.add(golemLevel + 1 < LEVELS.length ? Component.translatable("dust.golem.reading.level", golemLevel, experience, LEVELS[golemLevel + 1])
+                : Component.translatable("dust.golem.reading.level_max", golemLevel));
+        if (doing != null) lines.add(Component.translatable("dust.golem.reading.doing", Component.translatable("dust.golem.job." + doing.kind.name().toLowerCase(java.util.Locale.ROOT)),
+                doing.target.toShortString()));
         lines.add(Component.translatable("dust.golem.reading.fuel", fuel, MAX_FUEL, ElementNames.forViewer(material().fuel(), player)));
         GolemAccessory worn = accessory();
         if (worn != null) lines.add(Component.translatable("dust.golem.reading.wearing", Component.translatable("item.dust.golem_" + worn.id)));
+        GolemAccessory second = secondAccessory();
+        if (second != null) lines.add(Component.translatable("dust.golem.reading.wearing", Component.translatable("item.dust.golem_" + second.id)));
+        if (!tool().isEmpty()) lines.add(Component.translatable("dust.golem.reading.tool", tool().getHoverName()));
         if (anchor != null) lines.add(Component.translatable("dust.golem.reading.anchor", anchor.toShortString(), com.mowmaster.dust.DustConfig.GOLEM_ANCHOR_RADIUS.get()));
         int carried = 0;
         for (ItemStack stack : inventory.getItems()) carried += stack.getCount();
@@ -706,12 +858,15 @@ public class WorkGolem extends PathfinderMob
     {
         dropCarried(level);
         if (!accessory.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, wear(ItemStack.EMPTY));
+        if (!secondAccessory.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, wearSecond(ItemStack.EMPTY));
+        if (!tool().isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, holdTool(ItemStack.EMPTY));
         for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) {
             if (!cosmetic(slot).isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, cosmetic(slot));
             setCosmetic(slot, ItemStack.EMPTY);
         }
         ItemStack item = new ItemStack(Golems.ITEMS.get(material()).get());
         item.set(DustComponentDataRegistry.GOLEM_FUEL.get(), fuel);
+        if (experience > 0) item.set(DustComponentDataRegistry.GOLEM_EXPERIENCE.get(), experience);
         com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, item);
         level.playSound(null, blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.8F, 0.8F);
         discard();
@@ -729,6 +884,7 @@ public class WorkGolem extends PathfinderMob
         super.dropCustomDeathLoot(level, source, recentlyHit);
         dropCarried(level);
         if (!accessory.isEmpty()) spawnAtLocation(level, accessory);
+        if (!secondAccessory.isEmpty()) spawnAtLocation(level, secondAccessory);
         for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) if (!cosmetic(slot).isEmpty()) spawnAtLocation(level, cosmetic(slot));
         spawnAtLocation(level, new ItemStack(Golems.CORE.get()));
     }
@@ -758,6 +914,9 @@ public class WorkGolem extends PathfinderMob
         output.putInt("oxidation", oxidation());
         output.putBoolean("waxed", waxed());
         if (!accessory.isEmpty()) output.store("accessory", ItemStack.CODEC, accessory);
+        if (!secondAccessory.isEmpty()) output.store("second_accessory", ItemStack.CODEC, secondAccessory);
+        output.putInt("experience", experience);
+        if (owner != null) output.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         output.putString("mode", mode().id);
         if (followed != null) output.store("followed", net.minecraft.core.UUIDUtil.CODEC, followed);
         if (anchor != null) output.store("anchor", net.minecraft.core.BlockPos.CODEC, anchor);
@@ -776,12 +935,16 @@ public class WorkGolem extends PathfinderMob
         GolemMaterial material = GolemMaterial.byId(input.getStringOr("material", GolemMaterial.WOOD.id));
         entityData.set(MATERIAL, material.id);
         accessory = input.read("accessory", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        GolemAccessory worn = accessory();
+        secondAccessory = input.read("second_accessory", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        experience = input.getIntOr("experience", 0);
+        owner = input.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        GolemAccessory worn = accessory(), wornSecond = secondAccessory();
         entityData.set(WORN, worn == null ? "" : worn.id);
+        entityData.set(WORN_SECOND, wornSecond == null ? "" : wornSecond.id);
         String modeId = input.getStringOr("mode", Mode.WORK.id);
         for (Mode each : Mode.values()) if (each.id.equals(modeId)) entityData.set(MODE, each.ordinal());
         followed = input.read("followed", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
-        anchorAt(worn == GolemAccessory.BALL_AND_CHAIN ? input.read("anchor", net.minecraft.core.BlockPos.CODEC).orElse(blockPosition()) : null);
+        anchorAt(wears(GolemAccessory.BALL_AND_CHAIN) ? input.read("anchor", net.minecraft.core.BlockPos.CODEC).orElse(blockPosition()) : null);
         input.read("cosmetic_armor", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(armor -> {
             for (int i = 0; i < armor.size() && i < ARMOR_SLOTS.length; i++) setCosmetic(ARMOR_SLOTS[i], armor.get(i));
         });

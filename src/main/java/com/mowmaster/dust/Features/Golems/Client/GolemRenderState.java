@@ -19,4 +19,5 @@ public class GolemRenderState extends HumanoidRenderState
     public int tint = 0xFFFFFFFF;
     // The accessory it wears (null: none)
     public @Nullable GolemAccessory accessory;
+    public @Nullable GolemAccessory secondAccessory;
 }

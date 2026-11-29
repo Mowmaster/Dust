@@ -107,6 +107,7 @@ public class DustProviderModel extends ModelProvider {
         // Work Golems (Features/Golems): flat items (textures/item/<name>.png)
         itemModels.generateFlatItem(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(com.mowmaster.dust.Features.Golems.Golems.LEDGER.get(), ModelTemplates.FLAT_ITEM);
         com.mowmaster.dust.Features.Golems.Golems.ITEMS.values().forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
         com.mowmaster.dust.Features.Golems.Golems.RUNES.values().forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
         com.mowmaster.dust.Features.Golems.Golems.ACCESSORIES.values().forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));

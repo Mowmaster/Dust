@@ -24,7 +24,7 @@ public class GolemAccessoryLayer extends RenderLayer<GolemRenderState, GolemMode
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, GolemRenderState state, float yRot, float xRot)
     {
-        if (state.accessory == null || state.isInvisible) return;
+        if ((state.accessory == null && state.secondAccessory == null) || state.isInvisible) return;
         renderColoredCutoutModel(model, TEXTURE, poseStack, collector, light, state, 0xFFFFFFFF, 1);
     }
 }

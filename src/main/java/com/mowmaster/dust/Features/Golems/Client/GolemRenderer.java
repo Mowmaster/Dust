@@ -27,6 +27,7 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         super(context, new GolemModel(context.bakeLayer(GolemModel.LAYER)), 0.4F);
         addLayer(new GolemArmorLayer(this, context));
         addLayer(new GolemAccessoryLayer(this, context));
+        addLayer(new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<>(this));
     }
 
     @Override
@@ -45,6 +46,9 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         state.swing = golem.swingTicks() > 0 ? golem.swingTicks() - partialTicks : 0;
         state.tint = tint(golem);
         state.accessory = golem.wornAccessory();
+        state.secondAccessory = golem.wornSecondAccessory();
+        // The tool in its hand
+        net.minecraft.client.renderer.entity.state.ArmedEntityRenderState.extractArmedEntityRenderState(golem, state, itemModelResolver, partialTicks);
         state.headEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.HEAD);
         state.chestEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.CHEST);
         state.legsEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.LEGS);

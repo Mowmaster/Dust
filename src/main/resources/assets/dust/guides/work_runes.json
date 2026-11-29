@@ -14,7 +14,10 @@
     "dust:guard_rune",
     "dust:breed_rune",
     "dust:fish_rune",
-    "dust:smelt_rune"
+    "dust:smelt_rune",
+    "dust:mine_rune",
+    "dust:woodcut_rune",
+    "dust:hunt_rune"
   ],
   "plate": {
     "width": 7,
@@ -192,27 +195,49 @@
       "text": {
         "translate": "guide.dust.work_runes.5"
       },
-      "ticks": 140
+      "ticks": 150
     },
     {
       "type": "idle",
-      "ticks": 130
+      "ticks": 140
     },
     {
       "type": "text",
       "text": {
         "translate": "guide.dust.work_runes.6"
       },
-      "ticks": 140
+      "ticks": 120
     },
     {
       "type": "idle",
-      "ticks": 130
+      "ticks": 110
     },
     {
       "type": "text",
       "text": {
         "translate": "guide.dust.work_runes.7"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.8"
+      },
+      "ticks": 150
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.9"
       },
       "ticks": 110
     },

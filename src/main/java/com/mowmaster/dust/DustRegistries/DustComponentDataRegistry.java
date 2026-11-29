@@ -58,6 +58,9 @@ public class DustComponentDataRegistry
     // A golem item's fuel (Features/Golems/GolemItem): the dust it had when it was picked up
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GOLEM_FUEL = register("golem_fuel",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    // A Work Golem item's experience (its levels: WorkGolem.LEVELS), kept when it's picked up
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GOLEM_EXPERIENCE = register("golem_experience",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     // The Work Rune a Golem Wand has picked, to link inventories to (Features/Golems/GolemWandItem)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mowmaster.dust.Features.Golems.RuneRef>> SELECTED_RUNE = register("selected_rune",

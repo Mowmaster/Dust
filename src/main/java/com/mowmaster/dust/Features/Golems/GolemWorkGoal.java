@@ -29,31 +29,38 @@ import org.jspecify.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
-// What a Work Golem does with its orders (GolemJobs), one step at a time:
-//   SUPPLY    (planting, fertilising, milking, with nothing to do it with) walks to a linked inventory holding seeds, bone
-//             meal or empty buckets and takes up to a stack
+// What a Work Golem does with its orders (GolemJobs), one step at a time. Each job is simple: what it makes is left on
+// the ground (a Collect rune's golems pick it up).
+//   SUPPLY    (planting, fertilising, milking, feeding, smelting, with nothing to do it with) walks to a linked inventory
+//             holding seeds, bone meal, empty buckets, food or fuel and takes up to a stack; (fishing, mining, without the
+//             tool) takes a tool from one into its hand (what it held goes back there)
 //   PICKUP    (carrying) walks to its rune's inventory and takes as much as it can carry of what goes to one place
 //             (GolemJobs.carryTarget: sorting)
 //   TARGET    walks to the job's block or creature and does it:
-//               harvest   breaks the crop as a hand would, plants one of its seeds again, carries the rest (a Gold Golem
-//                         sometimes gets one more)
+//               harvest   breaks the crop as a hand would, the drops left where they fall (a Gold Golem sometimes gets
+//                         one more)
 //               plant     one of its seeds goes in
 //               grow      one of its bone meal is used on it
 //               collect   picks up the items lying there (its rune's filter allowing)
-//               shear     shears it, carrying what comes off
-//               milk      fills one of its buckets
+//               shear     shears it (the wool falls off)
+//               milk      fills one of its buckets (the milk is left on the ground)
 //               guard     fights the monster (a hit every GUARD_EVERY ticks) until it's dead or gone from the area
 //               breed     feeds the animal one of its food
-//               fish      fishes there for FISH_TICKS (half for a Gold Golem), then carries what it caught
-//               smelt     fills its furnace's input or fuel with what it fetched, or takes out what's done
+//               fish      fishes there with its rod for FISH_TICKS (half for a Gold Golem): a fish comes out alive into
+//                         the water, anything else lands on the shore; the rod wears down
+//               smelt     fills its furnace's input or fuel with what it fetched, or takes out what's done (dropped)
+//               mine      digs the block (longer for harder blocks, quicker with a better tool), its drops left there
+//               woodcut   fells the whole tree, its logs left on the ground
+//               hunt      fights the creature (as guard) until it's dead
 //               repair    stays by the hurt golem (which sits still meanwhile) mending REPAIR_HEALTH every REPAIR_EVERY
 //                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
 //                         dust runs out
 //             it waits a moment there first (WorkGolem.workDelay: hardly at all for gold, or straw at crops); each job done
 //             uses its fuel (golems.fuel_per_job). With a Magnet it pulls in items lying near it while it gathers.
-//   DEPOSIT   puts away what it carries: a carried load where it was going; what it gathered (harvest, collect, wool,
-//             milk) in the first of the rune's linked inventories with room, else the rune's own inventory, else by the
-//             rune. It gathers on (more jobs from the same rune) until it's full or there's nothing left.
+//   DEPOSIT   puts away what it carries: a carried load where it was going; what it collected in the first of the rune's
+//             linked inventories with room, else the rune's own inventory, else by the rune. It collects on (more jobs
+//             from the same rune) until it's full or there's nothing left.
+// Each job done earns it a point of experience (WorkGolem.gainExperience).
 // Seeds, bone meal and buckets it has left over it keeps for that rune's next jobs; anything else left over goes back (a
 // Carry rune's load to its inventory). A step that takes longer than STEP_TICKS (it can't get there) gives up: the job
 // goes back on the board, and anything it meant to put away is left where it stands. Out of fuel it takes no jobs, and
@@ -69,6 +76,7 @@ public class GolemWorkGoal extends Goal
     private static final int REPAIR_EVERY = 20;
     private static final int GUARD_EVERY = 20;
     private static final int FISH_TICKS = 20 * 15;
+    private static final int WOODCUT_TICKS = 20;
 
     private final WorkGolem golem;
     private @Nullable GolemJob job;
@@ -81,6 +89,8 @@ public class GolemWorkGoal extends Goal
     // Ticks spent at the job so far (its wait, or its fishing)
     private int waited;
     private int fishFor;
+    // Fetching a tool (SUPPLY) rather than supplies
+    private boolean fetchingTool;
 
     public GolemWorkGoal(WorkGolem golem)
     {
@@ -136,9 +146,11 @@ public class GolemWorkGoal extends Goal
     public void stop()
     {
         if (job != null && golem.level() instanceof ServerLevel level) GolemJobs.release(level, job);
+        if (job != null && job.kind == GolemJob.Kind.MINE && golem.level() instanceof ServerLevel level) level.destroyBlockProgress(golem.getId(), job.target, -1);
         job = null;
         step = null;
         goal = null;
+        golem.setDoing(null);
         golem.setWorking(false);
         golem.getNavigation().stop();
     }
@@ -153,8 +165,19 @@ public class GolemWorkGoal extends Goal
             giveUp(level);
             return;
         }
+        golem.setDoing(claimed);
         if (claimed.kind == GolemJob.Kind.CARRY) {
             go(Step.PICKUP, workRune.attached());
+            return;
+        }
+        if (GolemJobs.needsTool(level, claimed) && !GolemJobs.toolFor(claimed.kind, golem.tool(), level, claimed.target)) {
+            BlockPos tools = GolemJobs.toolAt(level, workRune, claimed);
+            if (tools == null) {
+                giveUp(level);
+                return;
+            }
+            fetchingTool = true;
+            go(Step.SUPPLY, tools);
             return;
         }
         if (claimed.kind.needsSupply() && supplySlot(level, workRune, claimed.kind, claimed.target) < 0) {
@@ -206,10 +229,13 @@ public class GolemWorkGoal extends Goal
     private void giveUp(ServerLevel level)
     {
         if (job != null) GolemJobs.release(level, job);
+        if (job != null && job.kind == GolemJob.Kind.MINE) level.destroyBlockProgress(golem.getId(), job.target, -1);
         if (step == Step.DEPOSIT) golem.dropCarried(level);
         job = null;
         step = null;
         goal = null;
+        fetchingTool = false;
+        golem.setDoing(null);
     }
 
     private void done()
@@ -217,6 +243,8 @@ public class GolemWorkGoal extends Goal
         job = null;
         step = null;
         goal = null;
+        fetchingTool = false;
+        golem.setDoing(null);
     }
 
     @Override
@@ -240,9 +268,11 @@ public class GolemWorkGoal extends Goal
             case PICKUP -> pickUp(level);
             case TARGET -> {
                 if (job != null && job.kind == GolemJob.Kind.REPAIR) repair(level);
-                else if (job != null && job.kind == GolemJob.Kind.GUARD) guard(level);
+                else if (job != null && job.kind.fights()) guard(level);
                 else if (job != null && job.kind == GolemJob.Kind.FISH) fish(level);
-                else if (job != null && waited++ < golem.workDelay(job.kind)) return;
+                else if (job != null && job.kind == GolemJob.Kind.MINE && !mined(level)) return;
+                else if (job != null && job.kind == GolemJob.Kind.WOODCUT && waited++ < woodcutTicks()) return;
+                else if (job != null && job.kind != GolemJob.Kind.MINE && job.kind != GolemJob.Kind.WOODCUT && waited++ < golem.workDelay(job.kind)) return;
                 else work(level);
             }
             case DEPOSIT -> deposit(level);
@@ -263,6 +293,24 @@ public class GolemWorkGoal extends Goal
         ResourceHandler<ItemResource> handler = GolemJobs.handler(level, goal);
         if (workRune == null || handler == null || job == null) {
             giveUp(level);
+            return;
+        }
+        if (fetchingTool) {
+            GolemJob doing = job;
+            ItemStack tool = take(handler, stack -> GolemJobs.toolFor(doing.kind, stack, level, doing.target), 1);
+            if (tool.isEmpty()) {
+                giveUp(level);
+                return;
+            }
+            ItemStack before = golem.holdTool(tool);
+            if (!before.isEmpty()) {
+                before.shrink(StorageInteractions.insertStack(handler, before, false));
+                if (!before.isEmpty()) golem.spawnAtLocation(level, before);
+            }
+            fetchingTool = false;
+            level.playSound(null, goal, SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL, 0.6F, 1.0F);
+            // On to the job (fetching its supplies first, if it needs any)
+            start(level, doing);
             return;
         }
         ItemStack taken = take(handler, stack -> GolemJobs.supplyFor(job.kind, workRune, stack, level, job.target), SUPPLY_STACK);
@@ -355,6 +403,8 @@ public class GolemWorkGoal extends Goal
             case SMELT_FILL -> fillFurnace(level, workRune, doing.target, 0);
             case SMELT_FUEL -> fillFurnace(level, workRune, doing.target, 1);
             case SMELT_EMPTY -> emptyFurnace(level, doing.target);
+            case MINE -> mine(level, doing.target);
+            case WOODCUT -> fell(level, doing.target);
             default -> false;
         };
         finishWork(level, workRune, doing, worked);
@@ -369,10 +419,12 @@ public class GolemWorkGoal extends Goal
         if (worked) {
             golem.useFuel();
             golem.workSwing();
+            golem.gainExperience(1);
         }
         boolean gathering = doing.kind.gathers();
         if (gathering && golem.accessory() == GolemAccessory.MAGNET) magnet(level, workRune);
-        boolean keepGoing = golem.canWork() && (gathering ? !full() : carriesSupplyFor(level, workRune));
+        // On to the same rune's next job: collecting until full, using up what it fetched, or (jobs that need nothing) right away
+        boolean keepGoing = golem.canWork() && (gathering ? !full() : !doing.kind.needsSupply() || carriesSupplyFor(level, workRune));
         GolemJob next = keepGoing ? claimFromSameRune(level) : null;
         if (next != null) {
             start(level, next);
@@ -392,7 +444,10 @@ public class GolemWorkGoal extends Goal
         Entity entity = doing == null || doing.entity == null ? null : level.getEntity(doing.entity);
         if (doing == null || entity == null || !GolemJobs.stillThere(level, doing)) {
             if (doing != null) GolemJobs.finish(level, doing);
-            if (entity != null && !entity.isAlive()) golem.useFuel();
+            if (entity != null && !entity.isAlive()) {
+                golem.useFuel();
+                golem.gainExperience(1);
+            }
             done();
             return;
         }
@@ -420,14 +475,55 @@ public class GolemWorkGoal extends Goal
         if (++waited < fishFor) return;
         level.sendParticles(ParticleTypes.SPLASH, water.x, water.y, water.z, 8, 0.3, 0, 0.3, 0);
         level.playSound(null, doing.target, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        ItemStack rod = golem.tool();
+        if (!GolemJobs.toolFor(GolemJob.Kind.FISH, rod, level, doing.target)) {
+            giveUp(level);
+            return;
+        }
         net.minecraft.world.level.storage.loot.LootParams params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
                 .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, water)
-                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, rod)
                 .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, golem)
                 .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.FISHING);
         var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING);
-        for (ItemStack caught : table.getRandomItems(params)) carryOrDrop(level, caught, golem.position());
+        for (ItemStack caught : table.getRandomItems(params)) landCatch(level, caught, water);
+        rod.hurtAndBreak(1, golem, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         finishWork(level, workRune, doing, true);
+    }
+
+    // The creature a caught fish item is (26.3: the vanilla entity types are on EntityTypes; before, on EntityType)
+    private static net.minecraft.world.entity.@Nullable EntityType<?> fishFor(ItemStack caught)
+    {
+        //? if >=26.3 {
+        return caught.is(Items.COD) ? net.minecraft.world.entity.EntityTypes.COD
+                : caught.is(Items.SALMON) ? net.minecraft.world.entity.EntityTypes.SALMON
+                : caught.is(Items.PUFFERFISH) ? net.minecraft.world.entity.EntityTypes.PUFFERFISH
+                : caught.is(Items.TROPICAL_FISH) ? net.minecraft.world.entity.EntityTypes.TROPICAL_FISH : null;
+        //?} else {
+        /*return caught.is(Items.COD) ? net.minecraft.world.entity.EntityType.COD
+                : caught.is(Items.SALMON) ? net.minecraft.world.entity.EntityType.SALMON
+                : caught.is(Items.PUFFERFISH) ? net.minecraft.world.entity.EntityType.PUFFERFISH
+                : caught.is(Items.TROPICAL_FISH) ? net.minecraft.world.entity.EntityType.TROPICAL_FISH : null;
+        *///?}
+    }
+
+    // A caught fish comes out alive into the water (a Hunt rune's golems can kill it); anything else lands on the shore
+    // by the golem
+    private void landCatch(ServerLevel level, ItemStack caught, Vec3 water)
+    {
+        net.minecraft.world.entity.EntityType<?> fish = fishFor(caught);
+        if (fish != null) {
+            for (int i = 0; i < caught.getCount(); i++) {
+                Entity alive = fish.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                if (alive == null) continue;
+                // From a bucket: it doesn't despawn
+                if (alive instanceof net.minecraft.world.entity.animal.fish.AbstractFish swimmer) swimmer.setFromBucket(true);
+                alive.snapTo(water.x, water.y - 0.4, water.z, golem.getRandom().nextFloat() * 360F, 0);
+                level.addFreshEntity(alive);
+            }
+            return;
+        }
+        drop(level, caught, golem.position());
     }
 
     // Mending: the hurt golem sits still while this one works at it; a dust of each every REPAIR_EVERY ticks
@@ -464,6 +560,7 @@ public class GolemWorkGoal extends Goal
         if (hurt.getHealth() >= hurt.getMaxHealth()) {
             GolemJobs.finish(level, doing);
             golem.useFuel();
+            golem.gainExperience(1);
             done();
         }
     }
@@ -477,21 +574,12 @@ public class GolemWorkGoal extends Goal
         return null;
     }
 
-    // Breaks a grown crop (its drops as a hand would get them), plants one of its seeds again, carries the rest
+    // Breaks a grown crop, its drops (as a hand would get them) left where they fall (a Plant rune replants)
     private boolean harvest(ServerLevel level, BlockPos pos)
     {
         BlockState state = level.getBlockState(pos);
         BlockEntity blockEntity = level.getBlockEntity(pos);
         List<ItemStack> drops = new java.util.ArrayList<>(Block.getDrops(state, level, pos, blockEntity, golem, ItemStack.EMPTY));
-        BlockState replant = state.getBlock() instanceof CropBlock crop ? crop.getStateForAge(0) : state.getBlock().defaultBlockState();
-        boolean seedKept = false;
-        net.minecraft.world.item.Item seed = state.getBlock().asItem();
-        for (ItemStack stack : drops) {
-            if (!seedKept && stack.is(seed)) {
-                stack.shrink(1);
-                seedKept = true;
-            }
-        }
         // A Gold Golem: one in four harvests gives one more of something
         if (golem.material() == GolemMaterial.GOLD && golem.getRandom().nextInt(4) == 0 && !drops.isEmpty()) {
             ItemStack bonus = drops.get(golem.getRandom().nextInt(drops.size()));
@@ -499,17 +587,73 @@ public class GolemWorkGoal extends Goal
         }
         // Level event 2001: the block's breaking particles and sound
         level.levelEvent(2001, pos, Block.getId(state));
-        level.setBlock(pos, seedKept ? replant : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         if (!level.getGameRules().get(GameRules.BLOCK_DROPS)) return true;
-        for (ItemStack stack : drops) carryOrDrop(level, stack, Vec3.atCenterOf(pos));
+        for (ItemStack stack : drops) Block.popResource(level, pos, stack);
         return true;
     }
 
-    private void carryOrDrop(ServerLevel level, ItemStack stack, Vec3 at)
+    // How long it takes to dig the block: its hardness against its tool's speed (a Gold Golem twice as quick, each level a
+    // little quicker); every tick it works the block cracks further. True once it's dug through.
+    private boolean mined(ServerLevel level)
     {
-        if (stack.isEmpty()) return;
-        ItemStack left = golem.carry(stack);
-        if (!left.isEmpty()) level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, left));
+        if (job == null) return false;
+        BlockState state = level.getBlockState(job.target);
+        float hardness = state.getDestroySpeed(level, job.target);
+        float speed = Math.max(1.0F, golem.tool().getDestroySpeed(state));
+        int total = Math.max(golem.workDelay(GolemJob.Kind.MINE), (int) Math.ceil(hardness * 30.0F / speed));
+        if (golem.material() == GolemMaterial.GOLD) total = Math.max(1, total / 2);
+        total = Math.max(1, (int) (total * (1.0 - 0.05 * golem.golemLevel())));
+        waited++;
+        if (waited % 8 == 0) golem.workSwing();
+        level.destroyBlockProgress(golem.getId(), job.target, Math.min(9, waited * 10 / total));
+        stepTicks = 0;
+        return waited >= total;
+    }
+
+    // Digs out the block (its drops left there; with the tool it needs, if it needs one), wearing its tool down
+    private boolean mine(ServerLevel level, BlockPos pos)
+    {
+        level.destroyBlockProgress(golem.getId(), pos, -1);
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir()) return false;
+        ItemStack tool = golem.tool();
+        // Without the tool it needs (it broke), it's left for when the golem has one again
+        if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state)) return false;
+        level.levelEvent(2001, pos, Block.getId(state));
+        Block.dropResources(state, level, pos, null, golem, tool);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        if (!tool.isEmpty() && tool.isDamageableItem()) tool.hurtAndBreak(1, golem, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        return true;
+    }
+
+    private int woodcutTicks()
+    {
+        int ticks = golem.material() == GolemMaterial.GOLD ? WOODCUT_TICKS / 4 : WOODCUT_TICKS;
+        return Math.max(1, ticks - golem.golemLevel() * 2);
+    }
+
+    // Fells the tree standing on base: every log, its drops left on the ground (an axe in hand wears a little)
+    private boolean fell(ServerLevel level, BlockPos base)
+    {
+        List<BlockPos> logs = GolemJobs.treeLogs(level, base);
+        if (logs.isEmpty()) return false;
+        ItemStack tool = golem.tool();
+        int shown = 0;
+        for (BlockPos log : logs) {
+            BlockState state = level.getBlockState(log);
+            if (shown++ < 4) level.levelEvent(2001, log, Block.getId(state));
+            Block.dropResources(state, level, log, null, golem, tool);
+            level.setBlock(log, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        if (tool.is(net.minecraft.tags.ItemTags.AXES)) tool.hurtAndBreak(1, golem, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        return true;
+    }
+
+    // Leaves a stack on the ground at a spot
+    private static void drop(ServerLevel level, ItemStack stack, Vec3 at)
+    {
+        if (!stack.isEmpty()) level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, stack));
     }
 
     // A Magnet: items lying within MAGNET_RANGE (its rune's filter allowing), as many as it can carry
@@ -571,16 +715,15 @@ public class GolemWorkGoal extends Goal
         return true;
     }
 
-    // Takes out what the furnace has made
+    // Takes out what the furnace has made (left on the ground)
     private boolean emptyFurnace(ServerLevel level, BlockPos pos)
     {
         var furnace = GolemJobs.furnace(level, pos);
         if (furnace == null || furnace.getItem(2).isEmpty()) return false;
-        ItemStack done = furnace.getItem(2);
-        ItemStack left = golem.carry(done.copy());
-        if (left.getCount() == done.getCount()) return false;
-        furnace.setItem(2, left);
+        ItemStack done = furnace.getItem(2).copy();
+        furnace.setItem(2, ItemStack.EMPTY);
         furnace.setChanged();
+        drop(level, done, golem.position());
         level.playSound(null, pos, SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.BLOCKS, 0.6F, 1.0F);
         return true;
     }
@@ -636,7 +779,7 @@ public class GolemWorkGoal extends Goal
         if (!(target instanceof IShearable shearable)) return false;
         ItemStack shears = new ItemStack(Items.SHEARS);
         if (!shearable.isShearable(null, shears, level, target.blockPosition())) return false;
-        for (ItemStack drop : shearable.onSheared(null, shears, level, target.blockPosition())) carryOrDrop(level, drop, target.position());
+        for (ItemStack drop : shearable.onSheared(null, shears, level, target.blockPosition())) drop(level, drop, target.position());
         target.gameEvent(net.minecraft.world.level.gameevent.GameEvent.SHEAR, golem);
         return true;
     }
@@ -650,7 +793,7 @@ public class GolemWorkGoal extends Goal
             if (!stack.is(Items.BUCKET)) continue;
             stack.shrink(1);
             used();
-            carryOrDrop(level, new ItemStack(Items.MILK_BUCKET), target.position());
+            drop(level, new ItemStack(Items.MILK_BUCKET), target.position());
             GolemJobs.milked(level, target);
             level.playSound(null, target.blockPosition(), target instanceof net.minecraft.world.entity.animal.goat.Goat ? SoundEvents.GOAT_MILK : SoundEvents.COW_MILK,
                     SoundSource.NEUTRAL, 1.0F, 1.0F);

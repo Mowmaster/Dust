@@ -20,8 +20,10 @@ import net.minecraft.util.Mth;
 //   arms  3 x 9 x 3 each                       texture (32, 16)
 //   legs  3 x 6 x 3 each                       texture (32, 32)
 // Model space: y grows downward, 24 is the ground. It walks swinging its arms and legs, holds its arms forward while it
-// carries something, swings them down when it works, and sits with its legs out while it rests or is being mended.
-public class GolemModel extends EntityModel<GolemRenderState>
+// carries something, swings them down when it works, and sits with its legs out while it rests, stays or is being mended.
+// What it wears is drawn over it: its accessories (GolemAccessoryModel) and its armor (GolemArmorModel); a tool it holds
+// (a fishing rod, a pickaxe) is in its right hand.
+public class GolemModel extends EntityModel<GolemRenderState> implements net.minecraft.client.model.ArmedModel<GolemRenderState>
 {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(DustReferences.MODID, "work_golem"), "main");
 
@@ -65,6 +67,16 @@ public class GolemModel extends EntityModel<GolemRenderState>
         // Back to the resting pose first
         super.setupAnim(state);
         pose(state, head, body, rightArm, leftArm, rightLeg, leftLeg);
+    }
+
+    // Where a held tool goes: its hand, at the end of its (shorter, thinner) arm, a little smaller than a player's
+    @Override
+    public void translateToHand(GolemRenderState state, net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack poseStack)
+    {
+        boolean right = arm == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        (right ? rightArm : leftArm).translateAndRotate(poseStack);
+        poseStack.translate((right ? -0.5F : 0.5F) / 16.0F, -2.0F / 16.0F, 0.0F);
+        poseStack.scale(0.75F, 0.75F, 0.75F);
     }
 
     // Its pose this frame, on any six parts set at its pivots (this model's, GolemAccessoryModel's, GolemArmorModel's)

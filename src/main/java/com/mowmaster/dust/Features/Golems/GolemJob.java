@@ -11,7 +11,7 @@ public final class GolemJob
 {
     public enum Kind
     {
-        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR, GUARD, BREED, FISH, SMELT_FILL, SMELT_FUEL, SMELT_EMPTY;
+        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR, GUARD, BREED, FISH, SMELT_FILL, SMELT_FUEL, SMELT_EMPTY, MINE, WOODCUT, HUNT;
 
         // Kinds that need something fetched from a linked inventory first (seeds, bone meal, a bucket, animal food,
         // something to smelt, fuel)
@@ -20,10 +20,17 @@ public final class GolemJob
             return this == PLANT || this == GROW || this == MILK || this == BREED || this == SMELT_FILL || this == SMELT_FUEL;
         }
 
-        // Kinds whose results it carries away (to the rune's linked inventories)
+        // Kinds whose results it carries away (to the rune's linked inventories): only collecting. Every other job leaves
+        // what it makes on the ground, for a Collect rune's golems to pick up.
         public boolean gathers()
         {
-            return this == HARVEST || this == COLLECT || this == SHEAR || this == MILK || this == FISH || this == SMELT_EMPTY;
+            return this == COLLECT;
+        }
+
+        // Kinds it fights at (a hit at a time until the creature's dead)
+        public boolean fights()
+        {
+            return this == GUARD || this == HUNT;
         }
 
         // A Smelt rune's three jobs share their block (the furnace): they're filed by kind as well

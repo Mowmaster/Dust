@@ -1,0 +1,20 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 20,
+      "element": "dust:knowledge"
+    },
+    {
+      "amount": 20,
+      "element": "dust:creature"
+    }
+  ],
+  "ingredients": [
+    "minecraft:book",
+    "dust:alchemical_soot"
+  ],
+  "result": {
+    "id": "dust:golem_ledger"
+  }
+}

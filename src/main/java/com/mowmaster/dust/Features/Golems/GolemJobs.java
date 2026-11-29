@@ -45,7 +45,8 @@ import java.util.UUID;
 // for each thing to do (RuneType says what each rune wants). Block work is looked for a slice at a time (SCAN_PER_SECOND
 // blocks, so a big area doesn't cost much in one go); creatures and dropped items are looked for all at once.
 //   Harvest   a fully grown crop (a crop at its last age, or nether wart)
-//   Plant     empty farmland (soul sand for nether wart), while a linked inventory holds a seed for it
+//   Plant     empty farmland (soul sand for nether wart), while a linked inventory holds a seed for it; open ground (dirt
+//             or grass, no log or sapling within SAPLING_SPACING) while one holds a sapling
 //   Grow      a growing crop or sapling that bone meal would help, while a linked inventory holds bone meal
 //   Carry     its inventory holding something (its filter allowing) that one of the linked inventories has room for
 //   Collect   an item lying in its area (its filter allowing)
@@ -58,6 +59,11 @@ import java.util.UUID;
 //   Fish      water open to the sky above it (up to RuneType.FISH_SPOTS spots at once)
 //   Smelt     its furnace's output to take out; its input empty while a linked inventory holds something it smelts; its
 //             fuel empty while it has something to smelt and a linked inventory holds fuel
+//   Mine      (with an Area work card) a block open from above that a golem may dig (mineable)
+//   Woodcut   the bottom log of a grown tree (on dirt, with leaves at its top)
+//   Hunt      a fish, or a grown animal of a kind with more than RuneType.HUNT_KEEP grown ones in the area
+// Jobs that need a tool (fishing, mining what needs one) go to golems holding one, or able to fetch one from the rune's
+// linked inventories.
 // A golem near the rune (WorkRune.recruits; a dyed Wool Golem only near runes of its colour) that has nothing to do takes
 // the nearest job (claim), and no other golem takes it meanwhile. A job is handed back (release) when its golem gives up,
 // and forgotten if its golem is gone or has held it for CLAIM_TICKS; it's taken off when done (finish), or once it's no
@@ -71,6 +77,8 @@ public final class GolemJobs
     // How far round a Repair rune its Dust Jars may be, and how much one Armor and one Tool dust mend
     public static final int REPAIR_JAR_RANGE = 8;
     public static final float REPAIR_HEALTH = 4.0F;
+    public static final int SAPLING_SPACING = 2;
+    private static final int TREE_LOGS = 256;
 
     // A level's jobs, by rune and key (GolemJob.key), and how far each rune's block scan has got
     private static final class Board
@@ -105,6 +113,25 @@ public final class GolemJobs
         return level.getBlockState(spot).isAir() && (below.is(Blocks.FARMLAND) || below.is(Blocks.SOUL_SAND));
     }
 
+    // Where a sapling could go: an empty space on dirt or grass (not farmland), no log or sapling within SAPLING_SPACING
+    public static boolean saplingSpot(Level level, BlockPos spot)
+    {
+        if (!level.getBlockState(spot).isAir()) return false;
+        BlockState below = level.getBlockState(spot.below());
+        if (!below.is(BlockTags.DIRT) || below.is(Blocks.FARMLAND)) return false;
+        for (BlockPos near : BlockPos.betweenClosed(spot.offset(-SAPLING_SPACING, -1, -SAPLING_SPACING), spot.offset(SAPLING_SPACING, 1, SAPLING_SPACING))) {
+            BlockState state = level.getBlockState(near);
+            if (state.is(BlockTags.SAPLINGS) || state.is(BlockTags.LOGS)) return false;
+        }
+        return true;
+    }
+
+    // A crop seed (or nether wart), as against a sapling
+    private static boolean cropSeed(BlockState plant)
+    {
+        return plant.getBlock() instanceof CropBlock || plant.is(BlockTags.CROPS) || plant.is(Blocks.NETHER_WART);
+    }
+
     // A crop, stem, sapling, cocoa pod or berry bush that bone meal would help (not grass, moss and the like, which
     // bone meal spreads plants from)
     public static boolean growable(Level level, BlockPos pos)
@@ -128,9 +155,13 @@ public final class GolemJobs
     {
         if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem item)) return false;
         BlockState plant = item.getBlock().defaultBlockState();
-        if (!(item.getBlock() instanceof CropBlock) && !plant.is(BlockTags.CROPS) && !plant.is(Blocks.NETHER_WART)) return false;
+        boolean crop = cropSeed(plant), sapling = plant.is(BlockTags.SAPLINGS);
+        if (!crop && !sapling) return false;
         if (!allows(rune, stack)) return false;
-        return spot == null || plant.canSurvive(level, spot);
+        if (spot == null) return true;
+        // Crops on farmland (or soul sand), saplings on open ground
+        if (plantable(level, spot) ? !crop : !sapling) return false;
+        return plant.canSurvive(level, spot);
     }
 
     // What a job of this kind needs fetched first (seeds, bone meal, an empty bucket); spot: where it'll be used
@@ -145,6 +176,130 @@ public final class GolemJobs
             case SMELT_FUEL -> furnaceFuel(level, stack);
             default -> false;
         };
+    }
+
+    // ---- tools ----
+
+    // Whether this job needs a tool in hand: fishing always (a fishing rod), mining a block that drops nothing without the
+    // right tool
+    public static boolean needsTool(Level level, GolemJob job)
+    {
+        if (job.kind == GolemJob.Kind.FISH) return true;
+        return job.kind == GolemJob.Kind.MINE && level.isLoaded(job.target) && level.getBlockState(job.target).requiresCorrectToolForDrops();
+    }
+
+    // Whether a tool does for this kind of job at target
+    public static boolean toolFor(GolemJob.Kind kind, ItemStack stack, Level level, BlockPos target)
+    {
+        if (stack.isEmpty()) return false;
+        if (kind == GolemJob.Kind.FISH) return stack.getItem() instanceof net.minecraft.world.item.FishingRodItem;
+        if (kind == GolemJob.Kind.MINE) return stack.isCorrectToolForDrops(level.getBlockState(target));
+        return false;
+    }
+
+    // The first linked inventory holding a tool for this job, or null
+    public static @Nullable BlockPos toolAt(ServerLevel level, WorkRune rune, GolemJob job)
+    {
+        for (BlockPos link : rune.links()) {
+            ResourceHandler<ItemResource> handler = handler(level, link);
+            if (handler == null) continue;
+            for (int slot = 0; slot < handler.size(); slot++) {
+                ItemResource resource = handler.getResource(slot);
+                if (!resource.isEmpty() && toolFor(job.kind, resource.toStack(1), level, job.target)) return link;
+            }
+        }
+        return null;
+    }
+
+    // Whether this golem can do the job's tool part: it needs none, holds one, or a linked inventory has one
+    private static boolean toolReady(ServerLevel level, WorkGolem golem, WorkRune rune, GolemJob job, Map<RuneRef, List<ItemStack>> linkTools)
+    {
+        if (!needsTool(level, job) || toolFor(job.kind, golem.tool(), level, job.target)) return true;
+        List<ItemStack> tools = linkTools.computeIfAbsent(job.rune, ref -> {
+            List<ItemStack> found = new java.util.ArrayList<>();
+            for (BlockPos link : rune.links()) {
+                ResourceHandler<ItemResource> handler = handler(level, link);
+                if (handler == null) continue;
+                for (int slot = 0; slot < handler.size(); slot++) {
+                    ItemResource resource = handler.getResource(slot);
+                    if (!resource.isEmpty()) found.add(resource.toStack(1));
+                }
+            }
+            return found;
+        });
+        for (ItemStack tool : tools) if (toolFor(job.kind, tool, level, job.target)) return true;
+        return false;
+    }
+
+    // ---- mining ----
+
+    // A block a Mine rune's golems may dig: in its card's area, open from above (dug top down), breakable, no block entity
+    // or fluid, not the block the rune is on or one it's linked to, its filter allowing
+    public static boolean mineable(Level level, WorkRune rune, BlockPos pos)
+    {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity()) return false;
+        float hardness = state.getDestroySpeed(level, pos);
+        if (hardness < 0) return false;
+        if (pos.equals(rune.attached()) || rune.links().contains(pos)) return false;
+        BlockState above = level.getBlockState(pos.above());
+        if (!above.isAir() && !above.canBeReplaced() && rune.workArea().isInside(pos.above())) return false;
+        return rune.filter().isEmpty() || allows(rune, new ItemStack(state.getBlock().asItem()));
+    }
+
+    // Whether the rune has an Area work card that fits (a Mine rune does nothing without one)
+    public static boolean hasCard(WorkRune rune)
+    {
+        return WorkRune.cardBox(rune.area(), rune.space()) != null;
+    }
+
+    // ---- trees ----
+
+    // The bottom log of a grown tree: a log on dirt, logs going up to leaves that grew there (not placed ones)
+    public static boolean treeBase(Level level, BlockPos pos)
+    {
+        if (!level.getBlockState(pos).is(BlockTags.LOGS) || !level.getBlockState(pos.below()).is(BlockTags.DIRT)) return false;
+        BlockPos.MutableBlockPos at = pos.mutable();
+        for (int up = 0; up < 32 && level.getBlockState(at).is(BlockTags.LOGS); up++, at.move(net.minecraft.core.Direction.UP)) {
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                BlockState next = level.getBlockState(at.relative(side));
+                if (next.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                        && !next.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) return true;
+            }
+        }
+        return false;
+    }
+
+    // Every log of the tree standing on base (touching, corners too; none below it, none far out), up to TREE_LOGS
+    public static List<BlockPos> treeLogs(Level level, BlockPos base)
+    {
+        List<BlockPos> logs = new java.util.ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> open = new java.util.ArrayDeque<>();
+        open.add(base);
+        seen.add(base);
+        while (!open.isEmpty() && logs.size() < TREE_LOGS) {
+            BlockPos pos = open.poll();
+            if (!level.getBlockState(pos).is(BlockTags.LOGS)) continue;
+            logs.add(pos);
+            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1))) {
+                if (near.getY() < base.getY() || Math.abs(near.getX() - base.getX()) > 8 || Math.abs(near.getZ() - base.getZ()) > 8) continue;
+                BlockPos fixed = near.immutable();
+                if (seen.add(fixed)) open.add(fixed);
+            }
+        }
+        return logs;
+    }
+
+    // ---- hunting ----
+
+    // Whether a creature may be hunted at all: a fish, or a grown animal that isn't a pet or named
+    private static boolean huntKind(Entity entity)
+    {
+        if (!(entity instanceof LivingEntity living) || !living.isAlive() || entity.hasCustomName()) return false;
+        if (entity instanceof net.minecraft.world.entity.animal.fish.AbstractFish) return true;
+        return entity instanceof Animal animal && !animal.isBaby()
+                && !(entity instanceof net.minecraft.world.entity.TamableAnimal tame && tame.isTame());
     }
 
     // ---- breeding ----
@@ -366,6 +521,10 @@ public final class GolemJobs
                     yield guarding != null && guardTarget(guarding, entity);
                 }
                 case BREED -> breedable(entity);
+                case HUNT -> {
+                    WorkRune hunting = WorkRunes.at(level, job.rune.space(), job.rune.side());
+                    yield hunting != null && huntKind(entity) && area(hunting).contains(entity.position());
+                }
                 default -> true;
             };
         }
@@ -373,10 +532,12 @@ public final class GolemJobs
         WorkRune rune = WorkRunes.at(level, job.rune.space(), job.rune.side());
         return switch (job.kind) {
             case HARVEST -> harvestable(level.getBlockState(job.target));
-            case PLANT -> plantable(level, job.target);
+            case PLANT -> plantable(level, job.target) || saplingSpot(level, job.target);
             case GROW -> growable(level, job.target);
             case CARRY -> rune != null && somethingToCarry(level, rune);
             case FISH -> fishable(level, job.target);
+            case MINE -> rune != null && hasCard(rune) && mineable(level, rune, job.target);
+            case WOODCUT -> treeBase(level, job.target);
             case SMELT_EMPTY, SMELT_FILL, SMELT_FUEL -> rune != null && smeltWork(level, rune, job.kind);
             default -> false;
         };
@@ -389,6 +550,7 @@ public final class GolemJobs
     {
         Board board = board(level);
         BlockPos at = golem.blockPosition();
+        Map<RuneRef, List<ItemStack>> linkTools = new HashMap<>();
         GolemJob best = null;
         double bestDistance = Double.MAX_VALUE;
         for (WorkRune rune : WorkRunes.loaded(level)) {
@@ -401,7 +563,7 @@ public final class GolemJobs
                 // A Ball and Chain: nothing past its radius
                 if (!golem.mayReach(job.target)) continue;
                 double distance = job.target.distSqr(at);
-                if (distance < bestDistance) {
+                if (distance < bestDistance && toolReady(level, golem, rune, job, linkTools)) {
                     best = job;
                     bestDistance = distance;
                 }
@@ -459,8 +621,10 @@ public final class GolemJobs
                 case GROW -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.GROW);
                 case CARRY -> postCarry(level, rune, ref, jobs);
                 case FISH -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.FISH);
+                case MINE -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.MINE);
+                case WOODCUT -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.WOODCUT);
                 case SMELT -> postSmelt(level, rune, ref, jobs);
-                case COLLECT, TEND, REPAIR, GUARD, BREED -> scanEntities(level, rune, ref, jobs);
+                case COLLECT, TEND, REPAIR, GUARD, BREED, HUNT -> scanEntities(level, rune, ref, jobs);
             }
         }
         // Runes taken away (or unloaded): their jobs go
@@ -482,11 +646,16 @@ public final class GolemJobs
     // A slice of the rune's area: jobs posted for what's there to do, and jobs dropped for what no longer is
     private static void scanBlocks(ServerLevel level, Board board, WorkRune rune, RuneRef ref, Map<Object, GolemJob> jobs, GolemJob.Kind kind)
     {
-        // Planting and fertilising only while there's something to do it with
-        if (kind.needsSupply() && !hasSupply(level, rune, kind)) {
+        // Planting and fertilising only while there's something to do it with; mining only with an area card
+        if ((kind.needsSupply() && !hasSupply(level, rune, kind)) || (kind == GolemJob.Kind.MINE && !hasCard(rune))) {
             jobs.values().removeIf(job -> job.claimedBy == null);
             return;
         }
+        // Planting: crops while there are seeds, saplings while there are saplings
+        boolean crops = kind == GolemJob.Kind.PLANT && hasSupplyMatching(level, rune, stack -> stack.getItem() instanceof BlockItem item
+                && cropSeed(item.getBlock().defaultBlockState()) && allows(rune, stack));
+        boolean saplings = kind == GolemJob.Kind.PLANT && hasSupplyMatching(level, rune, stack -> stack.getItem() instanceof BlockItem item
+                && item.getBlock().defaultBlockState().is(BlockTags.SAPLINGS) && allows(rune, stack));
         BoundingBox area = rune.workArea();
         int sizeX = area.getXSpan(), sizeY = area.getYSpan(), sizeZ = area.getZSpan();
         int total = sizeX * sizeY * sizeZ;
@@ -499,8 +668,10 @@ public final class GolemJobs
             if (!level.isLoaded(pos)) continue;
             boolean work = switch (kind) {
                 case HARVEST -> harvestable(level.getBlockState(pos));
-                case PLANT -> plantable(level, pos);
+                case PLANT -> (crops && plantable(level, pos)) || (saplings && saplingSpot(level, pos));
                 case FISH -> fishable(level, pos);
+                case MINE -> mineable(level, rune, pos);
+                case WOODCUT -> treeBase(level, pos);
                 default -> growable(level, pos);
             };
             // Fishing: only so many spots at once
@@ -525,6 +696,20 @@ public final class GolemJobs
         BlockPos source = rune.attached();
         if (somethingToCarry(level, rune)) jobs.computeIfAbsent(source, target -> new GolemJob(ref, GolemJob.Kind.CARRY, source, null));
         else jobs.values().removeIf(job -> job.claimedBy == null);
+    }
+
+    // Whether a linked inventory holds something the test accepts
+    private static boolean hasSupplyMatching(ServerLevel level, WorkRune rune, java.util.function.Predicate<ItemStack> test)
+    {
+        for (BlockPos link : rune.links()) {
+            ResourceHandler<ItemResource> handler = handler(level, link);
+            if (handler == null) continue;
+            for (int slot = 0; slot < handler.size(); slot++) {
+                ItemResource resource = handler.getResource(slot);
+                if (!resource.isEmpty() && test.test(resource.toStack(1))) return true;
+            }
+        }
+        return false;
     }
 
     // A Smelt rune's jobs: what its furnace needs doing
@@ -586,6 +771,22 @@ public final class GolemJobs
                 if (ready < 2 || kind >= RuneType.BREED_LIMIT || supplyAt(level, rune, GolemJob.Kind.BREED, animal.blockPosition()) == null) continue;
                 seen.add(animal.getUUID());
                 jobs.computeIfAbsent(animal.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.BREED, animal.blockPosition(), animal.getUUID())).target = animal.blockPosition();
+            }
+        } else if (rune.type() == RuneType.HUNT) {
+            // Every fish; grown animals past HUNT_KEEP of a kind
+            Map<net.minecraft.world.entity.EntityType<?>, Integer> kept = new HashMap<>();
+            Map<net.minecraft.world.entity.EntityType<?>, Integer> counts = new HashMap<>();
+            List<LivingEntity> creatures = level.getEntitiesOfClass(LivingEntity.class, area, GolemJobs::huntKind);
+            for (LivingEntity creature : creatures) counts.merge(creature.getType(), 1, Integer::sum);
+            for (LivingEntity creature : creatures) {
+                boolean fish = creature instanceof net.minecraft.world.entity.animal.fish.AbstractFish;
+                if (!fish) {
+                    int spare = counts.get(creature.getType()) - RuneType.HUNT_KEEP;
+                    int taken = kept.merge(creature.getType(), 1, Integer::sum);
+                    if (taken > spare) continue;
+                }
+                seen.add(creature.getUUID());
+                jobs.computeIfAbsent(creature.getUUID(), key -> new GolemJob(ref, GolemJob.Kind.HUNT, creature.blockPosition(), creature.getUUID())).target = creature.blockPosition();
             }
         } else if (rune.type() == RuneType.REPAIR) {
             if (canRepair(level, rune)) {

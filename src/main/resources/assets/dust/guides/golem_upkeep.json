@@ -3,6 +3,7 @@
     "translate": "guide.dust.golem_upkeep.title"
   },
   "items": [
+    "dust:golem_ledger",
     "dust:golem_resting",
     "dust:golem_satchel",
     "dust:golem_swift",
@@ -126,6 +127,40 @@
       "type": "text",
       "text": {
         "translate": "guide.dust.golem_upkeep.6"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:golem_ledger"
+      ],
+      "ticks": 50,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.7"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.8"
       },
       "ticks": 140
     },

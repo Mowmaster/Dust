@@ -106,7 +106,7 @@ public class GolemAccessoryModel extends EntityModel<GolemRenderState>
         super.setupAnim(state);
         GolemModel.pose(state, head, body, rightArm, leftArm, rightLeg, leftLeg);
         for (Map.Entry<GolemAccessory, List<ModelPart>> entry : pieces.entrySet()) {
-            for (ModelPart piece : entry.getValue()) piece.visible = entry.getKey() == state.accessory;
+            for (ModelPart piece : entry.getValue()) piece.visible = entry.getKey() == state.accessory || entry.getKey() == state.secondAccessory;
         }
     }
 }

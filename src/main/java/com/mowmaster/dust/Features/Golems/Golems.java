@@ -22,7 +22,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 // Work Golems (Features/Golems): registers the golem (dust:work_golem, one entity whatever its material), its items
-// (dust:<material>_golem), the Golem Core, the Golem Wand, the Work Runes (dust:<type>_rune) and the accessories
+// (dust:<material>_golem), the Golem Core, the Golem Wand, the Golem Ledger, the Work Runes (dust:<type>_rune) and the accessories
 // (dust:golem_<accessory>).
 // Their recipes are Element Crafter recipes (DustProviderBasicRecipe): the core, each golem (core + its material), each
 // rune (100 of its elements), the wand.
@@ -35,6 +35,8 @@ public final class Golems
     public static final DeferredItem<Item> CORE = DustItemRegistry.DUSTITEMS.registerSimpleItem("golem_core", properties -> properties);
     public static final DeferredItem<GolemWandItem> WAND = DustItemRegistry.DUSTITEMS.registerItem("golem_wand",
             properties -> new GolemWandItem(properties.stacksTo(1)));
+    public static final DeferredItem<GolemLedgerItem> LEDGER = DustItemRegistry.DUSTITEMS.registerItem("golem_ledger",
+            properties -> new GolemLedgerItem(properties.stacksTo(1)));
     public static final Map<GolemMaterial, DeferredItem<GolemItem>> ITEMS;
     public static final Map<RuneType, DeferredItem<WorkRuneItem>> RUNES;
     public static final Map<GolemAccessory, DeferredItem<GolemAccessoryItem>> ACCESSORIES;

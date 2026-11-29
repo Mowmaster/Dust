@@ -396,7 +396,8 @@ public class DustProviderBasicRecipe extends RecipeProvider {
     // (a core on two of its material, with its fuel's dust: hay, logs, copper, clay, snow, wool, iron, gold blocks, or
     // netherite ingots); the Golem Wand (a stick through a Glyph Stone); each Work Rune (a Glyph Stone and soot, with 100
     // of each element its order matches: Harvest Plants + Tool, Plant Seeds, Carry Motion, Collect Vacuum, Grow Growth,
-    // Tend Tool, Repair Healing, Guard Protection, Breed Creature, Fish Water, Smelt Fire); the accessories
+    // Tend Tool, Repair Healing, Guard Protection, Breed Creature, Fish Water, Smelt Fire, Mine Fracture, Woodcut Trees, Hunt
+// Damage); the Golem Ledger (a book and a Golem Core's soot, Knowledge dust); the accessories
     private void golemRecipes(Item soot) {
         elementShaped(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), "golem_core", Optional.empty(),
                 java.util.Map.of('S', Ingredient.of(soot), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.CREATURE).get())),
@@ -418,22 +419,27 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                     List.of("K", "M", "M"), cost(material.fuel(), 20));
         }
         Item glyphStone = DustBlockRegistry.GLYPH_STONE.asItem();
+        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.LEDGER.get(), 1, "golem_ledger", Optional.empty(),
+                List.of(Ingredient.of(Items.BOOK), Ingredient.of(soot)), cost(DustElements.KNOWLEDGE, 20), cost(DustElements.CREATURE, 20));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), 1, "golem_wand", Optional.empty(),
                 List.of(Ingredient.of(Items.STICK), Ingredient.of(glyphStone)), cost(DustElements.CREATURE, 20));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.HARVEST).get(), 1, "harvest_rune",
                 Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.PLANT).get(), 1, "plant_rune",
                 Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
-        java.util.Map<com.mowmaster.dust.Features.Golems.RuneType, DustElement> runeElements = java.util.Map.of(
-                com.mowmaster.dust.Features.Golems.RuneType.CARRY, DustElements.MOTION,
-                com.mowmaster.dust.Features.Golems.RuneType.COLLECT, DustElements.VACUUM,
-                com.mowmaster.dust.Features.Golems.RuneType.GROW, DustElements.GROWTH,
-                com.mowmaster.dust.Features.Golems.RuneType.TEND, DustElements.TOOL,
-                com.mowmaster.dust.Features.Golems.RuneType.REPAIR, DustElements.HEALING,
-                com.mowmaster.dust.Features.Golems.RuneType.GUARD, DustElements.PROTECTION,
-                com.mowmaster.dust.Features.Golems.RuneType.BREED, DustElements.CREATURE,
-                com.mowmaster.dust.Features.Golems.RuneType.FISH, DustElements.WATER,
-                com.mowmaster.dust.Features.Golems.RuneType.SMELT, DustElements.FIRE);
+        java.util.Map<com.mowmaster.dust.Features.Golems.RuneType, DustElement> runeElements = java.util.Map.ofEntries(
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.CARRY, DustElements.MOTION),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.COLLECT, DustElements.VACUUM),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.GROW, DustElements.GROWTH),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.TEND, DustElements.TOOL),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.REPAIR, DustElements.HEALING),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.GUARD, DustElements.PROTECTION),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.BREED, DustElements.CREATURE),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.FISH, DustElements.WATER),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.SMELT, DustElements.FIRE),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.MINE, DustElements.FRACTURE),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.WOODCUT, DustElements.TREES),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.HUNT, DustElements.DAMAGE));
         for (var entry : runeElements.entrySet()) {
             elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(entry.getKey()).get(), 1, entry.getKey().id + "_rune", Optional.empty(),
                     List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(entry.getValue(), 100));
