@@ -62,7 +62,8 @@ import java.util.List;
 //   with a piece of armor             puts it on, for looks only (what it wore there comes back to you)
 //   with shears                       takes off its accessories, else its armor (helmet first), else its tool
 //   with a tool, weapon or rod        it holds it (what it held comes back to you)
-//   with a Golem Wand                 its next order: work, follow you, stay (or, with a rune picked, links it to that rune)
+//   with a Golem Wand                 its next order: work, follow you, stay (or, with a rune picked, links it to that rune;
+//                                     with a dye in the other hand, it joins that colour's group)
 //   with dust of its fuel's element   feeds it (as much as it needs)
 //   with an empty hand                what it is, its fuel, what it carries and how much work there is near it
 //   sneaking, with an empty hand      picks it up (as its item, keeping its fuel; what it carried drops)
@@ -111,6 +112,9 @@ public class WorkGolem extends PathfinderMob
     private final List<RuneRef> linkedRunes = new ArrayList<>();
     // The same, for clients (to draw the links while a Golem Wand is held): "x,y,z,side;..."
     private static final EntityDataAccessor<String> LINKS = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
+    // Its group (a dye's place in DyeColor's order, -1: none): set with a Golem Wand and a dye, ordered as one with a
+    // Golem Ledger and that dye (GolemLedgerItem); worn as a coloured band on its arm
+    private static final EntityDataAccessor<Integer> GROUP = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
     // The kind of job it's doing (its place in GolemJob.Kind, -1: none), for clients to animate it
     private static final EntityDataAccessor<Integer> JOB = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
     public static final int SECOND_SLOT_LEVEL = 3;
@@ -163,6 +167,7 @@ public class WorkGolem extends PathfinderMob
         builder.define(WORN_SECOND, "");
         builder.define(LINKS, "");
         builder.define(JOB, -1);
+        builder.define(GROUP, -1);
         builder.define(ARMOR_HEAD, ItemStack.EMPTY);
         builder.define(ARMOR_CHEST, ItemStack.EMPTY);
         builder.define(ARMOR_LEGS, ItemStack.EMPTY);
@@ -437,6 +442,24 @@ public class WorkGolem extends PathfinderMob
     public java.util.@Nullable UUID followed()
     {
         return followed;
+    }
+
+    public int group()
+    {
+        return entityData.get(GROUP);
+    }
+
+    public void setGroup(int group)
+    {
+        entityData.set(GROUP, group);
+    }
+
+    // Given an order (a Golem Ledger's group order): following follows this player
+    public void order(Mode mode, Player player)
+    {
+        entityData.set(MODE, mode.ordinal());
+        followed = mode == Mode.FOLLOW ? player.getUUID() : null;
+        getNavigation().stop();
     }
 
     // Told to follow this player (a Golem Ledger's recall)
@@ -865,7 +888,15 @@ public class WorkGolem extends PathfinderMob
                 ? InteractionResult.SUCCESS : InteractionResult.PASS;
         if (held.getItem() instanceof GolemWandItem) {
             RuneRef picked = held.get(DustComponentDataRegistry.SELECTED_RUNE.get());
-            if (player.isSecondaryUseActive()) {
+            net.minecraft.world.item.DyeColor groupDye = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND)
+                    .get(net.minecraft.core.component.DataComponents.DYE);
+            if (groupDye != null) {
+                // A dye in the other hand: it joins that colour's group (again: leaves it)
+                int id = groupDye.ordinal();
+                setGroup(group() == id ? -1 : id);
+                player.sendOverlayMessage(group() < 0 ? Component.translatable("dust.golem.group_left", getDisplayName())
+                        : Component.translatable("dust.golem.group_joined", getDisplayName(), Component.translatable("color.minecraft." + groupDye.getSerializedName())));
+            } else if (player.isSecondaryUseActive()) {
                 // Sneaking: every rune link cleared
                 linkedRunes.clear();
                 syncLinks();
@@ -1072,6 +1103,7 @@ public class WorkGolem extends PathfinderMob
         if (!linkedRunes.isEmpty()) output.store("linked_runes", RuneRef.CODEC.listOf(), List.copyOf(linkedRunes));
         if (owner != null) output.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         output.putString("mode", mode().id);
+        output.putInt("group", group());
         if (followed != null) output.store("followed", net.minecraft.core.UUIDUtil.CODEC, followed);
         if (anchor != null) output.store("anchor", net.minecraft.core.BlockPos.CODEC, anchor);
         List<ItemStack> armor = new ArrayList<>();
@@ -1098,6 +1130,7 @@ public class WorkGolem extends PathfinderMob
         GolemAccessory worn = accessory(), wornSecond = secondAccessory();
         entityData.set(WORN, worn == null ? "" : worn.id);
         entityData.set(WORN_SECOND, wornSecond == null ? "" : wornSecond.id);
+        entityData.set(GROUP, input.getIntOr("group", -1));
         String modeId = input.getStringOr("mode", Mode.WORK.id);
         for (Mode each : Mode.values()) if (each.id.equals(modeId)) entityData.set(MODE, each.ordinal());
         followed = input.read("followed", net.minecraft.core.UUIDUtil.CODEC).orElse(null);

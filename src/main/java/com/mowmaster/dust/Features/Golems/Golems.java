@@ -81,6 +81,13 @@ public final class Golems
     {
         Player player = event.getEntity();
         ItemStack held = event.getItemStack();
+        // A Golem Ledger with a dye, at a rune: the group's link (GolemLedgerItem), not the block behind it
+        if (held.getItem() instanceof GolemLedgerItem && !player.isSecondaryUseActive() && WorkRunes.lookedAt(player).isPresent()
+                && player.getItemInHand(event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.InteractionHand.OFF_HAND
+                : net.minecraft.world.InteractionHand.MAIN_HAND).has(net.minecraft.core.component.DataComponents.DYE)) {
+            event.setUseBlock(TriState.FALSE);
+            return;
+        }
         if (!(held.getItem() instanceof GolemWandItem) || player.isSecondaryUseActive()) return;
         boolean rune = WorkRunes.lookedAt(player).isPresent();
         boolean linking = held.has(DustComponentDataRegistry.SELECTED_RUNE.get()) && GolemJobs.handler(event.getLevel(), event.getPos()) != null;

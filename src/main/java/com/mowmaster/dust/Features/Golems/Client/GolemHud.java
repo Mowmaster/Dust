@@ -116,6 +116,7 @@ public final class GolemHud
                 : Component.translatable("hud.dust.golem.level_max", shown.level());
         rows.add(Component.translatable("hud.dust.golem.level_fuel", level, shown.fuel(), WorkGolem.MAX_FUEL));
         rows.add(Component.translatable("dust.golem.reading.mode", Component.translatable("dust.golem.mode_name." + shown.mode())));
+        if (golem.group() >= 0) rows.add(Component.translatable("hud.dust.golem.group", com.mowmaster.dust.Features.Golems.GolemLedgerItem.groupName(golem.group())));
         if (!shown.doing().getString().isEmpty()) rows.add(shown.doing());
         if (shown.linked() > 0) rows.add(Component.translatable("dust.golem.reading.linked", shown.linked()));
         if (!shown.anchor().isEmpty()) rows.add(Component.translatable("dust.golem.reading.anchor", shown.anchor(), com.mowmaster.dust.DustConfig.GOLEM_ANCHOR_RADIUS.get()));

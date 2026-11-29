@@ -1,5 +1,9 @@
 package com.mowmaster.dust.Integration.jei;
 
+import com.mowmaster.dust.Features.Golems.GolemMaterial;
+import com.mowmaster.dust.Features.Golems.Golems;
+import net.minecraft.network.chat.Component;
+
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.DustRegistries.DustBlockRegistry;
 import com.mowmaster.dust.Features.Research.RecipeCatalog;
@@ -29,7 +33,7 @@ import java.util.Set;
 
 // Dust's JEI plugin (26.3 only; JEI is optional, and this class is only loaded by JEI). It adds two pages to JEI
 // (ElementCrafterCategory): the Element Crafter's recipes, and Dust's own crafting table recipes (dust:dust_crafting,
-// which JEI's crafting page doesn't know: the research tables...). Each recipe is shown only once the player may make it: a recipe that needs a research
+// which JEI's crafting page doesn't know: the research tables...); and info pages for the Work Golems (registerRecipes). Each recipe is shown only once the player may make it: a recipe that needs a research
 // entry (a Research tab discovery, RecipeCatalog.lockOf) shows once that's unlocked; the rest always show.
 // Clients don't get recipes in 26.x, so the recipes are the research book's (RecipeCatalog, sent to every client when
 // they join and when datapacks reload). Once a second (and when JEI starts) it adds any new ones, and hides or shows
@@ -67,6 +71,29 @@ public class DustJeiPlugin implements IModPlugin
     {
         registration.addCraftingStation(ElementCrafterCategory.TYPE, DustBlockRegistry.ELEMENT_CRAFTER.get());
         registration.addCraftingStation(ElementCrafterCategory.DUST_CRAFTING, net.minecraft.world.level.block.Blocks.CRAFTING_TABLE);
+    }
+
+    // Info pages (JEI's "i" tab) for the Work Golems: each golem's stats and trait, each rune's job and settings, each
+    // accessory, the core, wand and ledger (the words are the lang file's, so they follow the player's language)
+    @Override
+    public void registerRecipes(mezz.jei.api.registration.IRecipeRegistration registration)
+    {
+        Golems.ITEMS.forEach((material, item) -> registration.addItemStackInfo(new net.minecraft.world.item.ItemStack(item.get()),
+                Component.translatable("dust.jei.golem.stats", (int) material.maxHealth, Math.round(material.speed / GolemMaterial.WOOD.speed * 100), material.slots,
+                        material.fuel().name()),
+                Component.translatable("dust.jei.golem." + material.id),
+                Component.translatable("dust.jei.golem.common")));
+        Golems.RUNES.forEach((type, item) -> registration.addItemStackInfo(new net.minecraft.world.item.ItemStack(item.get()),
+                Component.translatable("dust.rune." + type.id + ".desc"),
+                Component.translatable("dust.jei.rune.common")));
+        Golems.ACCESSORIES.forEach((accessory, item) -> registration.addItemStackInfo(new net.minecraft.world.item.ItemStack(item.get()),
+                Component.translatable("dust.golem_accessory." + accessory.id + ".desc"),
+                Component.translatable("dust.golem_accessory.use")));
+        registration.addItemStackInfo(new net.minecraft.world.item.ItemStack(Golems.CORE.get()), Component.translatable("dust.jei.core"));
+        registration.addItemStackInfo(new net.minecraft.world.item.ItemStack(Golems.WAND.get()), Component.translatable("dust.jei.wand"),
+                Component.translatable("dust.jei.wand.settings"), Component.translatable("dust.jei.wand.golems"));
+        registration.addItemStackInfo(new net.minecraft.world.item.ItemStack(Golems.LEDGER.get()), Component.translatable("dust.jei.ledger"),
+                Component.translatable("dust.jei.ledger.groups"));
     }
 
     // The recipes themselves are added once JEI is running (refresh): the catalog may arrive before or after JEI starts

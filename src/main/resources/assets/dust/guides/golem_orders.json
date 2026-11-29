@@ -53,6 +53,42 @@
     {
       "type": "idle",
       "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_orders.4"
+      },
+      "ticks": 137
+    },
+    {
+      "type": "idle",
+      "ticks": 127
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "dust:golem_wand",
+        "minecraft:red_dye",
+        "dust:golem_ledger"
+      ],
+      "ticks": 50,
+      "button": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_orders.5"
+      },
+      "ticks": 134
+    },
+    {
+      "type": "idle",
+      "ticks": 124
     }
   ]
 }

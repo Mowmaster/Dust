@@ -24,5 +24,6 @@ public final class GolemClient
     {
         event.registerLayerDefinition(GolemModel.LAYER, GolemModel::createBodyLayer);
         event.registerLayerDefinition(GolemAccessoryModel.LAYER, GolemAccessoryModel::createLayer);
+        event.registerLayerDefinition(GolemBandModel.LAYER, GolemBandModel::createLayer);
     }
 }
