@@ -11,13 +11,14 @@ public final class GolemJob
 {
     public enum Kind
     {
-        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR, GUARD, BREED, FISH, SMELT_FILL, SMELT_FUEL, SMELT_EMPTY, MINE, WOODCUT, HUNT;
+        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR, GUARD, BREED, FISH, SMELT_FILL, SMELT_FUEL, SMELT_EMPTY, MINE, WOODCUT, HUNT, LIGHT, COMPOST_FILL, COMPOST_EMPTY, BUILD;
 
         // Kinds that need something fetched from a linked inventory first (seeds, bone meal, a bucket, animal food,
         // something to smelt, fuel)
         public boolean needsSupply()
         {
-            return this == PLANT || this == GROW || this == MILK || this == BREED || this == SMELT_FILL || this == SMELT_FUEL;
+            return this == PLANT || this == GROW || this == MILK || this == BREED || this == SMELT_FILL || this == SMELT_FUEL || this == LIGHT
+                    || this == COMPOST_FILL || this == BUILD;
         }
 
         // Kinds whose results it carries away (to the rune's linked inventories): only collecting. Every other job leaves
@@ -33,10 +34,11 @@ public final class GolemJob
             return this == GUARD || this == HUNT;
         }
 
-        // A Smelt rune's three jobs share their block (the furnace): they're filed by kind as well
+        // A Smelt rune's three jobs share their block (the furnace), a Compost rune's two theirs (the composter): they're
+        // filed by kind as well
         public boolean sharesBlock()
         {
-            return this == SMELT_FILL || this == SMELT_FUEL || this == SMELT_EMPTY;
+            return this == SMELT_FILL || this == SMELT_FUEL || this == SMELT_EMPTY || this == COMPOST_FILL || this == COMPOST_EMPTY;
         }
     }
 

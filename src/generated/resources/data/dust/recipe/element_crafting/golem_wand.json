@@ -10,6 +10,10 @@
     "minecraft:stick",
     "dust:glyph_stone"
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:golem_wand"
   }

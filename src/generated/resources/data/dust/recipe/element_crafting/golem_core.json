@@ -10,6 +10,10 @@
       "element": "dust:spirit"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golem_core",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:golem_core"
   },

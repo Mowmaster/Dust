@@ -117,6 +117,17 @@
       "text": {
         "translate": "guide.dust.golem_upkeep.5"
       },
+      "ticks": 150
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.6"
+      },
       "ticks": 100
     },
     {
@@ -126,7 +137,7 @@
     {
       "type": "text",
       "text": {
-        "translate": "guide.dust.golem_upkeep.6"
+        "translate": "guide.dust.golem_upkeep.7"
       },
       "ticks": 130
     },
@@ -149,7 +160,7 @@
     {
       "type": "text",
       "text": {
-        "translate": "guide.dust.golem_upkeep.7"
+        "translate": "guide.dust.golem_upkeep.8"
       },
       "ticks": 120
     },
@@ -160,7 +171,7 @@
     {
       "type": "text",
       "text": {
-        "translate": "guide.dust.golem_upkeep.8"
+        "translate": "guide.dust.golem_upkeep.9"
       },
       "ticks": 140
     },

@@ -6,6 +6,10 @@
       "element": "dust:fracture"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:netherite_golem"
   },

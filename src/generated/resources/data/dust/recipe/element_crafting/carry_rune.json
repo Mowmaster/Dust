@@ -10,6 +10,10 @@
     "dust:glyph_stone",
     "dust:alchemical_soot"
   ],
+  "research": {
+    "entry": "dust:unlock_work_runes",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:carry_rune"
   }

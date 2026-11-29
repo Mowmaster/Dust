@@ -46,12 +46,14 @@ import java.util.List;
 //               milk      fills one of its buckets (the milk is left on the ground)
 //               guard     fights the monster (a hit every GUARD_EVERY ticks) until it's dead or gone from the area
 //               breed     feeds the animal one of its food
-//               fish      fishes there with its rod for FISH_TICKS (half for a Gold Golem): a fish comes out alive into
-//                         the water, anything else lands on the shore; the rod wears down
+//               fish      fishes there with its rod for golems.fish_seconds (half for a Gold Golem): a fish comes out alive,
+//                         reeled out of the water to land past the golem; anything else lands on the shore; the rod wears down
 //               smelt     fills its furnace's input or fuel with what it fetched, or takes out what's done (dropped)
 //               mine      digs the block (longer for harder blocks, quicker with a better tool), its drops left there
 //               woodcut   fells the whole tree, its logs left on the ground
 //               hunt      fights the creature (as guard) until it's dead
+//               light     sets one of its lights there; build: one of its blocks
+//               compost   fills the composter with what it fetched; empties a full one (the bone meal pops out)
 //               repair    stays by the hurt golem (which sits still meanwhile) mending REPAIR_HEALTH every REPAIR_EVERY
 //                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
 //                         dust runs out
@@ -75,8 +77,9 @@ public class GolemWorkGoal extends Goal
     private static final int SUPPLY_STACK = 16;
     private static final int REPAIR_EVERY = 20;
     private static final int GUARD_EVERY = 20;
-    private static final int FISH_TICKS = 20 * 15;
     private static final int WOODCUT_TICKS = 20;
+    // How far past the golem a reeled-in fish lands
+    private static final double REEL_PAST = 2.0;
 
     private final WorkGolem golem;
     private @Nullable GolemJob job;
@@ -405,6 +408,9 @@ public class GolemWorkGoal extends Goal
             case SMELT_EMPTY -> emptyFurnace(level, doing.target);
             case MINE -> mine(level, doing.target);
             case WOODCUT -> fell(level, doing.target);
+            case LIGHT, BUILD -> place(level, workRune, doing);
+            case COMPOST_FILL -> compost(level, workRune, doing.target);
+            case COMPOST_EMPTY -> emptyComposter(level, doing.target);
             default -> false;
         };
         finishWork(level, workRune, doing, worked);
@@ -417,7 +423,7 @@ public class GolemWorkGoal extends Goal
         GolemJobs.finish(level, doing);
         job = null;
         if (worked) {
-            golem.useFuel();
+            golem.useFuel(doing.kind);
             golem.workSwing();
             golem.gainExperience(1);
         }
@@ -445,7 +451,7 @@ public class GolemWorkGoal extends Goal
         if (doing == null || entity == null || !GolemJobs.stillThere(level, doing)) {
             if (doing != null) GolemJobs.finish(level, doing);
             if (entity != null && !entity.isAlive()) {
-                golem.useFuel();
+                golem.useFuel(doing.kind);
                 golem.gainExperience(1);
             }
             done();
@@ -457,7 +463,7 @@ public class GolemWorkGoal extends Goal
         golem.doHurtTarget(level, entity);
     }
 
-    // Fishing: FISH_TICKS (half for a Gold Golem) by the water, splashes now and then, then the catch (the fishing loot
+    // Fishing: golems.fish_seconds (half for a Gold Golem) by the water, splashes now and then, then the catch (the fishing loot
     // table, as a hook out of open water would get it: fish and junk)
     private void fish(ServerLevel level)
     {
@@ -469,7 +475,8 @@ public class GolemWorkGoal extends Goal
             return;
         }
         stepTicks = 0;
-        if (fishFor == 0) fishFor = (golem.material() == GolemMaterial.GOLD ? FISH_TICKS / 2 : FISH_TICKS) + golem.getRandom().nextInt(100);
+        int fishTicks = com.mowmaster.dust.DustConfig.GOLEM_FISH_SECONDS.get() * 20;
+        if (fishFor == 0) fishFor = (golem.material() == GolemMaterial.GOLD ? fishTicks / 2 : fishTicks) + golem.getRandom().nextInt(100);
         Vec3 water = Vec3.atCenterOf(doing.target).add(0, 0.5, 0);
         if (golem.getRandom().nextInt(40) == 0) level.sendParticles(ParticleTypes.FISHING, water.x, water.y, water.z, 2, 0.2, 0, 0.2, 0);
         if (++waited < fishFor) return;
@@ -507,8 +514,8 @@ public class GolemWorkGoal extends Goal
         *///?}
     }
 
-    // A caught fish comes out alive into the water (a Hunt rune's golems can kill it); anything else lands on the shore
-    // by the golem
+    // A caught fish comes out alive, reeled out of the water to land past the golem (a Hunt rune's golems can kill it);
+    // anything else lands on the shore by the golem
     private void landCatch(ServerLevel level, ItemStack caught, Vec3 water)
     {
         net.minecraft.world.entity.EntityType<?> fish = fishFor(caught);
@@ -518,7 +525,11 @@ public class GolemWorkGoal extends Goal
                 if (alive == null) continue;
                 // From a bucket: it doesn't despawn
                 if (alive instanceof net.minecraft.world.entity.animal.fish.AbstractFish swimmer) swimmer.setFromBucket(true);
-                alive.snapTo(water.x, water.y - 0.4, water.z, golem.getRandom().nextFloat() * 360F, 0);
+                alive.snapTo(water.x, water.y, water.z, golem.getRandom().nextFloat() * 360F, 0);
+                // Reeled in: thrown out of the water past the golem, as a hook pulls its catch (vanilla's FishingHook)
+                Vec3 landing = golem.position().add(golem.position().subtract(water).multiply(1, 0, 1).normalize().scale(REEL_PAST));
+                double dx = landing.x - water.x, dy = landing.y - water.y, dz = landing.z - water.z;
+                alive.setDeltaMovement(dx * 0.1, dy * 0.1 + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08, dz * 0.1);
                 level.addFreshEntity(alive);
             }
             return;
@@ -579,7 +590,9 @@ public class GolemWorkGoal extends Goal
     {
         BlockState state = level.getBlockState(pos);
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        List<ItemStack> drops = new java.util.ArrayList<>(Block.getDrops(state, level, pos, blockEntity, golem, ItemStack.EMPTY));
+        // With a hoe in hand its enchantments count (Fortune)
+        ItemStack hoe = golem.tool().is(net.minecraft.tags.ItemTags.HOES) ? golem.tool() : ItemStack.EMPTY;
+        List<ItemStack> drops = new java.util.ArrayList<>(Block.getDrops(state, level, pos, blockEntity, golem, hoe));
         // A Gold Golem: one in four harvests gives one more of something
         if (golem.material() == GolemMaterial.GOLD && golem.getRandom().nextInt(4) == 0 && !drops.isEmpty()) {
             ItemStack bonus = drops.get(golem.getRandom().nextInt(drops.size()));
@@ -647,6 +660,48 @@ public class GolemWorkGoal extends Goal
             level.setBlock(log, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
         if (tool.is(net.minecraft.tags.ItemTags.AXES)) tool.hurtAndBreak(1, golem, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        return true;
+    }
+
+    // Places one of what it fetched (a light, a block) at the job's spot, if nothing's standing in the way
+    private boolean place(ServerLevel level, WorkRune workRune, GolemJob doing)
+    {
+        int slot = supplySlot(level, workRune, doing.kind, doing.target);
+        if (slot < 0) return false;
+        ItemStack stack = golem.inventory().getItem(slot);
+        if (!(stack.getItem() instanceof BlockItem item)) return false;
+        BlockState state = item.getBlock().defaultBlockState();
+        if (!level.isUnobstructed(state, doing.target, net.minecraft.world.phys.shapes.CollisionContext.empty())) return false;
+        level.setBlock(doing.target, state, Block.UPDATE_ALL);
+        level.playSound(null, doing.target, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        stack.shrink(1);
+        used();
+        return true;
+    }
+
+    // Fills the composter with what it fetched (one at a time, as a hand would), until it's full or it runs out
+    private boolean compost(ServerLevel level, WorkRune workRune, BlockPos pos)
+    {
+        boolean any = false;
+        for (int tries = 0; tries < 16; tries++) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(Blocks.COMPOSTER) || state.getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL) >= net.minecraft.world.level.block.ComposterBlock.MAX_LEVEL) break;
+            int slot = supplySlot(level, workRune, GolemJob.Kind.COMPOST_FILL, pos);
+            if (slot < 0) break;
+            // insertItem uses one of the stack up (whether or not the level went up)
+            net.minecraft.world.level.block.ComposterBlock.insertItem(golem, state, level, golem.inventory().getItem(slot), pos);
+            any = true;
+        }
+        if (any) used();
+        return any;
+    }
+
+    // Empties a full composter: its bone meal pops out on top
+    private boolean emptyComposter(ServerLevel level, BlockPos pos)
+    {
+        BlockState state = level.getBlockState(pos);
+        if (!GolemJobs.compostWork(level, pos, GolemJob.Kind.COMPOST_EMPTY)) return false;
+        net.minecraft.world.level.block.ComposterBlock.extractProduce(golem, state, level, pos);
         return true;
     }
 
@@ -826,6 +881,9 @@ public class GolemWorkGoal extends Goal
             case TEND -> List.of(GolemJob.Kind.MILK);
             case BREED -> List.of(GolemJob.Kind.BREED);
             case SMELT -> List.of(GolemJob.Kind.SMELT_FILL, GolemJob.Kind.SMELT_FUEL);
+            case LIGHT -> List.of(GolemJob.Kind.LIGHT);
+            case COMPOST -> List.of(GolemJob.Kind.COMPOST_FILL);
+            case BUILD -> List.of(GolemJob.Kind.BUILD);
             default -> List.of();
         };
         if (kinds.isEmpty() || !golem.carrying()) return false;

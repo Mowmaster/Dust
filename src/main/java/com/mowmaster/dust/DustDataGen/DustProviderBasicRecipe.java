@@ -392,14 +392,15 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 cost(DustElements.TOOL, 10));
     }
 
-    // Work Golems (Features/Golems): the Golem Core (soot round a Creature crystal, with Creature and Spirit dust); each golem
+    // Work Golems (Features/Golems), each behind its Research tab discovery (ResearchProgress: the core, the golems, the
+    // runes, the accessories; all unlocked while research.all_unlocked is on): the Golem Core (soot round a Creature crystal, with Creature and Spirit dust); each golem
     // (a core on two of its material, with its fuel's dust: hay, logs, copper, clay, snow, wool, iron, gold blocks, or
     // netherite ingots); the Golem Wand (a stick through a Glyph Stone); each Work Rune (a Glyph Stone and soot, with 100
     // of each element its order matches: Harvest Plants + Tool, Plant Seeds, Carry Motion, Collect Vacuum, Grow Growth,
     // Tend Tool, Repair Healing, Guard Protection, Breed Creature, Fish Water, Smelt Fire, Mine Fracture, Woodcut Trees, Hunt
-// Damage); the Golem Ledger (a book and a Golem Core's soot, Knowledge dust); the accessories
+// Damage, Light Light, Compost Fungus, Build Order); the Golem Ledger (a book and a Golem Core's soot, Knowledge dust); the accessories
     private void golemRecipes(Item soot) {
-        elementShaped(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), "golem_core", Optional.empty(),
+        elementShaped(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), "golem_core", unlock("golem_core"),
                 java.util.Map.of('S', Ingredient.of(soot), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.CREATURE).get())),
                 List.of(" S ", "SCS", " S "), cost(DustElements.CREATURE, 50), cost(DustElements.SPIRIT, 50));
         java.util.Map<com.mowmaster.dust.Features.Golems.GolemMaterial, Ingredient> materials = java.util.Map.of(
@@ -414,19 +415,19 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 com.mowmaster.dust.Features.Golems.GolemMaterial.NETHERITE, Ingredient.of(Items.NETHERITE_INGOT));
         for (var entry : materials.entrySet()) {
             var material = entry.getKey();
-            elementShaped(com.mowmaster.dust.Features.Golems.Golems.ITEMS.get(material).get(), material.id + "_golem", Optional.empty(),
+            elementShaped(com.mowmaster.dust.Features.Golems.Golems.ITEMS.get(material).get(), material.id + "_golem", unlock("golems"),
                     java.util.Map.of('K', Ingredient.of(com.mowmaster.dust.Features.Golems.Golems.CORE.get()), 'M', entry.getValue()),
                     List.of("K", "M", "M"), cost(material.fuel(), 20));
         }
         Item glyphStone = DustBlockRegistry.GLYPH_STONE.asItem();
-        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.LEDGER.get(), 1, "golem_ledger", Optional.empty(),
+        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.LEDGER.get(), 1, "golem_ledger", unlock("golems"),
                 List.of(Ingredient.of(Items.BOOK), Ingredient.of(soot)), cost(DustElements.KNOWLEDGE, 20), cost(DustElements.CREATURE, 20));
-        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), 1, "golem_wand", Optional.empty(),
+        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), 1, "golem_wand", unlock("golems"),
                 List.of(Ingredient.of(Items.STICK), Ingredient.of(glyphStone)), cost(DustElements.CREATURE, 20));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.HARVEST).get(), 1, "harvest_rune",
-                Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
+                unlock("work_runes"), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.PLANT).get(), 1, "plant_rune",
-                Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
+                unlock("work_runes"), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
         java.util.Map<com.mowmaster.dust.Features.Golems.RuneType, DustElement> runeElements = java.util.Map.ofEntries(
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.CARRY, DustElements.MOTION),
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.COLLECT, DustElements.VACUUM),
@@ -439,39 +440,42 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.SMELT, DustElements.FIRE),
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.MINE, DustElements.FRACTURE),
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.WOODCUT, DustElements.TREES),
-                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.HUNT, DustElements.DAMAGE));
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.HUNT, DustElements.DAMAGE),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.LIGHT, DustElements.LIGHT),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.COMPOST, DustElements.FUNGUS),
+                java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.BUILD, DustElements.ORDER));
         for (var entry : runeElements.entrySet()) {
-            elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(entry.getKey()).get(), 1, entry.getKey().id + "_rune", Optional.empty(),
+            elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(entry.getKey()).get(), 1, entry.getKey().id + "_rune", unlock("work_runes"),
                     List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(entry.getValue(), 100));
         }
         // The accessories: a Resting Charm (a Spirit crystal on a string, Life and Change dust: it turns the aura into
         // fuel); a Satchel (leather round a chest); Swift Bands (a Motion crystal on leather); Plating (iron round an
         // Armor crystal)
         var accessories = com.mowmaster.dust.Features.Golems.Golems.ACCESSORIES;
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.RESTING).get(), "golem_resting", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.RESTING).get(), "golem_resting", unlock("golem_accessories"),
                 java.util.Map.of('S', Ingredient.of(Items.STRING), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.SPIRIT).get())),
                 List.of(" S ", "S S", " C "), cost(DustElements.LIFE, 50), cost(DustElements.CHANGE, 50));
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.SATCHEL).get(), "golem_satchel", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.SATCHEL).get(), "golem_satchel", unlock("golem_accessories"),
                 java.util.Map.of('L', Ingredient.of(Items.LEATHER), 'C', Ingredient.of(Items.CHEST)),
                 List.of("LLL", "LCL", "LLL"), cost(DustElements.CREATURE, 20));
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.SWIFT).get(), "golem_swift", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.SWIFT).get(), "golem_swift", unlock("golem_accessories"),
                 java.util.Map.of('L', Ingredient.of(Items.LEATHER), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.MOTION).get())),
                 List.of("L L", "LCL"), cost(DustElements.MOTION, 50));
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.PLATED).get(), "golem_plated", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.PLATED).get(), "golem_plated", unlock("golem_accessories"),
                 java.util.Map.of('I', Ingredient.of(Items.IRON_INGOT), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.ARMOR).get())),
                 List.of("I I", "ICI", "III"), cost(DustElements.ARMOR, 50));
         // A Ball and Chain (an iron block on chains, Stone and Earth dust); a Lantern (a lantern with a Light crystal); a
         // Magnet (iron round a Vacuum crystal); a Mending Charm (a Healing crystal on a string, with gold)
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.BALL_AND_CHAIN).get(), "golem_ball_and_chain", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.BALL_AND_CHAIN).get(), "golem_ball_and_chain", unlock("golem_accessories"),
                 java.util.Map.of('L', Ingredient.of(Items.IRON_CHAIN), 'B', Ingredient.of(Items.IRON_BLOCK)),
                 List.of("L  ", " L ", "  B"), cost(DustElements.STONE, 50), cost(DustElements.EARTH, 50));
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.LANTERN).get(), "golem_lantern", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.LANTERN).get(), "golem_lantern", unlock("golem_accessories"),
                 java.util.Map.of('L', Ingredient.of(Items.LANTERN), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.LIGHT).get())),
                 List.of("C", "L"), cost(DustElements.LIGHT, 50));
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.MAGNET).get(), "golem_magnet", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.MAGNET).get(), "golem_magnet", unlock("golem_accessories"),
                 java.util.Map.of('I', Ingredient.of(Items.IRON_INGOT), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.VACUUM).get())),
                 List.of("I I", "I I", " C "), cost(DustElements.VACUUM, 50));
-        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.MENDING).get(), "golem_mending", Optional.empty(),
+        elementShaped(accessories.get(com.mowmaster.dust.Features.Golems.GolemAccessory.MENDING).get(), "golem_mending", unlock("golem_accessories"),
                 java.util.Map.of('S', Ingredient.of(Items.STRING), 'G', Ingredient.of(Items.GOLD_INGOT),
                         'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.HEALING).get())),
                 List.of(" S ", "S S", "GCG"), cost(DustElements.HEALING, 50), cost(DustElements.LIFE, 50));

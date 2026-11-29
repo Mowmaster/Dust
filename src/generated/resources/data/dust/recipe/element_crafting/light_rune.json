@@ -1,0 +1,20 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 100,
+      "element": "dust:light"
+    }
+  ],
+  "ingredients": [
+    "dust:glyph_stone",
+    "dust:alchemical_soot"
+  ],
+  "research": {
+    "entry": "dust:unlock_work_runes",
+    "tab": "dust:research"
+  },
+  "result": {
+    "id": "dust:light_rune"
+  }
+}

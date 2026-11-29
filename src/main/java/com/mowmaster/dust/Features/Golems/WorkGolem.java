@@ -54,12 +54,15 @@ import java.util.List;
 // as much health again), a Ball and Chain (kept near its anchor), a Lantern (lights dark work), a Magnet (pulls in items
 // while gathering), a Mending Charm (mends itself with fuel). Being mended (a Repair rune's golem: repairedBy) it sits still and works at nothing.
 // Orders from a Golem Wand (right-click it with one): WORK (takes jobs from runes), FOLLOW (follows you, no jobs), STAY
-// (sits where it is). It can wear armor too, only for its looks (none of the armor's protection or other effects).
+// (sits where it is). With a rune picked on the wand, right-clicking it links it to that rune instead (again to unlink;
+// sneaking clears every link): a linked golem takes orders only from its linked runes, wherever it is. Given a tool, a
+// weapon or a fishing rod (right-click it with one) it holds it and takes the jobs it suits first (suits). It can wear armor too, only for its looks (none of the armor's protection or other effects).
 // Right-click it:
 //   with an accessory                 puts it on (what it wore comes back to you)
 //   with a piece of armor             puts it on, for looks only (what it wore there comes back to you)
-//   with shears                       takes off its accessory, or else its armor (helmet first)
-//   with a Golem Wand                 its next order: work, follow you, stay
+//   with shears                       takes off its accessories, else its armor (helmet first), else its tool
+//   with a tool, weapon or rod        it holds it (what it held comes back to you)
+//   with a Golem Wand                 its next order: work, follow you, stay (or, with a rune picked, links it to that rune)
 //   with dust of its fuel's element   feeds it (as much as it needs)
 //   with an empty hand                what it is, its fuel, what it carries and how much work there is near it
 //   sneaking, with an empty hand      picks it up (as its item, keeping its fuel; what it carried drops)
@@ -100,8 +103,12 @@ public class WorkGolem extends PathfinderMob
         public final String id = name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    // Experience needed for each level (index: the level)
+    // Experience needed for each level (index: the level), times golems.experience_scale
     public static final int[] LEVELS = {0, 20, 60, 150, 300, 500};
+    public static final int TOP_LEVEL = LEVELS.length - 1;
+    // Runes it's linked to with a Golem Wand: it takes orders only from those (from anywhere), up to MAX_LINKED_RUNES
+    public static final int MAX_LINKED_RUNES = 4;
+    private final List<RuneRef> linkedRunes = new ArrayList<>();
     public static final int SECOND_SLOT_LEVEL = 3;
     private static final EntityDataAccessor<String> WORN_SECOND = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
     private int experience;
@@ -289,8 +296,19 @@ public class WorkGolem extends PathfinderMob
 
     public int golemLevel()
     {
+        return levelFor(experience);
+    }
+
+    // The experience a level needs (golems.experience_scale times LEVELS)
+    public static int experienceFor(int level)
+    {
+        return (int) Math.round(LEVELS[Math.max(0, Math.min(TOP_LEVEL, level))] * com.mowmaster.dust.DustConfig.GOLEM_EXPERIENCE_SCALE.get());
+    }
+
+    public static int levelFor(int experience)
+    {
         int level = 0;
-        while (level + 1 < LEVELS.length && experience >= LEVELS[level + 1]) level++;
+        while (level < TOP_LEVEL && experience >= experienceFor(level + 1)) level++;
         return level;
     }
 
@@ -298,7 +316,7 @@ public class WorkGolem extends PathfinderMob
     public void gainExperience(int amount)
     {
         int before = golemLevel();
-        experience = Math.min(LEVELS[LEVELS.length - 1], experience + amount);
+        experience = Math.min(experienceFor(TOP_LEVEL), experience + amount);
         if (golemLevel() == before || !(level() instanceof ServerLevel level)) return;
         float health = getHealth();
         setMaterial(material());
@@ -615,6 +633,56 @@ public class WorkGolem extends PathfinderMob
         fuel = Math.max(0, fuel - fuelPerJob());
     }
 
+    // The fuel a job of this kind uses: heavy jobs (mining, felling, a catch) golems.heavy_job_fuel times as much
+    public void useFuel(GolemJob.Kind kind)
+    {
+        boolean heavy = kind == GolemJob.Kind.MINE || kind == GolemJob.Kind.WOODCUT || kind == GolemJob.Kind.FISH;
+        fuel = Math.max(0, fuel - fuelPerJob() * (heavy ? com.mowmaster.dust.DustConfig.GOLEM_HEAVY_JOB_FUEL.get() : 1));
+    }
+
+    // ---- runes it's linked to ----
+
+    public List<RuneRef> linkedRunes()
+    {
+        return linkedRunes;
+    }
+
+    // Links it to the rune, or unlinks it if it was; false if it's already linked to MAX_LINKED_RUNES others
+    public boolean toggleLinked(RuneRef rune)
+    {
+        if (linkedRunes.remove(rune)) return true;
+        if (linkedRunes.size() >= MAX_LINKED_RUNES) return false;
+        linkedRunes.add(rune);
+        return true;
+    }
+
+    // ---- tools and weapons ----
+
+    // Something it can be given to hold: a tool (pickaxe, axe, shovel, hoe), a weapon, or a fishing rod; not shears
+    // (they take things off it)
+    public static boolean equippable(ItemStack stack)
+    {
+        if (stack.isEmpty() || stack.is(net.minecraft.world.item.Items.SHEARS)) return false;
+        return stack.has(net.minecraft.core.component.DataComponents.TOOL) || stack.has(net.minecraft.core.component.DataComponents.WEAPON)
+                || stack.getItem() instanceof net.minecraft.world.item.FishingRodItem;
+    }
+
+    // Whether what it holds suits this kind of job (it takes those first): a pickaxe or shovel that digs the block (Mine),
+    // an axe (Woodcut), a fishing rod (Fish), a weapon (Guard, Hunt), a hoe (Harvest)
+    public boolean suits(GolemJob.Kind kind, net.minecraft.core.BlockPos target)
+    {
+        ItemStack held = tool();
+        if (held.isEmpty()) return false;
+        return switch (kind) {
+            case MINE -> level().isLoaded(target) && held.getDestroySpeed(level().getBlockState(target)) > 1.0F;
+            case WOODCUT -> held.is(net.minecraft.tags.ItemTags.AXES);
+            case FISH -> held.getItem() instanceof net.minecraft.world.item.FishingRodItem;
+            case GUARD, HUNT -> held.has(net.minecraft.core.component.DataComponents.WEAPON);
+            case HARVEST -> held.is(net.minecraft.tags.ItemTags.HOES);
+            default -> false;
+        };
+    }
+
     public void setFuel(int fuel)
     {
         this.fuel = Math.max(0, Math.min(MAX_FUEL, fuel));
@@ -713,11 +781,26 @@ public class WorkGolem extends PathfinderMob
     {
         ItemStack held = player.getItemInHand(hand);
         if (!(level() instanceof ServerLevel level)) return held.isEmpty() || isFuel(held) || traitItem(held) || held.getItem() instanceof GolemAccessoryItem
-                || held.getItem() instanceof GolemWandItem || armorSlot(held) != null || (held.is(net.minecraft.world.item.Items.SHEARS) && wearsAnything())
+                || held.getItem() instanceof GolemWandItem || armorSlot(held) != null || equippable(held) || (held.is(net.minecraft.world.item.Items.SHEARS) && wearsAnything())
                 ? InteractionResult.SUCCESS : InteractionResult.PASS;
         if (held.getItem() instanceof GolemWandItem) {
-            nextMode(player);
+            RuneRef picked = held.get(DustComponentDataRegistry.SELECTED_RUNE.get());
+            if (player.isSecondaryUseActive()) {
+                // Sneaking: every rune link cleared
+                linkedRunes.clear();
+                player.sendOverlayMessage(Component.translatable("dust.golem.links_cleared", getDisplayName()));
+            } else if (picked != null) {
+                boolean was = linkedRunes.contains(picked);
+                if (!toggleLinked(picked)) player.sendOverlayMessage(Component.translatable("dust.golem.links_full", getDisplayName(), MAX_LINKED_RUNES));
+                else player.sendOverlayMessage(Component.translatable(was ? "dust.golem.unlinked" : "dust.golem.linked", getDisplayName(), linkedRunes.size(), MAX_LINKED_RUNES));
+            } else nextMode(player);
             level.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8F, 1.2F);
+            return InteractionResult.SUCCESS;
+        }
+        if (equippable(held)) {
+            ItemStack before = holdTool(held.split(1));
+            if (!before.isEmpty()) com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, before);
+            level.playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL, 1.0F, 1.2F);
             return InteractionResult.SUCCESS;
         }
         if (isFuel(held)) {
@@ -756,6 +839,8 @@ public class WorkGolem extends PathfinderMob
                 setCosmetic(slot, ItemStack.EMPTY);
                 break;
             }
+            // Last, the tool in its hand
+            if (off.isEmpty()) off = holdTool(ItemStack.EMPTY);
             com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, off);
             level.playSound(null, blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
@@ -776,7 +861,7 @@ public class WorkGolem extends PathfinderMob
 
     private boolean wearsAnything()
     {
-        if (!accessory.isEmpty() || !secondAccessory.isEmpty()) return true;
+        if (!accessory.isEmpty() || !secondAccessory.isEmpty() || !tool().isEmpty()) return true;
         for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) if (!cosmetic(slot).isEmpty()) return true;
         return false;
     }
@@ -786,7 +871,7 @@ public class WorkGolem extends PathfinderMob
     {
         lines.add(Component.translatable("dust.golem.reading.mode", Component.translatable("dust.golem.mode_name." + mode().id)));
         int golemLevel = golemLevel();
-        lines.add(golemLevel + 1 < LEVELS.length ? Component.translatable("dust.golem.reading.level", golemLevel, experience, LEVELS[golemLevel + 1])
+        lines.add(golemLevel < TOP_LEVEL ? Component.translatable("dust.golem.reading.level", golemLevel, experience, experienceFor(golemLevel + 1))
                 : Component.translatable("dust.golem.reading.level_max", golemLevel));
         if (doing != null) lines.add(Component.translatable("dust.golem.reading.doing", Component.translatable("dust.golem.job." + doing.kind.name().toLowerCase(java.util.Locale.ROOT)),
                 doing.target.toShortString()));
@@ -796,6 +881,7 @@ public class WorkGolem extends PathfinderMob
         GolemAccessory second = secondAccessory();
         if (second != null) lines.add(Component.translatable("dust.golem.reading.wearing", Component.translatable("item.dust.golem_" + second.id)));
         if (!tool().isEmpty()) lines.add(Component.translatable("dust.golem.reading.tool", tool().getHoverName()));
+        if (!linkedRunes.isEmpty()) lines.add(Component.translatable("dust.golem.reading.linked", linkedRunes.size()));
         if (anchor != null) lines.add(Component.translatable("dust.golem.reading.anchor", anchor.toShortString(), com.mowmaster.dust.DustConfig.GOLEM_ANCHOR_RADIUS.get()));
         int carried = 0;
         for (ItemStack stack : inventory.getItems()) carried += stack.getCount();
@@ -916,6 +1002,7 @@ public class WorkGolem extends PathfinderMob
         if (!accessory.isEmpty()) output.store("accessory", ItemStack.CODEC, accessory);
         if (!secondAccessory.isEmpty()) output.store("second_accessory", ItemStack.CODEC, secondAccessory);
         output.putInt("experience", experience);
+        if (!linkedRunes.isEmpty()) output.store("linked_runes", RuneRef.CODEC.listOf(), List.copyOf(linkedRunes));
         if (owner != null) output.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         output.putString("mode", mode().id);
         if (followed != null) output.store("followed", net.minecraft.core.UUIDUtil.CODEC, followed);
@@ -937,6 +1024,8 @@ public class WorkGolem extends PathfinderMob
         accessory = input.read("accessory", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         secondAccessory = input.read("second_accessory", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         experience = input.getIntOr("experience", 0);
+        linkedRunes.clear();
+        input.read("linked_runes", RuneRef.CODEC.listOf()).ifPresent(linkedRunes::addAll);
         owner = input.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         GolemAccessory worn = accessory(), wornSecond = secondAccessory();
         entityData.set(WORN, worn == null ? "" : worn.id);

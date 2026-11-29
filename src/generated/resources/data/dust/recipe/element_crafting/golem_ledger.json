@@ -14,6 +14,10 @@
     "minecraft:book",
     "dust:alchemical_soot"
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:golem_ledger"
   }

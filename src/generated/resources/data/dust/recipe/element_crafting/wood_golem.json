@@ -6,6 +6,10 @@
       "element": "dust:life"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:wood_golem"
   },

@@ -6,6 +6,10 @@
       "element": "dust:armor"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:iron_golem"
   },

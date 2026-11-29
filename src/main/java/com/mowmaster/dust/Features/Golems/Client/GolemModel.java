@@ -1,10 +1,12 @@
 package com.mowmaster.dust.Features.Golems.Client;
 
 import com.mowmaster.dust.DustReferences;
+import com.mowmaster.dust.Features.Golems.GolemMaterial;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -12,13 +14,18 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-// The Work Golem's placeholder model, built in code (a Blockbench model can replace it later): a stout little figure,
-// 21 pixels tall, on a 64 x 64 texture (textures/entity/golem/<material>.png):
-//   head  6 x 6 x 6 with a small nose          texture (0, 0)
-//   nose  2 x 2 x 1                            texture (24, 0)
-//   body  8 x 9 x 5                            texture (0, 16)
-//   arms  3 x 9 x 3 each                       texture (32, 16)
-//   legs  3 x 6 x 3 each                       texture (32, 32)
+// The Work Golem's model, built in code (a Blockbench model can replace it later): a stout little figure, 21 pixels tall,
+// on a 64 x 64 texture (textures/entity/golem/<material>.png). Its parts and their pivots (which its accessories and
+// armor follow: GolemAccessoryModel, GolemArmorModel) stay as they were; each is a few boxes:
+//   head       6 x 6 x 6, a nose, a brow                         texture (0, 0), (24, 0), (24, 4)
+//   body       a torso 8 x 6 x 5, a belt, hips                   texture (0, 16), (0, 28), (0, 34)
+//   arms       upper arm, forearm, a shoulder pad                texture (32, 16), (32, 24), (44, 16)
+//   legs       leg, foot                                         texture (32, 32), (32, 40)
+//   details    one set per material, only its own shown:         texture (0, 46) onward
+//              straw tufts, a wooden sprout, a clay rim, snow buttons, a wool collar, a copper antenna, iron bands,
+//              a gold crown, netherite horns
+// The boxes and the placeholder textures were made from one list, so their places match: keep the texture offsets when
+// changing a box.
 // Model space: y grows downward, 24 is the ground. It walks swinging its arms and legs, holds its arms forward while it
 // carries something, swings them down when it works, and sits with its legs out while it rests, stays or is being mended.
 // What it wears is drawn over it: its accessories (GolemAccessoryModel) and its armor (GolemArmorModel); a tool it holds
@@ -33,6 +40,8 @@ public class GolemModel extends EntityModel<GolemRenderState> implements net.min
     private final ModelPart leftArm;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    // Each material's details (straw tufts, a wooden sprout, a copper antenna, a gold crown...): only its own are shown
+    private final java.util.Map<GolemMaterial, java.util.List<ModelPart>> details = new java.util.EnumMap<>(GolemMaterial.class);
 
     public GolemModel(ModelPart root)
     {
@@ -43,22 +52,82 @@ public class GolemModel extends EntityModel<GolemRenderState> implements net.min
         this.leftArm = root.getChild("left_arm");
         this.rightLeg = root.getChild("right_leg");
         this.leftLeg = root.getChild("left_leg");
+        for (GolemMaterial material : GolemMaterial.values()) {
+            java.util.List<ModelPart> found = new java.util.ArrayList<>();
+            for (ModelPart part : new ModelPart[] {head, body, rightArm, leftArm, rightLeg, leftLeg}) {
+                if (part.hasChild("detail_" + material.id)) found.add(part.getChild("detail_" + material.id));
+            }
+            details.put(material, found);
+        }
     }
 
     public static LayerDefinition createBodyLayer()
     {
+        // Boxes: x, y, z from the part's pivot, then width, height, depth (made from the same list as the textures)
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        // Each part: its boxes (offsets from its pivot) and its pivot (PartPose.offset)
-        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -6.0F, -3.0F, 6, 6, 6),
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3.0F, -6.0F, -3.0F, 6, 6, 6)
+                .texOffs(24, 0).addBox(-1.0F, -3.0F, -4.0F, 2, 2, 1)
+                .texOffs(24, 4).addBox(-3.0F, -6.0F, -3.5F, 6, 1, 1),
                 PartPose.offset(0.0F, 9.0F, 0.0F));
-        head.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(24, 0).addBox(-1.0F, -3.0F, -4.0F, 2, 2, 1), PartPose.ZERO);
-        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 16).addBox(-4.0F, 0.0F, -2.5F, 8, 9, 5), PartPose.offset(0.0F, 9.0F, 0.0F));
-        root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(32, 16).addBox(-3.0F, -1.0F, -1.5F, 3, 9, 3), PartPose.offset(-4.0F, 10.0F, 0.0F));
-        root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(32, 16).mirror().addBox(0.0F, -1.0F, -1.5F, 3, 9, 3), PartPose.offset(4.0F, 10.0F, 0.0F));
-        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(32, 32).addBox(-1.5F, 0.0F, -1.5F, 3, 6, 3), PartPose.offset(-2.0F, 18.0F, 0.0F));
-        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(32, 32).mirror().addBox(-1.5F, 0.0F, -1.5F, 3, 6, 3), PartPose.offset(2.0F, 18.0F, 0.0F));
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 16).addBox(-4.0F, 0.0F, -2.5F, 8, 6, 5)
+                .texOffs(0, 28).addBox(-3.5F, 6.0F, -2.0F, 7, 1, 4, new CubeDeformation(0.1F))
+                .texOffs(0, 34).addBox(-3.5F, 7.0F, -2.0F, 7, 2, 4),
+                PartPose.offset(0.0F, 9.0F, 0.0F));
+        PartDefinition rightArm = root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(32, 16).addBox(-3.0F, -1.0F, -1.5F, 3, 5, 3)
+                .texOffs(32, 24).addBox(-3.0F, 4.0F, -1.5F, 3, 4, 3, new CubeDeformation(0.2F))
+                .texOffs(44, 16).addBox(-3.5F, -1.5F, -2.0F, 4, 2, 4),
+                PartPose.offset(-4.0F, 10.0F, 0.0F));
+        PartDefinition leftArm = root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(32, 16).mirror().addBox(0.0F, -1.0F, -1.5F, 3, 5, 3)
+                .texOffs(32, 24).mirror().addBox(0.0F, 4.0F, -1.5F, 3, 4, 3, new CubeDeformation(0.2F))
+                .texOffs(44, 16).mirror().addBox(-0.5F, -1.5F, -2.0F, 4, 2, 4),
+                PartPose.offset(4.0F, 10.0F, 0.0F));
+        PartDefinition rightLeg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(32, 32).addBox(-1.5F, 0.0F, -1.5F, 3, 5, 3)
+                .texOffs(32, 40).addBox(-1.5F, 5.0F, -2.5F, 3, 1, 4),
+                PartPose.offset(-2.0F, 18.0F, 0.0F));
+        PartDefinition leftLeg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(32, 32).mirror().addBox(-1.5F, 0.0F, -1.5F, 3, 5, 3)
+                .texOffs(32, 40).mirror().addBox(-1.5F, 5.0F, -2.5F, 3, 1, 4),
+                PartPose.offset(2.0F, 18.0F, 0.0F));
+        // Each material's details, on whichever parts they sit (only its own shown: setupAnim)
+        head.addOrReplaceChild("detail_straw", CubeListBuilder.create()
+                .texOffs(0, 46).addBox(-2.0F, -8.0F, -1.0F, 1, 2, 1)
+                .texOffs(0, 46).addBox(0.0F, -9.0F, 0.0F, 1, 3, 1)
+                .texOffs(0, 46).addBox(1.0F, -8.0F, -2.0F, 1, 2, 1), PartPose.ZERO);
+        rightArm.addOrReplaceChild("detail_straw", CubeListBuilder.create()
+                .texOffs(0, 46).addBox(-2.0F, 7.0F, -2.0F, 1, 2, 1), PartPose.ZERO);
+        head.addOrReplaceChild("detail_wood", CubeListBuilder.create()
+                .texOffs(0, 46).addBox(0.0F, -8.0F, 0.0F, 1, 2, 1)
+                .texOffs(8, 46).addBox(-1.0F, -9.0F, -1.0F, 2, 1, 2)
+                .texOffs(8, 46).addBox(1.0F, -9.0F, 0.0F, 2, 1, 2), PartPose.ZERO);
+        body.addOrReplaceChild("detail_clay", CubeListBuilder.create()
+                .texOffs(16, 48).addBox(-4.0F, 3.0F, -2.8F, 8, 1, 1), PartPose.ZERO);
+        body.addOrReplaceChild("detail_snow", CubeListBuilder.create()
+                .texOffs(16, 46).addBox(-0.5F, 1.0F, -3.0F, 1, 1, 1)
+                .texOffs(16, 46).addBox(-0.5F, 3.0F, -3.0F, 1, 1, 1), PartPose.ZERO);
+        body.addOrReplaceChild("detail_wool", CubeListBuilder.create()
+                .texOffs(0, 50).addBox(-4.5F, -1.0F, -3.0F, 9, 2, 6), PartPose.ZERO);
+        head.addOrReplaceChild("detail_copper", CubeListBuilder.create()
+                .texOffs(0, 46).addBox(-0.5F, -9.0F, -0.5F, 1, 3, 1)
+                .texOffs(8, 46).addBox(-1.0F, -10.0F, -1.0F, 2, 1, 2), PartPose.ZERO);
+        body.addOrReplaceChild("detail_iron", CubeListBuilder.create()
+                .texOffs(16, 48).addBox(-4.0F, 2.0F, -2.8F, 8, 1, 1)
+                .texOffs(16, 48).addBox(-4.0F, 4.0F, -2.8F, 8, 1, 1), PartPose.ZERO);
+        head.addOrReplaceChild("detail_gold", CubeListBuilder.create()
+                .texOffs(32, 46).addBox(-3.0F, -7.0F, -3.0F, 6, 1, 6)
+                .texOffs(16, 46).addBox(-2.5F, -8.0F, -3.0F, 1, 1, 1)
+                .texOffs(16, 46).addBox(-0.5F, -8.0F, -3.0F, 1, 1, 1)
+                .texOffs(16, 46).addBox(1.5F, -8.0F, -3.0F, 1, 1, 1), PartPose.ZERO);
+        head.addOrReplaceChild("detail_netherite", CubeListBuilder.create()
+                .texOffs(0, 46).addBox(-3.0F, -8.0F, -1.0F, 1, 2, 1)
+                .texOffs(0, 46).addBox(2.0F, -8.0F, -1.0F, 1, 2, 1), PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64);
+
     }
 
     @Override
@@ -67,6 +136,9 @@ public class GolemModel extends EntityModel<GolemRenderState> implements net.min
         // Back to the resting pose first
         super.setupAnim(state);
         pose(state, head, body, rightArm, leftArm, rightLeg, leftLeg);
+        for (java.util.Map.Entry<GolemMaterial, java.util.List<ModelPart>> entry : details.entrySet()) {
+            for (ModelPart part : entry.getValue()) part.visible = entry.getKey() == state.material;
+        }
     }
 
     // Where a held tool goes: its hand, at the end of its (shorter, thinner) arm, a little smaller than a player's

@@ -17,7 +17,10 @@
     "dust:smelt_rune",
     "dust:mine_rune",
     "dust:woodcut_rune",
-    "dust:hunt_rune"
+    "dust:hunt_rune",
+    "dust:light_rune",
+    "dust:compost_rune",
+    "dust:build_rune"
   ],
   "plate": {
     "width": 7,
@@ -238,6 +241,28 @@
       "type": "text",
       "text": {
         "translate": "guide.dust.work_runes.9"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.10"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.11"
       },
       "ticks": 110
     },

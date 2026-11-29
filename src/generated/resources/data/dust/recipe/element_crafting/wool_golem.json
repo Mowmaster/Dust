@@ -6,6 +6,10 @@
       "element": "dust:creature"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:wool_golem"
   },

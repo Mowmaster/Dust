@@ -64,8 +64,7 @@ public class GolemItem extends Item
         builder.accept(Component.translatable("dust.golem.tooltip.stats", material.slots, (int) material.maxHealth).withStyle(ChatFormatting.DARK_GRAY));
         int experience = stack.getOrDefault(DustComponentDataRegistry.GOLEM_EXPERIENCE.get(), 0);
         if (experience > 0) {
-            int level = 0;
-            while (level + 1 < WorkGolem.LEVELS.length && experience >= WorkGolem.LEVELS[level + 1]) level++;
+            int level = WorkGolem.levelFor(experience);
             builder.accept(Component.translatable("dust.golem.tooltip.level", level, experience).withStyle(ChatFormatting.DARK_AQUA));
         }
     }

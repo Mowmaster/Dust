@@ -6,6 +6,10 @@
       "element": "dust:ice"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golems",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:snow_golem"
   },

@@ -23,6 +23,11 @@ import java.util.function.Supplier;
 //   the first crystal made (Transformation Table)     Spell Pylon and Shape Pylon (Element Crafter recipes)
 //   the first Spell Scroll clicked on a Spell Pylon    the Dust Grinder
 //   the Neutral Pylon crafted                         the Damage, Experienced, Thrifty and Giant Pylons
+//   the Element Crafter crafted                       the Golem Core (Features/Golems)
+//   the first Golem Core crafted                      Work Golems (every golem, the Golem Wand, the Golem Ledger)
+//   the first Golem Wand crafted                      Work Runes
+//   the first golem crafted                           golem accessories
+// All of them count as made while research.all_unlocked is on (its default: ResearchData.get).
 // Granted whether or not the player carries Research Notes (a locked recipe would otherwise be lost for good).
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class ResearchProgress
@@ -51,6 +56,13 @@ public final class ResearchProgress
     public static final ResearchUnlocks.Unlock EXPERIENCED_PYLON = machine("experienced_pylon", DustBlockRegistry.EXPERIENCED_PYLON);
     public static final ResearchUnlocks.Unlock THRIFTY_PYLON = machine("thrifty_pylon", DustBlockRegistry.THRIFTY_PYLON);
     public static final ResearchUnlocks.Unlock GIANT_PYLON = machine("giant_pylon", DustBlockRegistry.GIANT_PYLON);
+    public static final ResearchUnlocks.Unlock GOLEM_CORE = machine("golem_core", () -> com.mowmaster.dust.Features.Golems.Golems.CORE.get());
+    public static final ResearchUnlocks.Unlock GOLEMS = machine("golems",
+            () -> com.mowmaster.dust.Features.Golems.Golems.ITEMS.get(com.mowmaster.dust.Features.Golems.GolemMaterial.WOOD).get());
+    public static final ResearchUnlocks.Unlock WORK_RUNES = machine("work_runes",
+            () -> com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.HARVEST).get());
+    public static final ResearchUnlocks.Unlock GOLEM_ACCESSORIES = machine("golem_accessories",
+            () -> com.mowmaster.dust.Features.Golems.Golems.ACCESSORIES.get(com.mowmaster.dust.Features.Golems.GolemAccessory.RESTING).get());
 
     // Makes sure the class (and so its unlocks) is loaded on both sides from the mod constructor (DustMain)
     public static void init() {}
@@ -74,7 +86,13 @@ public final class ResearchProgress
         else if (item == DustBlockRegistry.RESEARCH_EVAPORATION.get().asItem()) grant(serverPlayer, EVAPORATION);
         else if (item == DustBlockRegistry.RESEARCH_DISTILLATION.get().asItem()) grant(serverPlayer, DISTILLATION);
         else if (item == DustBlockRegistry.ELEMENT_CRAFTER.get().asItem()) {
-            for (ResearchUnlocks.Unlock unlock : List.of(ELEMENT_CRAFTER, TRANSFORMATION, COMBINATION, MIXING)) grant(serverPlayer, unlock);
+            for (ResearchUnlocks.Unlock unlock : List.of(ELEMENT_CRAFTER, TRANSFORMATION, COMBINATION, MIXING, GOLEM_CORE)) grant(serverPlayer, unlock);
+        } else if (item == com.mowmaster.dust.Features.Golems.Golems.CORE.get()) {
+            grant(serverPlayer, GOLEMS);
+        } else if (item == com.mowmaster.dust.Features.Golems.Golems.WAND.get()) {
+            grant(serverPlayer, WORK_RUNES);
+        } else if (item instanceof com.mowmaster.dust.Features.Golems.GolemItem) {
+            grant(serverPlayer, GOLEM_ACCESSORIES);
         } else if (item == DustBlockRegistry.NEUTRAL_PYLON.get().asItem()) {
             for (ResearchUnlocks.Unlock unlock : List.of(DAMAGE_PYLON, EXPERIENCED_PYLON, THRIFTY_PYLON, GIANT_PYLON)) grant(serverPlayer, unlock);
         }

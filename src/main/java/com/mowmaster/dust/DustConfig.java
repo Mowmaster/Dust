@@ -39,6 +39,13 @@ public final class DustConfig
     public static final ModConfigSpec.IntValue GOLEM_MAX_RADIUS;
     public static final ModConfigSpec.IntValue GOLEM_FUEL_PER_JOB;
     public static final ModConfigSpec.IntValue GOLEM_ANCHOR_RADIUS;
+    public static final ModConfigSpec.IntValue GOLEM_HEAVY_JOB_FUEL;
+    public static final ModConfigSpec.IntValue GOLEM_RECRUIT_RADIUS;
+    public static final ModConfigSpec.IntValue GOLEM_BREED_LIMIT;
+    public static final ModConfigSpec.IntValue GOLEM_HUNT_KEEP;
+    public static final ModConfigSpec.IntValue GOLEM_FISH_SPOTS;
+    public static final ModConfigSpec.IntValue GOLEM_FISH_SECONDS;
+    public static final ModConfigSpec.DoubleValue GOLEM_EXPERIENCE_SCALE;
 
     static {
         BUILDER.push("spells").comment("Metal on a block that isn't an ore: the nugget it drops when broken, by weight").push("metal");
@@ -105,6 +112,21 @@ public final class DustConfig
                 .defineInRange("fuel_per_job", 1, 0, 20);
         GOLEM_ANCHOR_RADIUS = BUILDER.comment("How far a golem wearing a Ball and Chain may go from where it was put on (its anchor)")
                 .defineInRange("anchor_radius", 16, 4, 64);
+        GOLEM_HEAVY_JOB_FUEL = BUILDER.comment("How many times fuel_per_job heavy jobs use: mining a block, felling a tree, a catch")
+                .defineInRange("heavy_job_fuel", 2, 1, 10);
+        GOLEM_RECRUIT_RADIUS = BUILDER.comment("How close (across, and up or down) a golem must be to a Work Rune to take its orders (golems linked to a",
+                        "rune with a Golem Wand take its orders from anywhere)")
+                .defineInRange("recruit_radius", 8, 2, 32);
+        GOLEM_BREED_LIMIT = BUILDER.comment("A Breed rune stops feeding a kind of animal once its area holds this many of that kind")
+                .defineInRange("breed_limit", 16, 2, 128);
+        GOLEM_HUNT_KEEP = BUILDER.comment("How many grown animals of a kind a Hunt rune leaves in its area")
+                .defineInRange("hunt_keep", 6, 0, 128);
+        GOLEM_FISH_SPOTS = BUILDER.comment("How many golems may fish for one Fish rune at once")
+                .defineInRange("fish_spots", 4, 1, 16);
+        GOLEM_FISH_SECONDS = BUILDER.comment("How long a golem fishes for each catch (seconds; a Gold Golem half as long)")
+                .defineInRange("fish_seconds", 15, 2, 120);
+        GOLEM_EXPERIENCE_SCALE = BUILDER.comment("How much experience golem levels need, against the default (20, 60, 150, 300, 500)")
+                .defineInRange("experience_scale", 1.0, 0.1, 10.0);
         BUILDER.pop();
     }
 

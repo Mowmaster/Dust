@@ -26,8 +26,7 @@ public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack 
     // The default area: this far round the rune's space across, and this far up and down
     public static final int DEFAULT_RADIUS = 4;
     public static final int DEFAULT_HEIGHT = 2;
-    // Golems this close (across and up or down) take its orders
-    public static final int RECRUIT_RADIUS = 8;
+    // Golems this close (across and up or down) take its orders: golems.recruit_radius (default 8)
     public static final int MAX_LINKS = 8;
 
     public static final Codec<WorkRune> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -90,8 +89,9 @@ public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack 
     // Whether a golem at pos takes this rune's orders
     public boolean recruits(BlockPos pos)
     {
-        return Math.abs(pos.getX() - space.getX()) <= RECRUIT_RADIUS && Math.abs(pos.getZ() - space.getZ()) <= RECRUIT_RADIUS
-                && Math.abs(pos.getY() - space.getY()) <= RECRUIT_RADIUS;
+        int radius = DustConfig.GOLEM_RECRUIT_RADIUS.get();
+        return Math.abs(pos.getX() - space.getX()) <= radius && Math.abs(pos.getZ() - space.getZ()) <= radius
+                && Math.abs(pos.getY() - space.getY()) <= radius;
     }
 
     // The thin slab it fills in its space: 12 x 12 pixels, one pixel deep, against its side (what's clicked and drawn)

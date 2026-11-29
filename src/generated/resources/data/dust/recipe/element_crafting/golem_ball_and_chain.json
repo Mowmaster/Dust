@@ -10,6 +10,10 @@
       "element": "dust:earth"
     }
   ],
+  "research": {
+    "entry": "dust:unlock_golem_accessories",
+    "tab": "dust:research"
+  },
   "result": {
     "id": "dust:golem_ball_and_chain"
   },
