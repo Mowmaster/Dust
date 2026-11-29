@@ -99,6 +99,8 @@ public class GolemWorkGoal extends Goal
     {
         this.golem = golem;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        // Golems loaded together don't all look for work on the same tick
+        cooldown = golem.getRandom().nextInt(20);
     }
 
     private @Nullable WorkRune workRune(ServerLevel level)
@@ -116,6 +118,11 @@ public class GolemWorkGoal extends Goal
         if (golem.fuel() < WorkGolem.REFUEL_BELOW) golem.refuel(level);
         // Things left over from earlier work: put away first (unless they're what that rune's jobs need)
         WorkRune workRune = workRune(level);
+        // ...or, the rune they were for taken up (its chunk loaded, the rune gone), left where it stands
+        if (golem.carrying() && rune != null && workRune == null && level.isLoaded(rune.space())) {
+            golem.dropCarried(level);
+            rune = null;
+        }
         if (golem.carrying() && workRune != null && !carriesSupplyFor(level, workRune)) {
             startDeposit(level, workRune, workRune.type() == RuneType.CARRY ? workRune.attached() : null);
             if (step != null) return true;

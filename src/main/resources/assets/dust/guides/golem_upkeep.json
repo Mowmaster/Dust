@@ -173,6 +173,17 @@
       "text": {
         "translate": "guide.dust.golem_upkeep.9"
       },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.golem_upkeep.10"
+      },
       "ticks": 140
     },
     {

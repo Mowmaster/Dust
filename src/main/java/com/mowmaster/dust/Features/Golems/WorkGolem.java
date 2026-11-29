@@ -109,6 +109,8 @@ public class WorkGolem extends PathfinderMob
     // Runes it's linked to with a Golem Wand: it takes orders only from those (from anywhere), up to MAX_LINKED_RUNES
     public static final int MAX_LINKED_RUNES = 4;
     private final List<RuneRef> linkedRunes = new ArrayList<>();
+    // The same, for clients (to draw the links while a Golem Wand is held): "x,y,z,side;..."
+    private static final EntityDataAccessor<String> LINKS = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
     public static final int SECOND_SLOT_LEVEL = 3;
     private static final EntityDataAccessor<String> WORN_SECOND = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
     private int experience;
@@ -157,6 +159,7 @@ public class WorkGolem extends PathfinderMob
         builder.define(MODE, Mode.WORK.ordinal());
         builder.define(WORN, "");
         builder.define(WORN_SECOND, "");
+        builder.define(LINKS, "");
         builder.define(ARMOR_HEAD, ItemStack.EMPTY);
         builder.define(ARMOR_CHEST, ItemStack.EMPTY);
         builder.define(ARMOR_LEGS, ItemStack.EMPTY);
@@ -218,6 +221,11 @@ public class WorkGolem extends PathfinderMob
     public ItemStack accessoryStack()
     {
         return accessory;
+    }
+
+    public ItemStack secondAccessoryStack()
+    {
+        return secondAccessory;
     }
 
     // Its second accessory (from level SECOND_SLOT_LEVEL), or null
@@ -647,12 +655,52 @@ public class WorkGolem extends PathfinderMob
         return linkedRunes;
     }
 
+    // Tells clients its links (after any change)
+    private void syncLinks()
+    {
+        StringBuilder text = new StringBuilder();
+        for (RuneRef ref : linkedRunes) {
+            if (!text.isEmpty()) text.append(';');
+            text.append(ref.space().getX()).append(',').append(ref.space().getY()).append(',').append(ref.space().getZ()).append(',').append(ref.side().ordinal());
+        }
+        entityData.set(LINKS, text.toString());
+    }
+
+    // Its links, as clients know them
+    public List<RuneRef> clientLinks()
+    {
+        List<RuneRef> links = new ArrayList<>();
+        String text = entityData.get(LINKS);
+        if (text.isEmpty()) return links;
+        for (String part : text.split(";")) {
+            String[] bits = part.split(",");
+            if (bits.length != 4) continue;
+            try {
+                links.add(new RuneRef(new net.minecraft.core.BlockPos(Integer.parseInt(bits[0]), Integer.parseInt(bits[1]), Integer.parseInt(bits[2])),
+                        net.minecraft.core.Direction.values()[Integer.parseInt(bits[3])]));
+            } catch (RuntimeException ignored) {
+                // A malformed entry is skipped
+            }
+        }
+        return links;
+    }
+
+    // Forgets links to runes that are gone (their chunk loaded, the rune not there)
+    public void pruneLinks(ServerLevel level)
+    {
+        if (linkedRunes.removeIf(ref -> level.isLoaded(ref.space()) && WorkRunes.at(level, ref.space(), ref.side()) == null)) syncLinks();
+    }
+
     // Links it to the rune, or unlinks it if it was; false if it's already linked to MAX_LINKED_RUNES others
     public boolean toggleLinked(RuneRef rune)
     {
-        if (linkedRunes.remove(rune)) return true;
+        if (linkedRunes.remove(rune)) {
+            syncLinks();
+            return true;
+        }
         if (linkedRunes.size() >= MAX_LINKED_RUNES) return false;
         linkedRunes.add(rune);
+        syncLinks();
         return true;
     }
 
@@ -788,6 +836,7 @@ public class WorkGolem extends PathfinderMob
             if (player.isSecondaryUseActive()) {
                 // Sneaking: every rune link cleared
                 linkedRunes.clear();
+                syncLinks();
                 player.sendOverlayMessage(Component.translatable("dust.golem.links_cleared", getDisplayName()));
             } else if (picked != null) {
                 boolean was = linkedRunes.contains(picked);
@@ -866,28 +915,6 @@ public class WorkGolem extends PathfinderMob
         return false;
     }
 
-    // Its lines on MowLib's reading HUD (reading glasses): order, fuel, accessory, anchor, load and work nearby
-    public void readingLines(Player player, List<Component> lines)
-    {
-        lines.add(Component.translatable("dust.golem.reading.mode", Component.translatable("dust.golem.mode_name." + mode().id)));
-        int golemLevel = golemLevel();
-        lines.add(golemLevel < TOP_LEVEL ? Component.translatable("dust.golem.reading.level", golemLevel, experience, experienceFor(golemLevel + 1))
-                : Component.translatable("dust.golem.reading.level_max", golemLevel));
-        if (doing != null) lines.add(Component.translatable("dust.golem.reading.doing", Component.translatable("dust.golem.job." + doing.kind.name().toLowerCase(java.util.Locale.ROOT)),
-                doing.target.toShortString()));
-        lines.add(Component.translatable("dust.golem.reading.fuel", fuel, MAX_FUEL, ElementNames.forViewer(material().fuel(), player)));
-        GolemAccessory worn = accessory();
-        if (worn != null) lines.add(Component.translatable("dust.golem.reading.wearing", Component.translatable("item.dust.golem_" + worn.id)));
-        GolemAccessory second = secondAccessory();
-        if (second != null) lines.add(Component.translatable("dust.golem.reading.wearing", Component.translatable("item.dust.golem_" + second.id)));
-        if (!tool().isEmpty()) lines.add(Component.translatable("dust.golem.reading.tool", tool().getHoverName()));
-        if (!linkedRunes.isEmpty()) lines.add(Component.translatable("dust.golem.reading.linked", linkedRunes.size()));
-        if (anchor != null) lines.add(Component.translatable("dust.golem.reading.anchor", anchor.toShortString(), com.mowmaster.dust.DustConfig.GOLEM_ANCHOR_RADIUS.get()));
-        int carried = 0;
-        for (ItemStack stack : inventory.getItems()) carried += stack.getCount();
-        if (carried > 0) lines.add(Component.translatable("dust.golem.reading.carrying", carried));
-        if (level() instanceof ServerLevel level) lines.add(Component.translatable("dust.golem.reading.jobs", GolemJobs.openFor(level, this)));
-    }
 
     // Items its trait answers to: a dye (wool), honeycomb or an axe (copper)
     private boolean traitItem(ItemStack held)
@@ -975,6 +1002,14 @@ public class WorkGolem extends PathfinderMob
         spawnAtLocation(level, new ItemStack(Golems.CORE.get()));
     }
 
+    // Gone (killed, picked up, unloaded): a block it was digging stops showing cracks
+    @Override
+    public void remove(RemovalReason reason)
+    {
+        if (doing != null && doing.kind == GolemJob.Kind.MINE && level() instanceof ServerLevel level) level.destroyBlockProgress(getId(), doing.target, -1);
+        super.remove(reason);
+    }
+
     @Override
     public boolean removeWhenFarAway(double distance)
     {
@@ -1026,6 +1061,7 @@ public class WorkGolem extends PathfinderMob
         experience = input.getIntOr("experience", 0);
         linkedRunes.clear();
         input.read("linked_runes", RuneRef.CODEC.listOf()).ifPresent(linkedRunes::addAll);
+        syncLinks();
         owner = input.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         GolemAccessory worn = accessory(), wornSecond = secondAccessory();
         entityData.set(WORN, worn == null ? "" : worn.id);

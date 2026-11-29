@@ -264,6 +264,17 @@
       "text": {
         "translate": "guide.dust.work_runes.11"
       },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.work_runes.12"
+      },
       "ticks": 110
     },
     {

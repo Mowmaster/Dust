@@ -9,6 +9,7 @@ import com.mowmaster.dust.Features.Golems.RuneRef;
 import com.mowmaster.dust.Features.Golems.RuneType;
 import com.mowmaster.dust.Features.Golems.WorkRune;
 import com.mowmaster.dust.Features.Golems.WorkRunes;
+import com.mowmaster.dust.Features.Golems.WorkGolem;
 import com.mowmaster.mowlib.client.TimedOutlines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -122,21 +123,55 @@ public final class WorkRuneRenderer
         }
     }
 
-    // While a wand with a picked rune is held: the rune's space outlined in gold, its linked inventories in green
+    // While a Golem Wand is held: with a rune picked, the rune's space outlined in gold, its linked inventories in green,
+    // and the golems linked to it in blue, with a line of sparkles from each to the rune; looking at a golem, the runes
+    // it's linked to, the same way (a golem's links: WorkGolem.clientLinks)
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event)
     {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null || player.tickCount % 10 != 0) return;
+        ClientLevel level = minecraft.level;
+        if (player == null || level == null || player.tickCount % 10 != 0 || !GolemWandItem.holding(player)) return;
         ItemStack wand = player.getMainHandItem().getItem() instanceof GolemWandItem ? player.getMainHandItem() : player.getOffhandItem();
-        RuneRef picked = wand.getItem() instanceof GolemWandItem ? wand.get(DustComponentDataRegistry.SELECTED_RUNE.get()) : null;
-        if (picked == null) return;
-        WorkRune rune = WorkRunes.at(minecraft.level, picked.space(), picked.side());
-        if (rune == null) return;
+        RuneRef picked = wand.get(DustComponentDataRegistry.SELECTED_RUNE.get());
         List<TimedOutlines.Outline> outlines = new ArrayList<>();
-        outlines.add(new TimedOutlines.Outline(rune.space().relative(rune.side()), 0xFFFFD34D));
-        for (BlockPos link : rune.links()) outlines.add(new TimedOutlines.Outline(link, 0xFF55FF77));
-        TimedOutlines.show(OUTLINES, minecraft.level, outlines, 15);
+        if (picked != null) {
+            WorkRune rune = WorkRunes.at(level, picked.space(), picked.side());
+            if (rune != null) {
+                outlines.add(new TimedOutlines.Outline(rune.space().relative(rune.side()), 0xFFFFD34D));
+                for (BlockPos link : rune.links()) outlines.add(new TimedOutlines.Outline(link, 0xFF55FF77));
+            }
+            for (WorkGolem golem : level.getEntitiesOfClass(WorkGolem.class, player.getBoundingBox().inflate(LINK_RANGE), golem -> golem.clientLinks().contains(picked))) {
+                outlines.add(new TimedOutlines.Outline(golem.blockPosition(), GOLEM_COLOR));
+                sparkleLine(level, golem, picked);
+            }
+        }
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit && hit.getEntity() instanceof WorkGolem golem) {
+            for (RuneRef link : golem.clientLinks()) {
+                outlines.add(new TimedOutlines.Outline(link.space(), 0xFFFFD34D));
+                sparkleLine(level, golem, link);
+            }
+        }
+        if (!outlines.isEmpty()) TimedOutlines.show(OUTLINES, level, outlines, 15);
+    }
+
+    private static final double LINK_RANGE = 48.0;
+    private static final int GOLEM_COLOR = 0xFF55CCFF;
+
+    // Sparkles from the golem to the rune, half a block apart (at most MAX_SPARKLES)
+    private static final int MAX_SPARKLES = 64;
+
+    private static void sparkleLine(ClientLevel level, WorkGolem golem, RuneRef rune)
+    {
+        Vec3 from = golem.position().add(0, golem.getBbHeight() * 0.75, 0);
+        Vec3 to = Vec3.atCenterOf(rune.space());
+        double length = from.distanceTo(to);
+        int steps = Math.min(MAX_SPARKLES, (int) (length / 0.5));
+        net.minecraft.core.particles.DustParticleOptions sparkle = new net.minecraft.core.particles.DustParticleOptions(GOLEM_COLOR & 0xFFFFFF, 0.6F);
+        for (int i = 0; i <= steps; i++) {
+            Vec3 at = steps == 0 ? from : from.lerp(to, i / (double) steps);
+            level.addParticle(sparkle, at.x, at.y, at.z, 0, 0, 0);
+        }
     }
 }

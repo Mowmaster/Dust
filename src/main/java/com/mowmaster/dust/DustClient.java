@@ -229,6 +229,7 @@ public class DustClient {
     public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event)
     {
         event.register(ObservationPayloads.Progress.TYPE, ObservationClient::onProgress);
+        event.register(com.mowmaster.dust.Features.Golems.GolemContentsPayload.Contents.TYPE, com.mowmaster.dust.Features.Golems.Client.GolemHud::onContents);
         event.register(ObservationPayloads.Discovered.TYPE, ObservationClient::onDiscovered);
         event.register(ObservationPayloads.Noted.TYPE, ObservationClient::onNoted);
         event.register(com.mowmaster.dust.Features.DustStorage.DustStream.TYPE, com.mowmaster.dust.Features.DustStorage.Client.DustStreams::onStream);
@@ -256,6 +257,8 @@ public class DustClient {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(DustReferences.MODID, "dust_store"), com.mowmaster.dust.Features.Magic.Client.ManaHud::renderDust);
         // The Spell Pylon's HUD while it's looked at (its deck and, with the Akashic, its pool)
         event.registerAboveAll(Identifier.fromNamespaceAndPath(DustReferences.MODID, "spell_pylon"), com.mowmaster.dust.Features.Spells.Client.SpellPylonHud::render);
+        // A Work Golem's panel while it's looked at with reading glasses on (what it holds, wears and carries)
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DustReferences.MODID, "golem"), com.mowmaster.dust.Features.Golems.Client.GolemHud::render);
     }
 
 

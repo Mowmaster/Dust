@@ -47,8 +47,10 @@ public record WorkRunes(List<WorkRune> runes)
         return chunk.getData(DustAttachmentTypeRegistry.WORK_RUNES);
     }
 
+    // The rune on that side of that space, or null (also null while its chunk isn't loaded: looking never loads one)
     public static @Nullable WorkRune at(Level level, BlockPos space, Direction side)
     {
+        if (!level.isLoaded(space)) return null;
         for (WorkRune rune : of(level.getChunkAt(space)).runes()) if (rune.at(space, side)) return rune;
         return null;
     }
@@ -97,16 +99,37 @@ public record WorkRunes(List<WorkRune> runes)
         Map<Long, LevelChunk> chunks = LOADED.computeIfAbsent(level.dimension(), key -> new HashMap<>());
         if (of(chunk).runes().isEmpty()) chunks.remove(chunk.getPos().pack());
         else chunks.put(chunk.getPos().pack(), chunk);
+        CACHE.remove(level.dimension());
     }
 
-    // Every rune in the level's loaded chunks
+    // Every rune in the level's loaded chunks (worked out once a tick per level: every golem's claim asks for it)
     public static List<WorkRune> loaded(ServerLevel level)
     {
+        Cached cached = CACHE.get(level.dimension());
+        long now = level.getGameTime();
+        if (cached != null && cached.time == now) return cached.runes;
         Map<Long, LevelChunk> chunks = LOADED.get(level.dimension());
-        if (chunks == null || chunks.isEmpty()) return List.of();
-        List<WorkRune> runes = new ArrayList<>();
-        for (LevelChunk chunk : chunks.values()) runes.addAll(of(chunk).runes());
+        List<WorkRune> runes;
+        if (chunks == null || chunks.isEmpty()) runes = List.of();
+        else {
+            List<WorkRune> found = new ArrayList<>();
+            for (LevelChunk chunk : chunks.values()) found.addAll(of(chunk).runes());
+            runes = List.copyOf(found);
+        }
+        CACHE.put(level.dimension(), new Cached(now, runes));
         return runes;
+    }
+
+    private record Cached(long time, List<WorkRune> runes) {}
+
+    private static final Map<ResourceKey<Level>, Cached> CACHE = new HashMap<>();
+
+    // A world closing: its chunks are gone (the next world starts with an empty index)
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event)
+    {
+        LOADED.clear();
+        CACHE.clear();
     }
 
     @SubscribeEvent
@@ -121,6 +144,7 @@ public record WorkRunes(List<WorkRune> runes)
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         Map<Long, LevelChunk> chunks = LOADED.get(level.dimension());
         if (chunks != null) chunks.remove(event.getChunk().getPos().pack());
+        CACHE.remove(level.dimension());
     }
 
     // ---- what a player is looking at ----

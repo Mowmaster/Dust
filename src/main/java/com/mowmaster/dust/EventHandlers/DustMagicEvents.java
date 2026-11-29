@@ -53,6 +53,11 @@ public class DustMagicEvents {
         registrar.playToServer(com.mowmaster.dust.Features.Spells.grimoire.GrimoirePayload.TYPE,
                 com.mowmaster.dust.Features.Spells.grimoire.GrimoirePayload.STREAM_CODEC, com.mowmaster.dust.Features.Spells.grimoire.GrimoirePayload::handle);
         registrar.playToServer(RemoveProcessPayload.TYPE, RemoveProcessPayload.STREAM_CODEC, RemoveProcessPayload::handle);
+        // Work Golems: the golem panel's question (its answer's handler is client-only: DustClient)
+        registrar.playToServer(com.mowmaster.dust.Features.Golems.GolemContentsPayload.Request.TYPE,
+                com.mowmaster.dust.Features.Golems.GolemContentsPayload.Request.STREAM_CODEC, com.mowmaster.dust.Features.Golems.GolemContentsPayload.Request::handle);
+        registrar.playToClient(com.mowmaster.dust.Features.Golems.GolemContentsPayload.Contents.TYPE,
+                com.mowmaster.dust.Features.Golems.GolemContentsPayload.Contents.STREAM_CODEC);
         registrar.playToServer(com.mowmaster.dust.Features.Apparatus.still.DustChuteFilterPayload.TYPE,
                 com.mowmaster.dust.Features.Apparatus.still.DustChuteFilterPayload.STREAM_CODEC, com.mowmaster.dust.Features.Apparatus.still.DustChuteFilterPayload::handle);
         registrar.playToServer(PacketOfDustAuraC2S.TYPE, PacketOfDustAuraC2S.STREAM_CODEC, PacketReceiverServer::handleTestPacket);

@@ -613,6 +613,25 @@ public final class GolemJobs
     // The nearest job a golem may take (from a rune it's near), now taken by it; null if there's none
     public static @Nullable GolemJob claim(ServerLevel level, WorkGolem golem)
     {
+        golem.pruneLinks(level);
+        // Jobs found no longer there are dropped and the next nearest tried (a few times at most in one go)
+        for (int tries = 0; tries < 8; tries++) {
+            GolemJob best = nearest(level, golem);
+            if (best == null) return null;
+            if (!stillThere(level, best)) {
+                finish(level, best);
+                continue;
+            }
+            best.claimedBy = golem.getUUID();
+            best.claimedAt = level.getGameTime();
+            return best;
+        }
+        return null;
+    }
+
+    // The job a golem would take: the nearest its tool suits, else the nearest of all
+    private static @Nullable GolemJob nearest(ServerLevel level, WorkGolem golem)
+    {
         Board board = board(level);
         BlockPos at = golem.blockPosition();
         Map<RuneRef, List<ItemStack>> linkTools = new HashMap<>();
@@ -642,15 +661,7 @@ public final class GolemJobs
                 }
             }
         }
-        if (suited != null) best = suited;
-        if (best == null) return null;
-        if (!stillThere(level, best)) {
-            finish(level, best);
-            return claim(level, golem);
-        }
-        best.claimedBy = golem.getUUID();
-        best.claimedAt = level.getGameTime();
-        return best;
+        return suited != null ? suited : best;
     }
 
     public static void release(Level level, GolemJob job)
@@ -693,10 +704,16 @@ public final class GolemJobs
         if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 7) return;
         Board board = board(level);
         Set<RuneRef> present = new HashSet<>();
+        // The golems that could take orders now (working): runes none of them would take from aren't looked over
+        List<? extends WorkGolem> golems = level.getEntities(Golems.WORK_GOLEM.get(), golem -> golem.isAlive() && golem.mode() == WorkGolem.Mode.WORK);
         for (WorkRune rune : WorkRunes.loaded(level)) {
             RuneRef ref = RuneRef.of(rune);
             present.add(ref);
             Map<Object, GolemJob> jobs = board.jobs.computeIfAbsent(ref, key -> new HashMap<>());
+            if (!served(golems, rune)) {
+                jobs.values().removeIf(job -> job.claimedBy == null);
+                continue;
+            }
             switch (rune.type()) {
                 case HARVEST -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.HARVEST);
                 case PLANT -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.PLANT);
@@ -726,6 +743,21 @@ public final class GolemJobs
         }
         // Long-ago milkings forgotten
         if (level.getGameTime() % 1200 == 7) MILKED.values().removeIf(time -> now - time > MILK_COOLDOWN);
+    }
+
+    // Whether any of these golems would take this rune's orders
+    private static boolean served(List<? extends WorkGolem> golems, WorkRune rune)
+    {
+        for (WorkGolem golem : golems) if (takesOrdersFrom(golem, rune)) return true;
+        return false;
+    }
+
+    // A world closing: its jobs and milkings are forgotten (the next world starts afresh)
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event)
+    {
+        BOARDS.clear();
+        MILKED.clear();
     }
 
     // A slice of the rune's area: jobs posted for what's there to do, and jobs dropped for what no longer is
