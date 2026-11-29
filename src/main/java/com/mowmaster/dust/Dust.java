@@ -51,6 +51,7 @@ public class Dust {
         com.mowmaster.dust.Features.Bosses.Archons.init();
         com.mowmaster.dust.Features.Sanctums.Sanctums.init();
         com.mowmaster.dust.Features.Labyrinth.Labyrinth.init();
+        com.mowmaster.dust.Features.Golems.Golems.init();
 
         // MowLib's reading HUD: looking at a Spell Pylon shows its deck and pool, helmet or not (SpellPylonReading)
         com.mowmaster.mowlib.reading.ReadingSight.addCondition(com.mowmaster.dust.Features.Spells.pylons.SpellPylonReading::lookingAtSpellPylon);

@@ -1,0 +1,76 @@
+package com.mowmaster.dust.Features.Golems;
+
+import com.mowmaster.dust.DustReferences;
+import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
+import com.mowmaster.dust.DustRegistries.DustEntityRegistry;
+import com.mowmaster.dust.DustRegistries.DustItemRegistry;
+import net.minecraft.util.TriState;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+// Work Golems (Features/Golems): registers the golem (dust:work_golem, one entity whatever its material), its items
+// (dust:<material>_golem), the Golem Core, the Golem Wand and the Work Runes (dust:<type>_rune).
+// Their recipes are Element Crafter recipes (DustProviderBasicRecipe): the core, each golem (core + its material), each
+// rune (100 of its elements), the wand.
+@EventBusSubscriber(modid = DustReferences.MODID)
+public final class Golems
+{
+    public static final DeferredHolder<EntityType<?>, EntityType<WorkGolem>> WORK_GOLEM = DustEntityRegistry.ENTITY_TYPES.registerEntityType("work_golem",
+            WorkGolem::new, MobCategory.MISC, builder -> builder.sized(0.7F, 1.35F).eyeHeight(1.0F).clientTrackingRange(10));
+
+    public static final DeferredItem<Item> CORE = DustItemRegistry.DUSTITEMS.registerSimpleItem("golem_core", properties -> properties);
+    public static final DeferredItem<GolemWandItem> WAND = DustItemRegistry.DUSTITEMS.registerItem("golem_wand",
+            properties -> new GolemWandItem(properties.stacksTo(1)));
+    public static final Map<GolemMaterial, DeferredItem<GolemItem>> ITEMS;
+    public static final Map<RuneType, DeferredItem<WorkRuneItem>> RUNES;
+
+    static {
+        Map<GolemMaterial, DeferredItem<GolemItem>> items = new EnumMap<>(GolemMaterial.class);
+        for (GolemMaterial material : GolemMaterial.values()) {
+            items.put(material, DustItemRegistry.DUSTITEMS.registerItem(material.id + "_golem", properties -> new GolemItem(material, properties.stacksTo(1))));
+        }
+        ITEMS = Collections.unmodifiableMap(items);
+        Map<RuneType, DeferredItem<WorkRuneItem>> runes = new EnumMap<>(RuneType.class);
+        for (RuneType type : RuneType.values()) {
+            runes.put(type, DustItemRegistry.DUSTITEMS.registerItem(type.id + "_rune", properties -> new WorkRuneItem(type, properties)));
+        }
+        RUNES = Collections.unmodifiableMap(runes);
+    }
+
+    private Golems() {}
+
+    // Loads the class (and so registers everything above) from the mod constructor (Dust)
+    public static void init() {}
+
+    @SubscribeEvent
+    public static void onAttributes(EntityAttributeCreationEvent event)
+    {
+        event.put(WORK_GOLEM.get(), WorkGolem.createAttributes().build());
+    }
+
+    // A Golem Wand in hand: a click on a rune (or, with a rune picked, on an inventory to link) goes to the wand, not to
+    // the block behind it (a chest would open)
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event)
+    {
+        Player player = event.getEntity();
+        ItemStack held = event.getItemStack();
+        if (!(held.getItem() instanceof GolemWandItem) || player.isSecondaryUseActive()) return;
+        boolean rune = WorkRunes.lookedAt(player).isPresent();
+        boolean linking = held.has(DustComponentDataRegistry.SELECTED_RUNE.get()) && GolemJobs.handler(event.getLevel(), event.getPos()) != null;
+        if (rune || linking) event.setUseBlock(TriState.FALSE);
+    }
+}

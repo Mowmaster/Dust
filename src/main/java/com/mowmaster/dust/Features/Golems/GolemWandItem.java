@@ -1,0 +1,162 @@
+package com.mowmaster.dust.Features.Golems;
+
+import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
+import com.mowmaster.mowlib.filter.HeldFilters;
+import com.mowmaster.mowlib.items.workcards.WorkCardAreaItem;
+import com.mowmaster.mowlib.storage.StorageInteractions;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+// The Golem Wand: while it's held (either hand) Work Runes show (Client/WorkRuneRenderer), and they can be worked on.
+// Looking at a rune:
+//   right-click                         picks it, to link inventories to (dust:selected_rune); its links light up
+//   right-click, a filter in the        puts the filter in it (any MowLib filter: which seeds it plants, later what it
+//     offhand                           moves); the one it had comes back to you
+//   right-click, an Area work card in   gives it that area (a card reaching further than the configured radius is
+//     the offhand                       refused); the card it had comes back to you
+//   sneak + right-click                 takes it up (the rune, its filter and its card come back to you)
+// With a rune picked, right-click an inventory to link it (again to unlink; up to WorkRune.MAX_LINKS, within the
+// configured radius). Right-click the air (no rune in sight) to forget the picked rune.
+public class GolemWandItem extends Item
+{
+    public GolemWandItem(Properties properties)
+    {
+        super(properties);
+    }
+
+    public static boolean holding(Player player)
+    {
+        return player.getMainHandItem().getItem() instanceof GolemWandItem || player.getOffhandItem().getItem() instanceof GolemWandItem;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context)
+    {
+        Player player = context.getPlayer();
+        if (player == null) return InteractionResult.PASS;
+        if (WorkRunes.lookedAt(player).isPresent()) return use(context.getLevel(), player, context.getHand());
+        ItemStack wand = context.getItemInHand();
+        RuneRef picked = wand.get(DustComponentDataRegistry.SELECTED_RUNE.get());
+        if (picked == null || GolemJobs.handler(context.getLevel(), context.getClickedPos()) == null) return InteractionResult.PASS;
+        if (context.getLevel().isClientSide()) return InteractionResult.SUCCESS;
+        link(context.getLevel(), player, wand, picked, context.getClickedPos().immutable());
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand)
+    {
+        ItemStack wand = player.getItemInHand(hand);
+        Optional<WorkRune> looked = WorkRunes.lookedAt(player);
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (looked.isEmpty()) {
+            if (wand.has(DustComponentDataRegistry.SELECTED_RUNE.get())) {
+                wand.remove(DustComponentDataRegistry.SELECTED_RUNE.get());
+                player.sendOverlayMessage(Component.translatable("dust.wand.cleared"));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        WorkRune rune = looked.get();
+        if (player.isSecondaryUseActive()) {
+            takeUp(level, player, rune);
+            return InteractionResult.SUCCESS;
+        }
+        ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        if (HeldFilters.isFilter(other)) {
+            WorkRunes.put(level, rune.withFilter(other.split(1)), true);
+            if (!rune.filter().isEmpty()) StorageInteractions.giveToPlayer(player, rune.filter());
+            level.playSound(null, rune.space(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.2F);
+            player.sendOverlayMessage(Component.translatable("dust.wand.filter_set"));
+            return InteractionResult.SUCCESS;
+        }
+        if (other.getItem() instanceof WorkCardAreaItem) {
+            if (WorkRune.cardBox(other, rune.space()) == null) {
+                player.sendOverlayMessage(Component.translatable("dust.wand.area_too_big", com.mowmaster.dust.DustConfig.GOLEM_MAX_RADIUS.get()));
+                return InteractionResult.SUCCESS;
+            }
+            WorkRunes.put(level, rune.withArea(other.split(1)), true);
+            if (!rune.area().isEmpty()) StorageInteractions.giveToPlayer(player, rune.area());
+            level.playSound(null, rune.space(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.0F);
+            player.sendOverlayMessage(Component.translatable("dust.wand.area_set"));
+            return InteractionResult.SUCCESS;
+        }
+        wand.set(DustComponentDataRegistry.SELECTED_RUNE.get(), RuneRef.of(rune));
+        player.sendOverlayMessage(Component.translatable("dust.wand.picked", Component.translatable("item.dust." + rune.type().id + "_rune"), rune.links().size(),
+                WorkRune.MAX_LINKS));
+        level.playSound(null, rune.space(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.4F);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void takeUp(Level level, Player player, WorkRune rune)
+    {
+        WorkRunes.remove(level, rune.space(), rune.side());
+        StorageInteractions.giveToPlayer(player, new ItemStack(Golems.RUNES.get(rune.type()).get()));
+        if (!rune.filter().isEmpty()) StorageInteractions.giveToPlayer(player, rune.filter());
+        if (!rune.area().isEmpty()) StorageInteractions.giveToPlayer(player, rune.area());
+        level.playSound(null, rune.space(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
+    }
+
+    private static void link(Level level, Player player, ItemStack wand, RuneRef picked, BlockPos inventory)
+    {
+        WorkRune rune = WorkRunes.at(level, picked.space(), picked.side());
+        if (rune == null) {
+            wand.remove(DustComponentDataRegistry.SELECTED_RUNE.get());
+            player.sendOverlayMessage(Component.translatable("dust.wand.gone"));
+            return;
+        }
+        List<BlockPos> links = new ArrayList<>(rune.links());
+        if (links.remove(inventory)) {
+            WorkRunes.put(level, rune.withLinks(links), true);
+            player.sendOverlayMessage(Component.translatable("dust.wand.unlinked", links.size(), WorkRune.MAX_LINKS));
+            level.playSound(null, inventory, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 0.8F);
+            return;
+        }
+        int max = com.mowmaster.dust.DustConfig.GOLEM_MAX_RADIUS.get();
+        if (Math.abs(inventory.getX() - rune.space().getX()) > max || Math.abs(inventory.getY() - rune.space().getY()) > max
+                || Math.abs(inventory.getZ() - rune.space().getZ()) > max) {
+            player.sendOverlayMessage(Component.translatable("dust.wand.too_far", max));
+            return;
+        }
+        if (links.size() >= WorkRune.MAX_LINKS) {
+            player.sendOverlayMessage(Component.translatable("dust.wand.full", WorkRune.MAX_LINKS));
+            return;
+        }
+        links.add(inventory);
+        WorkRunes.put(level, rune.withLinks(links), true);
+        player.sendOverlayMessage(Component.translatable("dust.wand.linked", links.size(), WorkRune.MAX_LINKS));
+        level.playSound(null, inventory, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.0F);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag)
+    {
+        super.appendHoverText(stack, context, display, builder, flag);
+        builder.accept(Component.translatable("dust.wand.tooltip").withStyle(ChatFormatting.GRAY));
+        RuneRef picked = stack.get(DustComponentDataRegistry.SELECTED_RUNE.get());
+        if (picked != null) builder.accept(Component.translatable("dust.wand.tooltip.picked", picked.space().toShortString()).withStyle(ChatFormatting.DARK_AQUA));
+    }
+
+    // Shines while it has a rune picked
+    @Override
+    public boolean isFoil(ItemStack stack)
+    {
+        return stack.has(DustComponentDataRegistry.SELECTED_RUNE.get()) || super.isFoil(stack);
+    }
+}

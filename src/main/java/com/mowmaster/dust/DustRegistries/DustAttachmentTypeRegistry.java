@@ -250,6 +250,14 @@ public class DustAttachmentTypeRegistry
                     .copyOnDeath()
                     .build());
 
+    // Work Runes (Features/Golems/WorkRunes): a chunk's runes, saved with the chunk and synced to clients (they draw them
+    // while a Golem Wand is held: Client/WorkRuneRenderer)
+    public static final Supplier<AttachmentType<com.mowmaster.dust.Features.Golems.WorkRunes>> WORK_RUNES = ATTACHMENT_TYPES.register("work_runes",
+            () -> AttachmentType.builder(() -> com.mowmaster.dust.Features.Golems.WorkRunes.NONE)
+                    .serialize(com.mowmaster.dust.Features.Golems.WorkRunes.CODEC.fieldOf("runes"))
+                    .sync(com.mowmaster.dust.Features.Golems.WorkRunes.STREAM_CODEC)
+                    .build());
+
     // Slime's block effect: a chunk's slime patches (Features/Spells/blocks/StickyFaces), saved with the chunk and
     // synced to clients, who draw them (Client/StickyPatchRenderer)
     public static final Supplier<AttachmentType<com.mowmaster.dust.Features.Spells.blocks.StickyFaces>> STICKY_FACES = ATTACHMENT_TYPES.register("sticky_faces",

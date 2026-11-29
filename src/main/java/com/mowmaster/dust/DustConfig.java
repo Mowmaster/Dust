@@ -36,6 +36,7 @@ public final class DustConfig
     public static final ModConfigSpec.BooleanValue LABYRINTH_KEEP_INVENTORY;
     public static final ModConfigSpec.DoubleValue SPAWNER_KEY_CHANCE;
     public static final ModConfigSpec.BooleanValue ALL_RESEARCH_UNLOCKED;
+    public static final ModConfigSpec.IntValue GOLEM_MAX_RADIUS;
 
     static {
         BUILDER.push("spells").comment("Metal on a block that isn't an ore: the nugget it drops when broken, by weight").push("metal");
@@ -92,6 +93,12 @@ public final class DustConfig
                 .defineInRange("spawner_key_chance", 0.2, 0.0, 1.0);
         LABYRINTH_KEEP_INVENTORY = BUILDER.comment("Whether players who die in a labyrinth keep everything they had (they wake in front of the portal they came through either way)")
                 .define("labyrinth_keep_inventory", true);
+        BUILDER.pop();
+
+        BUILDER.comment("Work Golems and Work Runes (Features/Golems)").push("golems");
+        GOLEM_MAX_RADIUS = BUILDER.comment("How far from its rune (across, and up or down) an Area work card may reach for a Work Rune's area. A card reaching",
+                        "further is ignored and the rune works its default 9 x 9 area")
+                .defineInRange("max_area_radius", 32, 4, 63);
         BUILDER.pop();
     }
 

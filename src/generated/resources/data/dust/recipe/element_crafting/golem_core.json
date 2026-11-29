@@ -1,0 +1,27 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 50,
+      "element": "dust:creature"
+    },
+    {
+      "amount": 50,
+      "element": "dust:spirit"
+    }
+  ],
+  "result": {
+    "id": "dust:golem_core"
+  },
+  "shaped": {
+    "key": {
+      "C": "dust:creature_crystal",
+      "S": "dust:alchemical_soot"
+    },
+    "pattern": [
+      " S ",
+      "SCS",
+      " S "
+    ]
+  }
+}

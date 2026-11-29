@@ -1,0 +1,97 @@
+package com.mowmaster.dust.Features.Golems;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mowmaster.dust.DustConfig;
+import com.mowmaster.mowlib.items.workcards.WorkCardAreaItem;
+import com.mowmaster.mowlib.items.workcards.WorkCardItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+
+// One Work Rune: where it sits (a block space and the side of it it's laid on: up to six runes in one space, one a side),
+// what it orders (RuneType), its filter (a MowLib filter item, or empty), its area card (a MowLib Area work card, or
+// empty: the default area) and the inventories it's linked to (links). Kept on its chunk (WorkRunes). A record: a new
+// one is made for every change (with...).
+public record WorkRune(BlockPos space, Direction side, RuneType type, ItemStack filter, ItemStack area, List<BlockPos> links)
+{
+    // The default area: this far round the rune's space across, and this far up and down
+    public static final int DEFAULT_RADIUS = 4;
+    public static final int DEFAULT_HEIGHT = 2;
+    // Golems this close (across and up or down) take its orders
+    public static final int RECRUIT_RADIUS = 8;
+    public static final int MAX_LINKS = 8;
+
+    public static final Codec<WorkRune> CODEC = RecordCodecBuilder.create(i -> i.group(
+            BlockPos.CODEC.fieldOf("space").forGetter(WorkRune::space),
+            Direction.CODEC.fieldOf("side").forGetter(WorkRune::side),
+            RuneType.CODEC.fieldOf("type").forGetter(WorkRune::type),
+            ItemStack.OPTIONAL_CODEC.optionalFieldOf("filter", ItemStack.EMPTY).forGetter(WorkRune::filter),
+            ItemStack.OPTIONAL_CODEC.optionalFieldOf("area", ItemStack.EMPTY).forGetter(WorkRune::area),
+            BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(WorkRune::links)
+    ).apply(i, WorkRune::new));
+
+    // What clients get: they draw the rune and its links (an item's codec, through the registries)
+    public static final StreamCodec<RegistryFriendlyByteBuf, WorkRune> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
+
+    public WorkRune withFilter(ItemStack filter) { return new WorkRune(space, side, type, filter, area, links); }
+    public WorkRune withArea(ItemStack area) { return new WorkRune(space, side, type, filter, area, links); }
+    public WorkRune withLinks(List<BlockPos> links) { return new WorkRune(space, side, type, filter, area, List.copyOf(links)); }
+
+    public boolean at(BlockPos space, Direction side)
+    {
+        return this.space.equals(space) && this.side == side;
+    }
+
+    // Its area: its area card's box if it has one that fits (within the configured radius of the rune), else the default
+    public BoundingBox workArea()
+    {
+        BoundingBox card = cardBox(area, space);
+        if (card != null) return card;
+        return new BoundingBox(space.getX() - DEFAULT_RADIUS, space.getY() - DEFAULT_HEIGHT, space.getZ() - DEFAULT_RADIUS,
+                space.getX() + DEFAULT_RADIUS, space.getY() + DEFAULT_HEIGHT, space.getZ() + DEFAULT_RADIUS);
+    }
+
+    // An Area work card's box, if it has both corners and every block of it is within the configured radius of space
+    public static BoundingBox cardBox(ItemStack card, BlockPos space)
+    {
+        if (!(card.getItem() instanceof WorkCardAreaItem)) return null;
+        List<BlockPos> corners = WorkCardItem.getStoredPositions(card);
+        if (corners.size() < 2) return null;
+        BoundingBox box = BoundingBox.fromCorners(corners.get(0), corners.get(1));
+        int max = DustConfig.GOLEM_MAX_RADIUS.get();
+        int reach = Math.max(Math.max(Math.abs(box.minX() - space.getX()), Math.abs(box.maxX() - space.getX())),
+                Math.max(Math.abs(box.minZ() - space.getZ()), Math.abs(box.maxZ() - space.getZ())));
+        int height = Math.max(Math.abs(box.minY() - space.getY()), Math.abs(box.maxY() - space.getY()));
+        return reach <= max && height <= max ? box : null;
+    }
+
+    // Whether a golem at pos takes this rune's orders
+    public boolean recruits(BlockPos pos)
+    {
+        return Math.abs(pos.getX() - space.getX()) <= RECRUIT_RADIUS && Math.abs(pos.getZ() - space.getZ()) <= RECRUIT_RADIUS
+                && Math.abs(pos.getY() - space.getY()) <= RECRUIT_RADIUS;
+    }
+
+    // The thin slab it fills in its space: 12 x 12 pixels, one pixel deep, against its side (what's clicked and drawn)
+    public AABB shape()
+    {
+        double lo = 2 / 16.0, hi = 14 / 16.0, depth = 1 / 16.0;
+        double x = space.getX(), y = space.getY(), z = space.getZ();
+        return switch (side) {
+            case DOWN -> new AABB(x + lo, y, z + lo, x + hi, y + depth, z + hi);
+            case UP -> new AABB(x + lo, y + 1 - depth, z + lo, x + hi, y + 1, z + hi);
+            case NORTH -> new AABB(x + lo, y + lo, z, x + hi, y + hi, z + depth);
+            case SOUTH -> new AABB(x + lo, y + lo, z + 1 - depth, x + hi, y + hi, z + 1);
+            case WEST -> new AABB(x, y + lo, z + lo, x + depth, y + hi, z + hi);
+            case EAST -> new AABB(x + 1 - depth, y + lo, z + lo, x + 1, y + hi, z + hi);
+        };
+    }
+}

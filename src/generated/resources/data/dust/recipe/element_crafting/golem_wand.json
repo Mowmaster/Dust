@@ -1,0 +1,16 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 20,
+      "element": "dust:creature"
+    }
+  ],
+  "ingredients": [
+    "minecraft:stick",
+    "dust:glyph_stone"
+  ],
+  "result": {
+    "id": "dust:golem_wand"
+  }
+}

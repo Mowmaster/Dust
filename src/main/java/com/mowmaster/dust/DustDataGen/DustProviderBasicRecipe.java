@@ -385,10 +385,37 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 List.of(Ingredient.of(DustItemRegistry.ANCIENT_INK.get()), Ingredient.of(Items.FEATHER), Ingredient.of(Items.BOOK)),
                 primals(1000));
         crystalToolRecipes();
+        golemRecipes(soot);
         // Spell Scroll: shapeless, paper and soot
         elementShapeless(DustItemRegistry.SPELL_SCROLL.get(), 1, "spell_scroll", Optional.empty(),
                 List.of(Ingredient.of(Items.PAPER), Ingredient.of(soot)),
                 cost(DustElements.TOOL, 10));
+    }
+
+    // Work Golems (Features/Golems): the Golem Core (soot round a Creature crystal, with Creature and Spirit dust); each golem
+    // (a core on two of its material, with its fuel's dust); the Golem Wand (a stick through a Glyph Stone); each Work Rune
+    // (a Glyph Stone and soot, with 100 of each element its order matches)
+    private void golemRecipes(Item soot) {
+        elementShaped(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), "golem_core", Optional.empty(),
+                java.util.Map.of('S', Ingredient.of(soot), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.CREATURE).get())),
+                List.of(" S ", "SCS", " S "), cost(DustElements.CREATURE, 50), cost(DustElements.SPIRIT, 50));
+        java.util.Map<com.mowmaster.dust.Features.Golems.GolemMaterial, Ingredient> materials = java.util.Map.of(
+                com.mowmaster.dust.Features.Golems.GolemMaterial.STRAW, Ingredient.of(Items.HAY_BLOCK),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.WOOD, tag(net.minecraft.tags.ItemTags.LOGS),
+                com.mowmaster.dust.Features.Golems.GolemMaterial.COPPER, Ingredient.of(Items.COPPER_BLOCK.weathering().unaffected()));
+        for (var entry : materials.entrySet()) {
+            var material = entry.getKey();
+            elementShaped(com.mowmaster.dust.Features.Golems.Golems.ITEMS.get(material).get(), material.id + "_golem", Optional.empty(),
+                    java.util.Map.of('K', Ingredient.of(com.mowmaster.dust.Features.Golems.Golems.CORE.get()), 'M', entry.getValue()),
+                    List.of("K", "M", "M"), cost(material.fuel(), 20));
+        }
+        Item glyphStone = DustBlockRegistry.GLYPH_STONE.asItem();
+        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), 1, "golem_wand", Optional.empty(),
+                List.of(Ingredient.of(Items.STICK), Ingredient.of(glyphStone)), cost(DustElements.CREATURE, 20));
+        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.HARVEST).get(), 1, "harvest_rune",
+                Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
+        elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.PLANT).get(), 1, "plant_rune",
+                Optional.empty(), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
     }
 
     // The crystal tools: vanilla's diamond tool recipes with any element crystal for the diamonds and diamonds for the sticks,

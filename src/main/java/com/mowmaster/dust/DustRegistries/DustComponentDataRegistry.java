@@ -55,6 +55,14 @@ public class DustComponentDataRegistry
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> LOOT_BAG_LEVEL = register("loot_bag_level",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    // A golem item's fuel (Features/Golems/GolemItem): the dust it had when it was picked up
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GOLEM_FUEL = register("golem_fuel",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    // The Work Rune a Golem Wand has picked, to link inventories to (Features/Golems/GolemWandItem)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mowmaster.dust.Features.Golems.RuneRef>> SELECTED_RUNE = register("selected_rune",
+            builder -> builder.persistent(com.mowmaster.dust.Features.Golems.RuneRef.CODEC).networkSynchronized(com.mowmaster.dust.Features.Golems.RuneRef.STREAM_CODEC));
+
     // The fruits in a Fruit Medley (Features/Trees/FruitMedley)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mowmaster.dust.Features.Trees.FruitMedley>> FRUIT_MEDLEY = register("fruit_medley",
             builder -> builder.persistent(com.mowmaster.dust.Features.Trees.FruitMedley.CODEC).networkSynchronized(com.mowmaster.dust.Features.Trees.FruitMedley.STREAM_CODEC));
