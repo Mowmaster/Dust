@@ -1427,7 +1427,7 @@
   "guide.dust.dust_clouds.title": "Dust clouds and explosions",
   "guide.dust.budding_crystals.1": "Element geodes are lined with crystal blocks, and among them Budding Crystals: they grow crystals of their element, as budding amethyst does.",
   "guide.dust.budding_crystals.2": "Small, then medium, then large. They grow faster in a chunk whose aura is rich in their element's primals, and each growth takes that dust out of the aura.",
-  "guide.dust.budding_crystals.3": "Mined, a crystal gives an element orb worth its dust: 1, 4 or 16.",
+  "guide.dust.budding_crystals.3": "Mined, a crystal gives an element orb worth its dust: 1, 4 or 16, once you have unlocked mana (before that, nothing).",
   "guide.dust.budding_crystals.4": "With Silk Touch you keep the crystal itself. A Large Crystal can be placed again, or set on a Crystal Display. Budding Crystals drop nothing, even with Silk Touch.",
   "guide.dust.budding_crystals.title": "Growing crystals",
   "guide.dust.casting.1": "A Spell Scroll is paper and Alchemical Soot with a little Tool dust, made in the Element Crafter. Record a spell on it at a Spell Pylon.",

@@ -2,6 +2,8 @@ package com.mowmaster.dust.Features.DustComposition;
 
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity;
+import com.mowmaster.dust.Features.Magic.OrbGate;
+import com.mowmaster.dust.Features.Magic.PlayerMagicHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -22,9 +24,11 @@ import org.jspecify.annotations.Nullable;
 
 // Living things give up their dust when they end: one element orb for each element they're made of (an orb worth 1;
 // an element listed twice gives two orbs).
-//   Mobs     killed by a player: what the mob is made of (the dust:elements entity data map)
-//   Crops    a fully grown crop broken by a player: what its produce is made of (the item data map)
-// Only for players, like experience, so mob farms and auto-harvesters don't make dust on their own.
+//   Mobs     killed by a player (or their spell, or their Spell Caster's: OrbGate.killer): what the mob is made of
+//            (the dust:elements entity data map)
+//   Crops    a fully grown crop broken by a player (or their spell): what its produce is made of (the item data map)
+// Only for players, like experience, so mob farms and auto-harvesters don't make dust on their own; and only once that
+// player has unlocked mana (OrbGate).
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class DustOrbDrops
 {
@@ -35,7 +39,9 @@ public final class DustOrbDrops
     {
         LivingEntity mob = event.getEntity();
         // getEntity() on a damage source is who's responsible (the player who shot the arrow)
-        if (!(mob.level() instanceof ServerLevel level) || mob instanceof Player || !(event.getSource().getEntity() instanceof Player)) return;
+        if (!(mob.level() instanceof ServerLevel level) || mob instanceof Player) return;
+        Player killer = OrbGate.killer(level, mob, event.getSource());
+        if (killer == null || !PlayerMagicHelper.isAwakened(killer)) return;
         // builtInRegistryHolder(): the entity type's registry holder, which data maps are attached to
         DustComposition composition = mob.getType().builtInRegistryHolder().getData(DustDataMaps.ENTITY_ELEMENTS);
         if (composition != null) spawnOrbs(level, composition, mob.position().add(0, mob.getBbHeight() / 2, 0));
@@ -44,7 +50,8 @@ public final class DustOrbDrops
     @SubscribeEvent
     public static void onCropHarvested(BlockDropsEvent event)
     {
-        if (!(event.getBreaker() instanceof Player) || !isGrown(event.getState())) return;
+        Player player = event.getBreaker() instanceof Player breaker ? breaker : event.getBreaker() == null ? OrbGate.spellPlayer() : null;
+        if (player == null || !PlayerMagicHelper.isAwakened(player) || !isGrown(event.getState())) return;
         DustComposition composition = produceOf(event);
         if (composition != null) spawnOrbs(event.getLevel(), composition, Vec3.atCenterOf(event.getPos()));
     }

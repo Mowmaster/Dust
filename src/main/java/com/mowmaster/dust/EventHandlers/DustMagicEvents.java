@@ -11,6 +11,7 @@ import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity;
 import com.mowmaster.dust.Features.EffectScrolls.DustMagic.DustMagicAttachmentHelper;
 import com.mowmaster.dust.Features.EffectScrolls.Networking.*;
+import com.mowmaster.dust.Features.Magic.OrbGate;
 import com.mowmaster.dust.Features.Research.ObservationPayloads;
 import com.mowmaster.dust.Features.Research.RemoveProcessPayload;
 import com.mowmaster.dust.Features.Research.ResearchNotesPayload;
@@ -271,7 +272,8 @@ public class DustMagicEvents {
     }
 
 
-    // Dust items that land in the world turn into one orb of their element (every element's dust), worth the whole stack.
+    // Dust items that land in the world turn into one orb of their element (every element's dust), worth the whole stack,
+    // once a player has unlocked mana (OrbGate).
     // This used to loop once per item in the stack and spawn an orb (worth the full stack) every time, so a stack of 3
     // made 3 stacked orbs worth 3 each: the "orb picked up 2-3 times" bug.
     @SubscribeEvent
@@ -288,6 +290,10 @@ public class DustMagicEvents {
 
         DustElement element = CrystalElements.ofDust(stack);
         if (element == null) {
+            return;
+        }
+        // Stays an item until whoever dropped it (or, for loot, the nearest player) has unlocked mana
+        if (!OrbGate.allows(serverLevel, itemEntity.getOwner(), itemEntity.position())) {
             return;
         }
         ElementOrbEntity orb = ElementOrbEntity.create(serverLevel, element, stack.getCount(), itemEntity.position());

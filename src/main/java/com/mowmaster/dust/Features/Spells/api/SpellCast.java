@@ -49,6 +49,9 @@ public final class SpellCast
     // The cast whose effect is landing on an entity right now (set round ElementEffect.onEntity: entityEffect), so damage
     // and death handlers can tell a spell did it, and which (armor set bonuses, element bosses' resistances). Null otherwise.
     public static @Nullable SpellCast landing;
+    // The same for a block: the cast whose effect is landing on a block right now (round ElementEffect.onBlock), so drop
+    // handlers can tell whose spell broke it (OrbGate). Null otherwise.
+    public static @Nullable SpellCast landingOnBlock;
 
     public SpellCast(ServerLevel level, @Nullable LivingEntity caster, Spell spell, SpellStats stats, Vec3 origin, Vec3 direction)
     {
@@ -79,6 +82,18 @@ public final class SpellCast
     public void markDelivered() { delivered = true; }
     public boolean isSecondary() { return secondary; }
     public @Nullable BlockPos casterBlock() { return casterBlock; }
+
+    // The player this cast counts as for element orb drops (OrbGate): the player casting it, or whoever set up the Spell
+    // Caster it came from (while they're online). Null for anything else.
+    public net.minecraft.world.entity.player.@Nullable Player responsiblePlayer()
+    {
+        if (caster instanceof net.minecraft.world.entity.player.Player player) return player;
+        if (casterBlock != null && level.getBlockEntity(casterBlock) instanceof com.mowmaster.dust.Features.Spells.caster.SpellCasterBlockEntity turret) {
+            java.util.UUID owner = turret.owner();
+            return owner == null ? null : level.getPlayerByUUID(owner);
+        }
+        return null;
+    }
 
     // Marks it as cast by the Spell Caster at pos (null: not by one); returns the same cast
     public SpellCast fromBlock(@Nullable BlockPos pos)
@@ -205,7 +220,7 @@ public final class SpellCast
                 double radius = aoeRadius();
                 int r = (int) Math.ceil(radius);
                 for (BlockPos at : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
-                    if (!at.equals(pos) && Vec3.atCenterOf(at).distanceTo(Vec3.atCenterOf(pos)) <= radius) effect().onBlock(this, at.immutable(), face);
+                    if (!at.equals(pos) && Vec3.atCenterOf(at).distanceTo(Vec3.atCenterOf(pos)) <= radius) landOnBlock(at.immutable(), face);
                 }
                 for (LivingEntity target : nearest(impact, radius, targetCount(), null)) entityEffect(target);
             }
@@ -248,7 +263,19 @@ public final class SpellCast
     {
         int size = stats.size();
         for (BlockPos at : BlockPos.betweenClosed(pos.offset(-size, -size, -size), pos.offset(size, size, size))) {
-            effect().onBlock(this, at.immutable(), face);
+            landOnBlock(at.immutable(), face);
+        }
+    }
+
+    // The effect on one block, with landingOnBlock set while it lands
+    private void landOnBlock(BlockPos at, Direction face)
+    {
+        SpellCast outer = landingOnBlock;
+        landingOnBlock = this;
+        try {
+            effect().onBlock(this, at, face);
+        } finally {
+            landingOnBlock = outer;
         }
     }
 
@@ -263,6 +290,8 @@ public final class SpellCast
         if (greedy) com.mowmaster.dust.Features.Spells.radiance.Social.spellBypass = true;
         SpellCast outer = landing;
         landing = cast;
+        // Whose spell it was, for a while: if it dies of it later (bleeding, poison), its orbs are theirs (OrbGate)
+        com.mowmaster.dust.Features.Magic.OrbGate.credit(target, cast);
         try {
             effect().onEntity(cast, target);
             com.mowmaster.dust.Features.Armor.ArmorSetBonuses.onSpellHit(cast, target);
@@ -277,6 +306,7 @@ public final class SpellCast
                 if (nearby == target) continue;
                 SpellCast before = landing;
                 landing = this;
+                com.mowmaster.dust.Features.Magic.OrbGate.credit(nearby, this);
                 try {
                     effect().onEntity(this, nearby);
                 } finally {

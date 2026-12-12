@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_ocean",
+  "features": "dust:ocean_ore_boulder",
+  "step": "local_modifications"
+}

@@ -58,6 +58,8 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
     private ItemStack scroll = ItemStack.EMPTY;
     private final Map<DustElement, Integer> dust = new LinkedHashMap<>();
     private int energy;
+    // Who set it up: its spells count as theirs for element orb drops (OrbGate). Null for casters placed before this.
+    private java.util.@org.jspecify.annotations.Nullable UUID owner;
 
     // What hoppers and pipes put in: slot 0 element dust, slot 1 energy crystals. Emptied into the stores straight away.
     private final ItemStacksResourceHandler inputs = new ItemStacksResourceHandler(2)
@@ -247,6 +249,17 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
         }
     }
 
+    public java.util.@org.jspecify.annotations.Nullable UUID owner()
+    {
+        return owner;
+    }
+
+    public void setOwner(java.util.@org.jspecify.annotations.Nullable UUID owner)
+    {
+        this.owner = owner;
+        setChanged();
+    }
+
     // ---- saving ----
 
     private static final Codec<Map<DustElement, Integer>> DUST_CODEC = Codec.unboundedMap(DustElements.CODEC, Codec.INT);
@@ -258,6 +271,7 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
         if (!scroll.isEmpty()) output.store("scroll", ItemStack.CODEC, scroll);
         output.store("dust", DUST_CODEC, dust);
         output.putInt("energy", energy);
+        if (owner != null) output.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         inputs.serialize(output);
     }
 
@@ -269,6 +283,7 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
         dust.clear();
         dust.putAll(input.read("dust", DUST_CODEC).orElse(Map.of()));
         energy = input.getIntOr("energy", 0);
+        owner = input.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         inputs.deserialize(input);
     }
 }

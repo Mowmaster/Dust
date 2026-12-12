@@ -44,6 +44,12 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
         add("earth_crystal_in_jungle_loot",
                 new AddItemStackModifier(lootTable("chests/jungle_temple"), new ItemStackTemplate(DustItemRegistry.CRYSTAL_GREEN)));
 
+        // A Water crystal in about one shipwreck chest in three (any of the three kinds)
+        for (String shipwreck : List.of("shipwreck_map", "shipwreck_supply", "shipwreck_treasure")) {
+            add("water_crystal_in_" + shipwreck, new AddItemStackModifier(chance("chests/" + shipwreck, 0.33F),
+                    new ItemStackTemplate(DustItemRegistry.CRYSTAL_BLUE.get())));
+        }
+
         add("fire_dust_from_blaze",
                 new AddItemStackModifier(lootTable("entities/blaze"), new ItemStackTemplate(DustItemRegistry.DUST_RED, 1)));
 
@@ -69,10 +75,15 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
                 new AddRandomItemStackModifier(lootTable("entities/slime"), DustItemRegistry.DUST_BLUE, 1, 3));
     }
 
-    // One Magical Flint and Steel in this chest, chance of the time (the chest's loot table and a random chance, both)
-    private void magicalFlint(String vanillaChest, float chance) {
-        LootItemCondition condition = LootTableIdCondition.builder(Identifier.withDefaultNamespace(vanillaChest))
+    // This vanilla loot table, chance of the time (the table and a random chance, both)
+    private static LootItemCondition chance(String vanillaTable, float chance) {
+        return LootTableIdCondition.builder(Identifier.withDefaultNamespace(vanillaTable))
                 .and(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance)).build();
+    }
+
+    // One Magical Flint and Steel in this chest, chance of the time
+    private void magicalFlint(String vanillaChest, float chance) {
+        LootItemCondition condition = chance(vanillaChest, chance);
         add("magical_flint_" + vanillaChest.substring(vanillaChest.lastIndexOf('/') + 1),
                 new AddItemStackModifier(condition, new ItemStackTemplate(DustItemRegistry.MAGICAL_FLINT_AND_STEEL.get())));
     }

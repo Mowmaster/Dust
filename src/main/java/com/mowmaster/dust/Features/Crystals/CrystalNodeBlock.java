@@ -2,6 +2,7 @@ package com.mowmaster.dust.Features.Crystals;
 
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity;
+import com.mowmaster.dust.Features.Magic.OrbGate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -38,12 +39,13 @@ public class CrystalNodeBlock extends AmethystClusterBlock implements ElementCry
         return size;
     }
 
-    // Broken without Silk Touch (by any tool, or none, or an explosion): its dust comes back as an orb
+    // Broken without Silk Touch (by any tool, or none, or an explosion): its dust comes back as an orb, once whoever broke
+    // it has unlocked mana (OrbGate); before that, nothing
     @Override
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience)
     {
         super.spawnAfterBreak(state, level, pos, tool, dropExperience);
-        if (!CrystalDrops.silkTouch(level, tool)) ElementOrbEntity.spawn(level, element, size.value, Vec3.atCenterOf(pos));
+        if (!CrystalDrops.silkTouch(level, tool) && OrbGate.allowsBlock(level, pos)) ElementOrbEntity.spawn(level, element, size.value, Vec3.atCenterOf(pos));
     }
 
 }

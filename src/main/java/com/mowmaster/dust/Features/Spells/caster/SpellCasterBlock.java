@@ -77,6 +77,16 @@ public class SpellCasterBlock extends Block implements EntityBlock, com.mowmaste
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
+    // Whoever places it owns it: its spells count as theirs for element orb drops (OrbGate)
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.@Nullable LivingEntity placer, ItemStack stack)
+    {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide() && placer instanceof Player player && level.getBlockEntity(pos) instanceof SpellCasterBlockEntity caster) {
+            caster.setOwner(player.getUUID());
+        }
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state)
     {

@@ -75,6 +75,10 @@ public class DustWorldgen
     public static final ResourceKey<Feature> ORE_BOULDER = ResourceKey.create(Registries.FEATURE, id("ore_boulder"));
     public static final ResourceKey<PlacedFeature> ORE_BOULDER_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, id("ore_boulder"));
     public static final ResourceKey<BiomeModifier> ADD_ORE_BOULDERS = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, id("add_ore_boulders"));
+    // The same boulders on the ocean floor: the same feature, placed on the floor of ocean biomes
+    // (DustConfig.OCEAN_BOULDER_RARITY)
+    public static final ResourceKey<PlacedFeature> OCEAN_ORE_BOULDER_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, id("ocean_ore_boulder"));
+    public static final ResourceKey<BiomeModifier> ADD_OCEAN_ORE_BOULDERS = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, id("add_ocean_ore_boulders"));
 
     // Elemental flowers (Features/Worldgen/ElementalFlowerFeature): tried once in every chunk on the surface
     public static final ResourceKey<Feature> ELEMENTAL_FLOWERS = ResourceKey.create(Registries.FEATURE, id("elemental_flowers"));
@@ -187,6 +191,8 @@ public class DustWorldgen
                         BiomeFilter.biome())));
         context.register(ORE_BOULDER_PLACED, new PlacedFeature(features.getOrThrow(ORE_BOULDER),
                 List.of(InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
+        context.register(OCEAN_ORE_BOULDER_PLACED, new PlacedFeature(features.getOrThrow(ORE_BOULDER),
+                List.of(InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
         context.register(ELEMENTAL_FLOWERS_PLACED, new PlacedFeature(features.getOrThrow(ELEMENTAL_FLOWERS),
                 List.of(InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES), BiomeFilter.biome())));
         context.register(ELEMENTAL_TREES_PLACED, new PlacedFeature(features.getOrThrow(ELEMENTAL_TREES),
@@ -225,6 +231,10 @@ public class DustWorldgen
         context.register(ADD_ORE_BOULDERS, new BiomeModifiers.AddFeaturesBiomeModifier(
                 context.lookup(Registries.BIOME).getOrThrow(BiomeTags.IS_OVERWORLD),
                 HolderSet.direct(placed.getOrThrow(ORE_BOULDER_PLACED)),
+                GenerationStep.Decoration.LOCAL_MODIFICATIONS));
+        context.register(ADD_OCEAN_ORE_BOULDERS, new BiomeModifiers.AddFeaturesBiomeModifier(
+                context.lookup(Registries.BIOME).getOrThrow(BiomeTags.IS_OCEAN),
+                HolderSet.direct(placed.getOrThrow(OCEAN_ORE_BOULDER_PLACED)),
                 GenerationStep.Decoration.LOCAL_MODIFICATIONS));
         context.register(ADD_ELEMENTAL_FLOWERS, new BiomeModifiers.AddFeaturesBiomeModifier(
                 context.lookup(Registries.BIOME).getOrThrow(BiomeTags.IS_OVERWORLD),

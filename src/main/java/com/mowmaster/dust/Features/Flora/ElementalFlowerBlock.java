@@ -9,6 +9,7 @@ import com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.Elem
 import com.mowmaster.dust.Features.EffectScrolls.DustMagic.EnumElement;
 import com.mowmaster.dust.Features.Magic.AuraShimmer;
 import com.mowmaster.dust.Features.Magic.ElementAura;
+import com.mowmaster.dust.Features.Magic.OrbGate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -113,12 +114,14 @@ public class ElementalFlowerBlock extends FlowerBlock
         AuraShimmer.sparkle(level, random, pos.getX() + 0.5 + offset.x, pos.getY() + 0.45, pos.getZ() + 0.5 + offset.z, 0.3, 0.3, flower.element().color());
     }
 
-    // Broken by hand or with a tool other than shears, without Silk Touch: an orb of its dust
+    // Broken by hand or with a tool other than shears, without Silk Touch: an orb of its dust (once the breaker has
+    // unlocked mana: OrbGate)
     @Override
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience)
     {
         super.spawnAfterBreak(state, level, pos, tool, dropExperience);
         if (tool.getItem() instanceof ShearsItem || CrystalDrops.silkTouch(level, tool)) return;
+        if (!OrbGate.allowsBlock(level, pos)) return;
         ElementOrbEntity.spawn(level, flower.element(), ElementalFlower.VALUE, Vec3.atCenterOf(pos));
     }
 }

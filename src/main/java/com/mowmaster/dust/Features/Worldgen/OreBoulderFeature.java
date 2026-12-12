@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -30,7 +31,9 @@ import java.util.List;
 // of the land it lies in and at least one of Dust's crystal ores (the primal ore of the primal the biome is richest in,
 // BiomeElements; inert crystal ore where it's rich in none). Placed in every overworld chunk (DustWorldgen); one forms
 // in about one chunk in DustConfig.BOULDER_RARITY (64 by default: about one in a small biome, 4 in a medium one, 16 in
-// a large one). Never in water.
+// a large one). Never in lakes or rivers.
+// On the ocean floor too (placed there by DustWorldgen's ocean placement, which starts it in the water): a boulder of
+// stone, tuff and prismarine with copper, lapis, iron and gold, about one chunk in DustConfig.OCEAN_BOULDER_RARITY.
 //   desert, beach   sandstone; gold, copper, redstone
 //   badlands        terracotta and red sandstone; gold, redstone, iron
 //   savanna         granite; copper, iron, gold
@@ -75,11 +78,14 @@ public record OreBoulderFeature() implements Feature
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin)
     {
-        if (random.nextInt(DustConfig.rarity(DustConfig.BOULDER_RARITY)) != 0) return false;
-        if (!level.getFluidState(origin).isEmpty() || !level.getFluidState(origin.below()).isEmpty()) return false;
-        if (!level.getBlockState(origin.below()).isSolid()) return false;
+        // In the water: the ocean placement, on the floor (only in oceans); otherwise the surface placement, on dry land
+        boolean underwater = level.getFluidState(origin).is(FluidTags.WATER);
         Holder<Biome> biome = level.getBiome(origin);
-        Palette palette = palette(biome);
+        if (underwater && !biome.is(BiomeTags.IS_OCEAN)) return false;
+        if (random.nextInt(DustConfig.rarity(underwater ? DustConfig.OCEAN_BOULDER_RARITY : DustConfig.BOULDER_RARITY)) != 0) return false;
+        if (!underwater && (!level.getFluidState(origin).isEmpty() || !level.getFluidState(origin.below()).isEmpty())) return false;
+        if (!level.getBlockState(origin.below()).isSolid()) return false;
+        Palette palette = underwater ? OCEAN : palette(biome);
         BlockState dustOre = dustOre(biome).defaultBlockState();
         // A rough ball: radii 1.5 to 2.5 (at most 5 across), its middle 1 or 2 below the surface
         float rx = 1.5F + random.nextFloat(), ry = 1.2F + random.nextFloat() * 1.3F, rz = 1.5F + random.nextFloat();
@@ -101,6 +107,9 @@ public record OreBoulderFeature() implements Feature
         for (int i = 0; i < dust; i++) level.setBlock(placed.get(random.nextInt(placed.size())), dustOre, Block.UPDATE_CLIENTS);
         return true;
     }
+
+    private static final Palette OCEAN = palette(List.of(Blocks.STONE, Blocks.STONE, Blocks.TUFF, Blocks.PRISMARINE),
+            List.of(Blocks.COPPER_ORE, Blocks.COPPER_ORE, Blocks.LAPIS_ORE, Blocks.IRON_ORE, Blocks.GOLD_ORE));
 
     private static BlockState pick(List<BlockState> states, RandomSource random)
     {

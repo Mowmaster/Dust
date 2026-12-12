@@ -246,7 +246,16 @@ public class SpellProjectileEntity extends ThrowableProjectile
         SpellCast cast = castHere();
         if (cast != null && hit.getEntity() instanceof LivingEntity target) {
             // Impact Damage: the blow itself, then the effect
-            if (stats.impactDamage() > 0) target.hurtServer(cast.level(), damageSources().thrown(this, getOwner()), stats.impactDamage());
+            if (stats.impactDamage() > 0) {
+                // While the blow lands, it's this spell landing (as the beam's: ProjectileShape)
+                SpellCast before = SpellCast.landing;
+                SpellCast.landing = cast;
+                try {
+                    target.hurtServer(cast.level(), damageSources().thrown(this, getOwner()), stats.impactDamage());
+                } finally {
+                    SpellCast.landing = before;
+                }
+            }
             cast.applyEntity(target);
         }
         pierceThrough(() -> pierced.add(hit.getEntity().getUUID()));

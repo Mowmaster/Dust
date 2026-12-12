@@ -27,6 +27,7 @@ public final class DustConfig
 
     public static final ModConfigSpec.IntValue GEODE_RARITY;
     public static final ModConfigSpec.IntValue BOULDER_RARITY;
+    public static final ModConfigSpec.IntValue OCEAN_BOULDER_RARITY;
     public static final ModConfigSpec.IntValue FLOWER_RARITY;
     public static final ModConfigSpec.IntValue TREE_RARITY;
     public static final ModConfigSpec.IntValue RUIN_RARITY;
@@ -73,6 +74,8 @@ public final class DustConfig
                 .defineInRange("geode_rarity", 48, 1, 100000);
         BOULDER_RARITY = BUILDER.comment("Ore boulders on the surface (64: about one in a small biome, 4 in a medium one, 16 in a large one)")
                 .defineInRange("boulder_rarity", 64, 1, 100000);
+        OCEAN_BOULDER_RARITY = BUILDER.comment("Ore boulders on the ocean floor")
+                .defineInRange("ocean_boulder_rarity", 48, 1, 100000);
         FLOWER_RARITY = BUILDER.comment("Patches of elemental flowers, in biomes rich in their element")
                 .defineInRange("flower_rarity", 32, 1, 100000);
         TREE_RARITY = BUILDER.comment("Elemental trees, in biomes rich in their element")

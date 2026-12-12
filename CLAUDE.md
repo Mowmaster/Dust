@@ -4,7 +4,7 @@ Minecraft 26.3 (NeoForge 26.3.0.94, the main version) and 26.1.2 (NeoForge 26.1.
 - This mod depends on MowLib (mod id `mowlib`, package `com.mowmaster.mowlib`), bundled with Jar-in-Jar from
   mavenLocal. MowLib is published once per Minecraft version, as `com.mowmaster.mowlib:mowlib-<minecraft version>`
   (`mowlib-26.3`, `mowlib-26.1.2`); build.gradle asks for `name: "mowlib-${minecraft_version}"`, range
-  `[0.0.6,1.0.0)` (prefer `0.0.6`). Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is the
+  `[0.0.7,1.0.0)` (prefer `0.0.7`). Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is the
   tag matching `prefer` in build.gradle.
 - MowLib builds for 26.3 and 26.1.2 from one set of sources (Stonecutter; see "Versions (Stonecutter)" in its
   CLAUDE.md), as this mod does. Some MowLib features run older code on 26.1.2 (its CHANGELOG lists them).
@@ -15,7 +15,7 @@ Minecraft 26.3 (NeoForge 26.3.0.94, the main version) and 26.1.2 (NeoForge 26.1.
 - Never edit MowLib or send MowLib files from this project. If MowLib doesn't have something, make it here or
   override MowLib's class here; add the idea to "MowLib TODO" below as a suggestion only.
 - MowLib's CLAUDE.md lists what it contains and its rules.
-- MowLib systems this mod uses (0.0.6): transport / storage (`StorageInteractions`, `TransportTypes`), tinting,
+- MowLib systems this mod uses (0.0.7): transport / storage (`StorageInteractions`, `TransportTypes`), tinting,
   `CBSyncedBlockEntity`, `ISpinningItemHolder` + `SpinningItemRenderer`, guides (`guide/`: scenes in
   `assets/dust/guides/`), model slots (`slots/`), `TimedOutlines`, the structure kit (`structure/`), instanced dungeons
   (`dungeon/`), tiered loot and loot bags (`loot/`), the wave spawner (`spawner/`), the key vault (`vault/`),
