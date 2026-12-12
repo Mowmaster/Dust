@@ -67,6 +67,9 @@ import java.util.UUID;
 //   Build     (with an Area work card) an empty space on something solid (or on its area's floor), while a linked
 //             inventory holds a block that would stand there
 //   Hunt      a fish, or a grown animal of a kind with more than golems.hunt_keep grown ones in the area
+//   Use       the block it's laid on (with an Area work card: every block in its area but air, its own space and its
+//             linked inventories), while a linked inventory holds something to click with (or none is linked: an empty
+//             hand); not a block resting after a click that did nothing (USE_REST)
 // Jobs that need a tool (fishing, mining what needs one) go to golems holding one, or able to fetch one from the rune's
 // linked inventories.
 // A rune that's off (or its redstone setting not met), or that no working golem would take orders from, isn't looked
@@ -85,12 +88,16 @@ public final class GolemJobs
     public static final int REPAIR_JAR_RANGE = 8;
     public static final float REPAIR_HEALTH = 4.0F;
     public static final int SAPLING_SPACING = 2;
+    // How long a block a Use rune's golem clicked to no effect is left alone
+    public static final long USE_REST = 20 * 10;
 
     // A level's jobs, by rune and key (GolemJob.key), and how far each rune's block scan has got
     private static final class Board
     {
         final Map<RuneRef, Map<Object, GolemJob>> jobs = new HashMap<>();
         final Map<RuneRef, Integer> cursors = new HashMap<>();
+        // Blocks a Use rune's click did nothing to, and until when they're left alone
+        final Map<BlockPos, Long> resting = new HashMap<>();
     }
 
     private static final Map<ResourceKey<Level>, Board> BOARDS = new HashMap<>();
@@ -185,6 +192,7 @@ public final class GolemJobs
             case LIGHT -> allows(rune, stack) && lightFor(stack, level, spot);
             case COMPOST_FILL -> allows(rune, stack) && compostable(stack);
             case BUILD -> allows(rune, stack) && blockFor(stack, level, spot);
+            case USE -> usesSupply(rune) && !stack.isEmpty() && allows(rune, stack);
             default -> false;
         };
     }
@@ -241,6 +249,35 @@ public final class GolemJobs
         BlockState block = item.getBlock().defaultBlockState();
         if (block.hasBlockEntity() || block.isAir()) return false;
         return spot == null || block.canSurvive(level, spot);
+    }
+
+    // ---- using ----
+
+    // Whether a Use rune's golems click with something from a linked inventory (else with an empty hand)
+    public static boolean usesSupply(WorkRune rune)
+    {
+        return rune.type() == RuneType.USE && !rune.links().isEmpty();
+    }
+
+    // A block a Use rune's golems click: without an Area work card the block it's laid on; with one, every block in its
+    // area but air, its own space and its linked inventories; not one resting after a click that did nothing
+    public static boolean useTarget(Level level, WorkRune rune, BlockPos pos)
+    {
+        if (level.getBlockState(pos).isAir() || resting(level, pos)) return false;
+        if (!hasCard(rune)) return pos.equals(rune.attached());
+        return !pos.equals(rune.space()) && !rune.links().contains(pos);
+    }
+
+    // A click there did nothing: left alone for USE_REST
+    public static void rest(Level level, BlockPos pos)
+    {
+        board(level).resting.put(pos.immutable(), level.getGameTime() + USE_REST);
+    }
+
+    private static boolean resting(Level level, BlockPos pos)
+    {
+        Long until = board(level).resting.get(pos);
+        return until != null && level.getGameTime() < until;
     }
 
     // ---- tools ----
@@ -586,6 +623,7 @@ public final class GolemJobs
             case LIGHT -> darkSpot(level, job.target);
             case COMPOST_FILL, COMPOST_EMPTY -> compostWork(level, job.target, job.kind);
             case BUILD -> rune != null && hasCard(rune) && buildSpot(level, rune, job.target);
+            case USE -> rune != null && useTarget(level, rune, job.target);
             case SMELT_EMPTY, SMELT_FILL, SMELT_FUEL -> rune != null && smeltWork(level, rune, job.kind);
             default -> false;
         };
@@ -716,6 +754,7 @@ public final class GolemJobs
                 case WOODCUT -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.WOODCUT);
                 case LIGHT -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.LIGHT);
                 case BUILD -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.BUILD);
+                case USE -> scanBlocks(level, board, rune, ref, jobs, GolemJob.Kind.USE);
                 case COMPOST -> scanCompost(level, board, rune, ref, jobs);
                 case SMELT -> postSmelt(level, rune, ref, jobs);
                 case COLLECT, TEND, REPAIR, GUARD, BREED, HUNT -> scanEntities(level, rune, ref, jobs);
@@ -733,8 +772,9 @@ public final class GolemJobs
                 if (now - job.claimedAt > CLAIM_TICKS || !(golem instanceof WorkGolem) || !golem.isAlive()) job.claimedBy = null;
             }
         }
-        // Long-ago milkings forgotten
+        // Long-ago milkings forgotten, and blocks done resting
         if (level.getGameTime() % 1200 == 7) MILKED.values().removeIf(time -> now - time > MILK_COOLDOWN);
+        board.resting.values().removeIf(until -> now >= until);
     }
 
     // Whether any of these golems would take this rune's orders
@@ -756,7 +796,8 @@ public final class GolemJobs
     private static void scanBlocks(ServerLevel level, Board board, WorkRune rune, RuneRef ref, Map<Object, GolemJob> jobs, GolemJob.Kind kind)
     {
         // Planting and fertilising only while there's something to do it with; mining only with an area card
-        if ((kind.needsSupply() && !hasSupply(level, rune, kind)) || ((kind == GolemJob.Kind.MINE || kind == GolemJob.Kind.BUILD) && !hasCard(rune))) {
+        if ((kind.needsSupply() && !hasSupply(level, rune, kind)) || ((kind == GolemJob.Kind.MINE || kind == GolemJob.Kind.BUILD) && !hasCard(rune))
+                || (kind == GolemJob.Kind.USE && usesSupply(rune) && !hasSupply(level, rune, kind))) {
             jobs.values().removeIf(job -> job.claimedBy == null);
             return;
         }
@@ -785,6 +826,7 @@ public final class GolemJobs
                 case WOODCUT -> treeBase(level, pos);
                 case LIGHT -> darkSpot(level, pos);
                 case BUILD -> buildSpot(level, rune, pos) && blocks.stream().anyMatch(stack -> blockFor(stack, level, pos));
+                case USE -> useTarget(level, rune, pos);
                 default -> growable(level, pos);
             };
             // Fishing: only so many spots at once

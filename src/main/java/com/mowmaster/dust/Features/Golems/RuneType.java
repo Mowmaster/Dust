@@ -39,6 +39,10 @@ import java.util.Locale;
 //   BUILD     only with an Area work card: fill the empty spaces in its area with blocks from a linked inventory (its
 //             filter: which), from the bottom up
 //   HUNT      kill fish in its area, and grown animals past golems.hunt_keep of a kind (never babies, pets or named ones)
+//   USE       click blocks as a player would: right-click (or sneak right-click, left-click, sneak left-click: its
+//             action, WorkRune.action) the block it's laid on, or with an Area work card every block in its area, holding
+//             one of what a linked inventory holds (its filter: which; fetched again when it's used up), or with no
+//             inventory linked, an empty hand. A click that does nothing rests that block a while (GolemJobs.USE_REST)
 //   REPAIR    mend hurt Work Golems in its area with Armor and Tool dust from Dust Jars near the rune (one of each for
 //             every REPAIR_HEALTH health); the golem being mended stops what it's doing and sits until it's done
 // Each rune also has settings (WorkRune: on/off, redstone control, priority, golem limit) set with a Golem Wand.
@@ -46,7 +50,7 @@ import java.util.Locale;
 // dust:<id>_rune and its look textures/golem/rune/<id>.png.
 public enum RuneType implements StringRepresentable
 {
-    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND, REPAIR, GUARD, BREED, FISH, SMELT, MINE, WOODCUT, HUNT, LIGHT, COMPOST, BUILD;
+    HARVEST, PLANT, CARRY, COLLECT, GROW, TEND, REPAIR, GUARD, BREED, FISH, SMELT, MINE, WOODCUT, HUNT, LIGHT, COMPOST, BUILD, USE;
 
     public static final int LIGHT_LEVEL = 8;
     public static final int LIGHT_SPOTS = 4;

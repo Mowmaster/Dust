@@ -55,6 +55,10 @@ import java.util.List;
 //               hunt      fights the creature (as guard) until it's dead
 //               light     sets one of its lights there; build: one of its blocks
 //               compost   fills the composter with what it fetched; empties a full one (the bone meal pops out)
+//               use       clicks the block as a player would (the rune's action: right-click, sneak right-click,
+//                         left-click, sneak left-click) holding one of what it fetched, or nothing with no inventory
+//                         linked; what's in its hand after stays with it (a filled bucket...), and once what it fetched
+//                         is used up it fetches more. A click that does nothing rests the block (GolemJobs.USE_REST)
 //               repair    stays by the hurt golem (which sits still meanwhile) mending REPAIR_HEALTH every REPAIR_EVERY
 //                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
 //                         dust runs out
@@ -82,6 +86,8 @@ public class GolemWorkGoal extends Goal
     private static final int WOODCUT_TICKS = 20;
     // How far past the golem a reeled-in fish lands
     private static final double REEL_PAST = 2.0;
+    // Who a Use rune's click is made as when its golem's owner isn't online
+    private static final com.mojang.authlib.GameProfile USE_PROFILE = com.mowmaster.mowlib.util.MowLibFakePlayer.profile("[Dust Golem]");
 
     private final WorkGolem golem;
     private @Nullable GolemJob job;
@@ -192,7 +198,8 @@ public class GolemWorkGoal extends Goal
             go(Step.SUPPLY, tools);
             return;
         }
-        if (claimed.kind.needsSupply() && supplySlot(level, workRune, claimed.kind, claimed.target) < 0) {
+        boolean needsSupply = claimed.kind.needsSupply() || (claimed.kind == GolemJob.Kind.USE && GolemJobs.usesSupply(workRune));
+        if (needsSupply && supplySlot(level, workRune, claimed.kind, claimed.target) < 0) {
             BlockPos supply = GolemJobs.supplyAt(level, workRune, claimed.kind, claimed.target);
             if (supply == null) {
                 giveUp(level);
@@ -424,6 +431,7 @@ public class GolemWorkGoal extends Goal
             case LIGHT, BUILD -> place(level, workRune, doing);
             case COMPOST_FILL -> compost(level, workRune, doing.target);
             case COMPOST_EMPTY -> emptyComposter(level, doing.target);
+            case USE -> use(level, workRune, doing.target);
             default -> false;
         };
         finishWork(level, workRune, doing, worked);
@@ -872,6 +880,66 @@ public class GolemWorkGoal extends Goal
         return false;
     }
 
+    // A Use rune's click: made as a player standing where the golem stands (as its owner while they're online, so
+    // protection mods treat it as theirs), holding one of what it fetched (or nothing, with no inventory linked), on the
+    // block's face towards the golem. Right-clicks go through the block, then the item (a bucket scooping water); a
+    // left-click is one punch (instantly broken blocks break). What's in the hand after goes back where it came from (an
+    // emptied or filled bucket); anything else the click gave it the golem carries, or drops. A click that did nothing
+    // rests the block (GolemJobs.USE_REST).
+    private boolean use(ServerLevel level, WorkRune workRune, BlockPos pos)
+    {
+        int slot = -1;
+        ItemStack held = ItemStack.EMPTY;
+        if (GolemJobs.usesSupply(workRune)) {
+            slot = supplySlot(level, workRune, GolemJob.Kind.USE, pos);
+            if (slot < 0) return false;
+            held = golem.inventory().getItem(slot);
+        }
+        net.minecraft.server.level.ServerPlayer online = golem.owner() == null ? null : level.getServer().getPlayerList().getPlayer(golem.owner());
+        com.mowmaster.mowlib.util.MowLibFakePlayer player = new com.mowmaster.mowlib.util.MowLibFakePlayer(level,
+                online == null ? null : com.mowmaster.mowlib.util.MowLibOwner.of(online), USE_PROFILE);
+        Vec3 eyes = golem.getEyePosition();
+        Vec3 aim = Vec3.atCenterOf(pos);
+        player.snapTo(eyes.x, eyes.y - player.getEyeHeight(), eyes.z);
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim);
+        net.minecraft.core.Direction face = net.minecraft.core.Direction.getApproximateNearest(eyes.subtract(aim));
+        int action = workRune.action();
+        player.setShiftKeyDown(action == WorkRune.ACTION_SNEAK_USE || action == WorkRune.ACTION_SNEAK_HIT);
+        player.holdTool(held);
+        BlockState before = level.getBlockState(pos);
+        boolean worked;
+        if (action == WorkRune.ACTION_USE || action == WorkRune.ACTION_SNEAK_USE) {
+            net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(aim.relative(face, 0.5), face, pos, false);
+            worked = player.gameMode.useItemOn(player, level, held, net.minecraft.world.InteractionHand.MAIN_HAND, hit).consumesAction();
+            ItemStack inHand = player.getMainHandItem();
+            if (!worked && !inHand.isEmpty()) {
+                worked = player.gameMode.useItem(player, level, inHand, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
+            }
+        } else {
+            player.gameMode.handleBlockBreakAction(pos, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+                    face, level.getMaxY(), 0);
+            worked = level.getBlockState(pos) != before;
+            // Only a punch: any cracks it started go
+            if (!worked) level.destroyBlockProgress(player.getId(), pos, -1);
+        }
+        // What's in its hand goes back where it came from; anything else it was given, the golem carries (or drops)
+        ItemStack after = player.getMainHandItem();
+        player.holdTool(ItemStack.EMPTY);
+        if (slot >= 0) golem.inventory().setItem(slot, after);
+        else keepOrDrop(level, after);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) keepOrDrop(level, player.getInventory().removeItemNoUpdate(i));
+        used();
+        if (!worked) GolemJobs.rest(level, pos);
+        return worked;
+    }
+
+    // Carried if it has room, else dropped where it stands
+    private void keepOrDrop(ServerLevel level, ItemStack stack)
+    {
+        if (stack.isEmpty()) return;
+        drop(level, golem.carry(stack), golem.position());
+    }
+
     private void used()
     {
         golem.inventory().setChanged();
@@ -899,6 +967,7 @@ public class GolemWorkGoal extends Goal
             case LIGHT -> List.of(GolemJob.Kind.LIGHT);
             case COMPOST -> List.of(GolemJob.Kind.COMPOST_FILL);
             case BUILD -> List.of(GolemJob.Kind.BUILD);
+            case USE -> List.of(GolemJob.Kind.USE);
             default -> List.of();
         };
         if (kinds.isEmpty() || !golem.carrying()) return false;

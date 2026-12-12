@@ -79,6 +79,7 @@ made in the Element Crafter from a Glyph Stone and Alchemical Soot, with 100 of 
 | Light | Light | place torches (anything that gives light) in dark spots |
 | Compost | Fungus | fill composters; empty full ones |
 | Build | Order | with an Area work card: fill its area with blocks from a linked inventory, bottom up |
+| Use | Tool + Motion | click the block it's laid on (with an Area work card: every block in its area) as a player would, with an item from a linked inventory (fetched again once used up; what's left in hand is kept), or an empty hand if none is linked; its action (lever) picks right-click, sneak right-click, left-click or sneak left-click. A click that does nothing leaves the block alone for 10 seconds |
 
 **Area**: 9 x 9 x 5 round the rune by default; an Area work card (offhand + wand) sets another, up to
 `golems.max_area_radius` from the rune. **Filter**: any MowLib filter (offhand + wand) limits what the rune works with.
@@ -92,6 +93,7 @@ made in the Element Crafter from a Glyph Stone and Alchemical Soot, with 100 of 
 | redstone dust | redstone control: ignored, only while powered, only while not powered |
 | glowstone dust | priority 1-5 (golems take jobs from higher-priority runes first) |
 | Golem Core | how many golems may work it: any, 1, 2, 3, 4, 6, 8 |
+| lever | (Use rune) its click: right-click, sneak right-click, left-click, sneak left-click |
 
 A rune giving no orders is drawn faint.
 
@@ -170,4 +172,7 @@ building an Element Crafter (Golem Core), the first core (golems, wand, ledger),
   the reading-glasses panel asks the server for fuel and load (`GolemContentsPayload`).
 - **Model**: `Client/GolemModel` (placeholder, in code) with `pose()` shared by the accessory, armor and band models so
   everything moves together.
+- **Use rune**: clicks are made by a MowLib `MowLibFakePlayer` standing at the golem (as its owner while they're
+  online, else `[Dust Golem]`), through vanilla's `ServerPlayerGameMode` (`useItemOn`, then `useItem`; a left-click is
+  one `START_DESTROY_BLOCK`), so NeoForge's interaction events and protection mods apply.
 - Guides: `assets/dust/guides/` (`work_golems`, `work_runes`, `golem_upkeep`, `golem_*`, `rune_*`).

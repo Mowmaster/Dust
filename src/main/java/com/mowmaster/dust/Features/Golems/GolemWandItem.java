@@ -110,7 +110,7 @@ public class GolemWandItem extends Item
             return InteractionResult.SUCCESS;
         }
         // Its settings (WorkRune): a redstone torch switches it on or off, redstone dust steps its redstone control, glowstone
-        // dust its priority, a Golem Core how many golems may work it
+        // dust its priority, a Golem Core how many golems may work it, a lever a Use rune's click
         if (other.is(net.minecraft.world.item.Items.REDSTONE_TORCH)) {
             WorkRune changed = rune.withEnabled(!rune.enabled());
             WorkRunes.put(level, changed, true);
@@ -127,6 +127,12 @@ public class GolemWandItem extends Item
             WorkRune changed = rune.withPriority(rune.priority() % WorkRune.MAX_PRIORITY + 1);
             WorkRunes.put(level, changed, true);
             settingChanged(level, player, changed, Component.translatable("dust.wand.rune_priority", changed.priority(), WorkRune.MAX_PRIORITY));
+            return InteractionResult.SUCCESS;
+        }
+        if (other.is(net.minecraft.world.item.Items.LEVER) && rune.type() == RuneType.USE) {
+            WorkRune changed = rune.withAction((rune.action() + 1) % WorkRune.ACTIONS);
+            WorkRunes.put(level, changed, true);
+            settingChanged(level, player, changed, Component.translatable("dust.wand.rune_action." + changed.action()));
             return InteractionResult.SUCCESS;
         }
         if (other.is(Golems.CORE.get())) {
@@ -172,13 +178,15 @@ public class GolemWandItem extends Item
         level.playSound(null, rune.space(), SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.6F, rune.active(level) ? 1.2F : 0.8F);
     }
 
-    // "(on, priority 3, any golems, redstone ignored)"
+    // "(on, priority 3, any golems, redstone ignored)"; a Use rune's with its click: "(right-click, on, ...)"
     public static Component settings(WorkRune rune)
     {
-        return Component.translatable("dust.wand.rune_settings",
+        Component settings = Component.translatable("dust.wand.rune_settings",
                 Component.translatable(rune.enabled() ? "dust.wand.on" : "dust.wand.off"), rune.priority(),
                 rune.maxGolems() == 0 ? Component.translatable("dust.wand.any") : Component.literal(String.valueOf(rune.maxGolems())),
                 Component.translatable("dust.wand.redstone_short." + rune.redstone()));
+        if (rune.type() != RuneType.USE) return settings;
+        return Component.translatable("dust.wand.action_short." + rune.action()).append(" ").append(settings);
     }
 
     private static void takeUp(Level level, Player player, WorkRune rune)

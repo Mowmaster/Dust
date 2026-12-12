@@ -11,10 +11,11 @@ public final class GolemJob
 {
     public enum Kind
     {
-        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR, GUARD, BREED, FISH, SMELT_FILL, SMELT_FUEL, SMELT_EMPTY, MINE, WOODCUT, HUNT, LIGHT, COMPOST_FILL, COMPOST_EMPTY, BUILD;
+        HARVEST, PLANT, CARRY, COLLECT, GROW, SHEAR, MILK, REPAIR, GUARD, BREED, FISH, SMELT_FILL, SMELT_FUEL, SMELT_EMPTY, MINE, WOODCUT, HUNT, LIGHT, COMPOST_FILL, COMPOST_EMPTY, BUILD, USE;
 
         // Kinds that need something fetched from a linked inventory first (seeds, bone meal, a bucket, animal food,
-        // something to smelt, fuel)
+        // something to smelt, fuel). A Use rune's job does too, but only while it has an inventory linked
+        // (GolemJobs.usesSupply)
         public boolean needsSupply()
         {
             return this == PLANT || this == GROW || this == MILK || this == BREED || this == SMELT_FILL || this == SMELT_FUEL || this == LIGHT
