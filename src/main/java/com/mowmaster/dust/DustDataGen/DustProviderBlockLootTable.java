@@ -103,11 +103,11 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
         dropSelf(DustBlockRegistry.DAMAGE_PYLON.get());
         dropSelf(DustBlockRegistry.EXPERIENCED_PYLON.get());
 
-        // The elemental flowers (the Windwheel Aster among them): themselves with shears or Silk Touch, else nothing here
-        // (ElementalFlowerBlock gives an orb of its dust instead); their pots give the pot and the flower
+        // The elemental flowers (the Windwheel Aster among them): themselves, however they're broken; their pots give the
+        // pot and the flower
         for (com.mowmaster.dust.Features.Flora.ElementalFlower flower : com.mowmaster.dust.Features.Flora.ElementalFlower.values()) {
             Block block = com.mowmaster.dust.Features.Flora.ElementalFlowers.FLOWERS.get(flower).get();
-            add(block, createSilkTouchOrShearsDispatchTable(block, net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem()));
+            dropSelf(block);
             add(com.mowmaster.dust.Features.Flora.ElementalFlowers.POTS.get(flower).get(), createPotFlowerItemTable(block));
         }
 

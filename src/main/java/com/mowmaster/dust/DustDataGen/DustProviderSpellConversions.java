@@ -51,10 +51,9 @@ public class DustProviderSpellConversions extends JsonCodecProvider<ConversionTa
         table(DustElements.MUD, List.of(convert("dirt", "mud"), convert("coarse_dirt", "mud"), convert("grass_block", "mud"), convert("podzol", "mud"),
                 convert("mycelium", "mud"), convert("rooted_dirt", "muddy_mangrove_roots")));
 
-        // Fracture: blocks crumble a step
-        table(DustElements.FRACTURE, List.of(convert("stone", "gravel"), convert("cobblestone", "gravel"), convert("deepslate", "cobbled_deepslate"),
-                convert("cobbled_deepslate", "gravel"), convert("stone_bricks", "cracked_stone_bricks"),
-                BlockConversion.dropping(b("gravel"), List.of(new BlockConversion.Drop(Items.FLINT, 1))),
+        // Fracture: blocks crumble a step (stone to cobblestone to gravel to sand)
+        table(DustElements.FRACTURE, List.of(convert("stone", "cobblestone"), convert("cobblestone", "gravel"), convert("deepslate", "cobbled_deepslate"),
+                convert("cobbled_deepslate", "gravel"), convert("stone_bricks", "cracked_stone_bricks"), convert("gravel", "sand"),
                 convert("sandstone", "sand"), convert("cut_sandstone", "sand"), convert("smooth_sandstone", "sand"), convert("chiseled_sandstone", "sand"),
                 convert("red_sandstone", "red_sand"), convert("cut_red_sandstone", "red_sand"), convert("smooth_red_sandstone", "red_sand"),
                 convert("chiseled_red_sandstone", "red_sand")));

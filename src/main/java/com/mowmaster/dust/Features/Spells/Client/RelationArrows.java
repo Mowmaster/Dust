@@ -1,48 +1,53 @@
 package com.mowmaster.dust.Features.Spells.Client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.DustRegistries.DustAttachmentTypeRegistry;
 import com.mowmaster.dust.Features.Spells.radiance.RadianceRelations;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
-// Arrows around the crosshair pointing at players you have a standing with (Radiance, Social): red at your enemies and
-// players you've fought in the last 5 minutes, green at your friends, allies and players you've marked friendly. Straight up means straight ahead; an arrow on the
-// right means they're to your right, at the bottom means behind you. Only players your client can see (loaded nearby).
-// Read from your own RadianceRelations, which the server syncs to you alone.
+import java.util.ArrayList;
+import java.util.List;
+
+// An arrow pointing down above the head of each player you have a standing with (Radiance, Social), following them as
+// they move: red over your enemies and players you've fought in the last 5 minutes, green over your friends, allies and
+// players you've marked friendly. It always faces you, glows at full light and bobs gently; walls hide it as they hide
+// the player. Only players your client can see (loaded nearby, not invisible to you). Read from your own
+// RadianceRelations, which the server syncs to you alone. Drawn in 26.x's two steps (extract, then submit), as
+// WorkRuneRenderer does.
 @EventBusSubscriber(modid = DustReferences.MODID, value = Dist.CLIENT)
 public final class RelationArrows
 {
-    private static final Identifier LAYER = Identifier.fromNamespaceAndPath(DustReferences.MODID, "relation_arrows");
-    // A white arrow pointing up (16x16), tinted red or green when drawn
-    private static final Identifier ARROW = Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/gui/relation_arrow.png");
-    private static final int SIZE = 16;
-    // How far from the crosshair the arrows sit, in GUI pixels
-    private static final float RADIUS = 30;
-    private static final int RED = 0xFFFF4040;
-    private static final int GREEN = 0xFF40FF40;
+    // A white arrow pointing up (16x16), tinted red or green and drawn upside down
+    private static final RenderType ARROW = RenderTypes.entityTranslucent(Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/gui/relation_arrow.png"));
+    private static final ContextKey<List<Marker>> MARKERS = new ContextKey<>(Identifier.fromNamespaceAndPath(DustReferences.MODID, "relation_arrows"));
+    // Size in blocks, and the gap between the top of the head (or name tag) and the arrow's point
+    private static final float SIZE = 0.4F;
+    private static final double GAP = 0.8;
+    private static final int RED = 0xFF4040;
+    private static final int GREEN = 0x40FF40;
+
+    private record Marker(Vec3 at, int color) {}
 
     private RelationArrows() {}
 
     @SubscribeEvent
-    public static void registerLayer(RegisterGuiLayersEvent event)
-    {
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, LAYER, RelationArrows::render);
-    }
-
-    private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
+    public static void onExtract(ExtractLevelRenderStateEvent event)
     {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer self = minecraft.player;
@@ -51,27 +56,58 @@ public final class RelationArrows
         if (relations.hostile().isEmpty() && relations.marked().isEmpty() && relations.friends().isEmpty()
                 && relations.allies().isEmpty() && relations.enemies().isEmpty()) return;
         long now = minecraft.level.getGameTime();
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        // A slow bob, shared by every arrow
+        double bob = Mth.sin((now + partialTick) * 0.12F) * 0.06;
+        List<Marker> markers = new ArrayList<>();
         for (Player other : minecraft.level.players()) {
-            if (other == self) continue;
-            if (relations.isHostile(other.getUUID(), now)) arrow(graphics, self, other, partialTick, RED);
-            else if (relations.isFriendly(other.getUUID(), now)) arrow(graphics, self, other, partialTick, GREEN);
+            if (other == self || other.isInvisibleTo(self) || other.isSpectator()) continue;
+            int color;
+            if (relations.isHostile(other.getUUID(), now)) color = RED;
+            else if (relations.isFriendly(other.getUUID(), now)) color = GREEN;
+            else continue;
+            // Above the name tag (which sits about half a block over the head)
+            Vec3 at = other.getPosition(partialTick).add(0, other.getBbHeight() + GAP + bob, 0);
+            markers.add(new Marker(at, color));
+        }
+        if (!markers.isEmpty()) event.getRenderState().setRenderData(MARKERS, markers);
+    }
+
+    @SubscribeEvent
+    public static void onSubmit(SubmitCustomGeometryEvent event)
+    {
+        List<Marker> markers = event.getLevelRenderState().getRenderData(MARKERS);
+        if (markers == null) return;
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        PoseStack poseStack = event.getPoseStack();
+        for (Marker marker : markers) {
+            poseStack.pushPose();
+            // Positions are drawn relative to the camera; then turned to face it (as name tags are)
+            poseStack.translate(marker.at().x - camera.x, marker.at().y - camera.y, marker.at().z - camera.z);
+            poseStack.rotate(event.getLevelRenderState().cameraRenderState.orientation);
+            int color = marker.color();
+            event.getSubmitNodeCollector().submitCustomGeometry(poseStack, ARROW, (pose, buffer) -> quad(pose, buffer, color));
+            poseStack.popPose();
         }
     }
 
-    private static void arrow(GuiGraphicsExtractor graphics, LocalPlayer self, Player other, float partialTick, int color)
+    // The arrow from 0 (its point, at the marker) up to SIZE, SIZE wide, drawn on both faces. The texture points up, so
+    // its top (v = 0) goes at the bottom.
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int color)
     {
-        Vec3 to = other.getPosition(partialTick).subtract(self.getPosition(partialTick));
-        // The direction to them as a yaw (Minecraft's: 0 = south, turning right adds), minus the way you face, wrapped
-        // to -180..180: 0 ahead, 90 to the right, 180 behind
-        float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
-        float relative = Mth.wrapDegrees(yaw - self.getViewYRot(partialTick));
-        // The GUI's pose is a 2D matrix stack: move to the screen centre, turn, then draw the arrow above the centre
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(graphics.guiWidth() / 2.0F, graphics.guiHeight() / 2.0F);
-        graphics.pose().rotate(relative * Mth.DEG_TO_RAD);
-        // blit(pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight, colour)
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW, -SIZE / 2, (int) -RADIUS - SIZE / 2, 0, 0, SIZE, SIZE, SIZE, SIZE, color);
-        graphics.pose().popMatrix();
+        float h = SIZE / 2;
+        float[][] front = {{-h, SIZE, 0, 1}, {h, SIZE, 1, 1}, {h, 0, 1, 0}, {-h, 0, 0, 0}};
+        for (int i = 0; i < 4; i++) vertex(pose, buffer, front[i], color, 1);
+        for (int i = 3; i >= 0; i--) vertex(pose, buffer, front[i], color, -1);
+    }
+
+    private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float[] c, int color, float facing)
+    {
+        buffer.addVertex(pose, c[0], c[1], 0)
+                .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 230)
+                .setUv(c[2], c[3])
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(0xF000F0)
+                .setNormal(pose, 0, 0, facing);
     }
 }

@@ -359,7 +359,8 @@ public final class GolemJobs
 
     // The bottom log of a grown tree: a log with no log under it, whose logs (all those joined to it, however its trunk
     // bends or branches: fancy oaks, acacias, the elemental trees) touch leaves that grew there (not placed ones). The
-    // same test the Trees felling spell uses (UtilityParts.treeLogs), so a log in a build is never felled.
+    // same test the Trees felling spell uses (UtilityParts.treeLogs), so a log in a build is never felled. A mangrove's
+    // bottom log stands on its roots; the roots come down with the rest of the tree.
     public static boolean treeBase(Level level, BlockPos pos)
     {
         if (!level.getBlockState(pos).is(BlockTags.LOGS) || level.getBlockState(pos.below()).is(BlockTags.LOGS)) return false;

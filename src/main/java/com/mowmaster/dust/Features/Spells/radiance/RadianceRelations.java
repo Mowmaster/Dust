@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 
 // A player's standing with other players (attachment RADIANCE_RELATIONS), synced to that player only: their client
-// draws the red and green arrows from it (Client/RelationArrows), and Radiance reads it on the server.
+// draws the red and green arrows over those players from it (Client/RelationArrows), and Radiance reads it on the server.
 //   hostile  players they fought (either way round) recently, until a game time: both have each other here
 //   marked   players they've marked friendly with magic (the other gets the Friendly effect), until a game time
 //   friends  permanent friends (/friend), both ways

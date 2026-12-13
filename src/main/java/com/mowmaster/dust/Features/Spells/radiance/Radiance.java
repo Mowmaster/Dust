@@ -33,9 +33,9 @@ import java.util.function.Predicate;
 //           players marked friendly (Social), and mobs that aren't monsters or after the caster
 //   Entity  every effect the target has is shared with the mobs around it
 //   Hostile players who hurt each other are both marked Hostile for 5 minutes (milk and cleansing can't remove it),
-//           and each sees a red arrow pointing at the other (Client/RelationArrows)
+//           and each sees a red arrow over the other's head (Client/RelationArrows)
 //   Friendly  befriend(): marks a player friendly for a while (magic; how it's given in play comes later, for now
-//           /dustmagic markfriendly). They get the Friendly effect; the caster sees a green arrow at them.
+//           /dustmagic markfriendly). They get the Friendly effect; the caster sees a green arrow over their head.
 //   Friends, allies and enemies by command: Social
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class Radiance

@@ -667,7 +667,7 @@ public class GolemWorkGoal extends Goal
         return Math.max(1, ticks - golem.golemLevel() * 2);
     }
 
-    // Fells the tree standing on base: every log, its drops left on the ground (an axe in hand wears a little)
+    // Fells the tree standing on base: every log and root (UtilityParts.treeLogs), its drops left on the ground (an axe in hand wears a little)
     private boolean fell(ServerLevel level, BlockPos base)
     {
         List<BlockPos> logs = GolemJobs.treeLogs(level, base);
@@ -678,7 +678,8 @@ public class GolemWorkGoal extends Goal
             BlockState state = level.getBlockState(log);
             if (shown++ < 4) level.levelEvent(2001, log, Block.getId(state));
             Block.dropResources(state, level, log, null, golem, tool);
-            level.setBlock(log, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            // Waterlogged roots leave their water behind
+            level.setBlock(log, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
         }
         if (tool.is(net.minecraft.tags.ItemTags.AXES)) tool.hurtAndBreak(1, golem, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         // Its leaves fall away faster than usual (trees.felled_leaf_decay_speed)

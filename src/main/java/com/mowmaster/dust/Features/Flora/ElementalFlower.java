@@ -51,9 +51,6 @@ public enum ElementalFlower
     DEWCUP("dewcup", () -> DustElements.LIFE, List.of(Tags.Biomes.IS_JUNGLE, Tags.Biomes.IS_LUSH), () -> Items.WHITE_TULIP, MobEffects.REGENERATION, 6),
     GILDTHORN("gildthorn", () -> DustElements.METAL, List.of(Tags.Biomes.IS_BADLANDS, Tags.Biomes.IS_SAVANNA), () -> Items.TORCHFLOWER, MobEffects.HASTE, 8);
 
-    // The dust an elemental flower is worth (the orb it gives when broken without shears or Silk Touch)
-    public static final int VALUE = 2;
-
     public final String id;
     private final Supplier<DustElement> element;
     public final List<TagKey<Biome>> biomes;

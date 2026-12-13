@@ -21,7 +21,8 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 // Element orbs only come out of the world for a player who has unlocked mana (awakened to their magic: Awakening).
-// Before that, mobs, crops, elemental flowers and crystal nodes give no orbs, and dropped dust stays an item.
+// Before that, mobs and crystal nodes give no orbs, crops no dust (AddRandomItemStackModifier), and dropped dust stays
+// an item.
 // Whose drop it is:
 //   a player                      that player
 //   a spell                       its caster, or for a Spell Caster's spell, whoever set the Spell Caster up
@@ -99,6 +100,18 @@ public final class OrbGate
         breakPos = null;
         breaker = null;
         return allows(level, cause, Vec3.atCenterOf(pos));
+    }
+
+    // Who harvested something, for drops only a harvester gets (crop dust): a player, a golem's owner, or the player
+    // behind a spell landing now; null for anything else (water, pistons, mobs, no one)
+    public static @Nullable Player harvester(ServerLevel level, @Nullable Entity cause)
+    {
+        if (cause instanceof Player player) return player;
+        if (cause instanceof WorkGolem golem) {
+            UUID owner = golem.owner();
+            return owner == null ? null : level.getPlayerByUUID(owner);
+        }
+        return cause == null ? spellPlayer() : null;
     }
 
     private static @Nullable Player responsible(ServerLevel level, @Nullable Entity cause, Vec3 at)

@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-// Whether a tool has Silk Touch (crystals and elemental flowers keep their form with it, and give orbs without)
+// Whether a tool has Silk Touch (crystals keep their form with it, and give orbs without)
 public final class CrystalDrops
 {
     private CrystalDrops() {}

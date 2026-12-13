@@ -1,5 +1,6 @@
 {
   "type": "dust:add_random_item_stack",
+  "awakened_harvester": true,
   "condition": {
     "type": "minecraft:match_block",
     "blocks": "minecraft:potatoes"

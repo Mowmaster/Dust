@@ -32,14 +32,15 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
         // `registries` is filled in by GlobalLootModifierProvider before start() runs.
         HolderGetter<Block> blocks = this.registries.lookupOrThrow(Registries.BLOCK);
 
+        // Crop dust only for a player who has unlocked mana and harvested the crop (themselves, or by golem or spell)
         add("cropdustdrop_beetroot_fire",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.BEETROOTS), DustItemRegistry.DUST_RED, 1, 3));
+                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.BEETROOTS), DustItemRegistry.DUST_RED, 1, 3, true));
         add("cropdustdrop_wheat_water",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.WHEAT), DustItemRegistry.DUST_BLUE, 1, 3));
+                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.WHEAT), DustItemRegistry.DUST_BLUE, 1, 3, true));
         add("cropdustdrop_carrot_chaos",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.CARROTS), DustItemRegistry.DUST_BLACK, 1, 3));
+                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.CARROTS), DustItemRegistry.DUST_BLACK, 1, 3, true));
         add("cropdustdrop_potato_order",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.POTATOES), DustItemRegistry.DUST_WHITE, 1, 3));
+                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.POTATOES), DustItemRegistry.DUST_WHITE, 1, 3, true));
 
         add("earth_crystal_in_jungle_loot",
                 new AddItemStackModifier(lootTable("chests/jungle_temple"), new ItemStackTemplate(DustItemRegistry.CRYSTAL_GREEN)));

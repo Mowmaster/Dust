@@ -78,7 +78,8 @@ public final class UtilityParts
 
     private static final int MAX_LOGS = 256;
 
-    // A log that's part of a tree (its logs touch natural leaves) comes down whole: every connected log breaks and drops.
+    // A log that's part of a tree (its logs touch natural leaves) comes down whole: every connected log and root (a
+    // mangrove's) breaks and drops.
     // A log in a build (no natural leaves) is left alone.
     public static void fellTree(SpellCast cast, BlockPos pos, Direction face)
     {
@@ -90,11 +91,12 @@ public final class UtilityParts
         com.mowmaster.dust.Features.Trees.FastLeafDecay.schedule(level, logs);
     }
 
-    // The logs of the tree this log is part of (every log connected to it), or null if it isn't a log of a natural tree
-    // (none of the connected logs touch natural leaves: a log in a build). Also used by research (Research.notesBiome).
+    // The logs of the tree this log (or root) is part of (every log and root connected to it), or null if it isn't part
+    // of a natural tree (none of the connected logs touch natural leaves: a log in a build). Also used by research
+    // (Research.notesBiome).
     public static @Nullable List<BlockPos> treeLogs(net.minecraft.world.level.Level level, BlockPos pos)
     {
-        if (!level.getBlockState(pos).is(BlockTags.LOGS)) return null;
+        if (!treePart(level.getBlockState(pos))) return null;
         List<BlockPos> logs = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -107,10 +109,19 @@ public final class UtilityParts
             for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
                 BlockState there = level.getBlockState(near);
                 if (there.getBlock() instanceof LeavesBlock && !there.getValue(LeavesBlock.PERSISTENT)) natural = true;
-                if (there.is(BlockTags.LOGS) && seen.add(near.immutable())) open.add(near.immutable());
+                if (treePart(there) && seen.add(near.immutable())) open.add(near.immutable());
             }
         }
         return natural ? logs : null;
+    }
+
+    // A log, or a tree's roots: mangrove roots (muddy too), or any other mod's solid "..._roots" block. Not the roots
+    // that are plants (crimson, warped, hanging roots: replaceable, like grass).
+    public static boolean treePart(BlockState state)
+    {
+        if (state.is(BlockTags.LOGS)) return true;
+        if (state.is(net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS) || state.is(net.minecraft.world.level.block.Blocks.MUDDY_MANGROVE_ROOTS)) return true;
+        return !state.canBeReplaced() && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith("_roots");
     }
 
     // ---- Plants ----

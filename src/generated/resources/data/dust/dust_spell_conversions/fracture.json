@@ -2,7 +2,7 @@
   "conversions": [
     {
       "from": "minecraft:stone",
-      "to": "minecraft:gravel"
+      "to": "minecraft:cobblestone"
     },
     {
       "from": "minecraft:cobblestone",
@@ -21,12 +21,8 @@
       "to": "minecraft:cracked_stone_bricks"
     },
     {
-      "drops": [
-        {
-          "item": "minecraft:flint"
-        }
-      ],
-      "from": "minecraft:gravel"
+      "from": "minecraft:gravel",
+      "to": "minecraft:sand"
     },
     {
       "from": "minecraft:sandstone",
