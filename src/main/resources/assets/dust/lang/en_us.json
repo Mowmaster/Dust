@@ -926,7 +926,7 @@
   "dust.element_crafter.jar_full": "This jar is full",
   "dust.element_crafter.jar_cleared": "Jar cleared",
   "dust.element_crafter.jar_not_empty": "Empty the jar before clearing it",
-  "dust.element_crafter.jar_unset": "Empty jar: put in any element dust to set it",
+  "dust.element_crafter.jar_unset": "Empty jar: put in element dust, or carry some and right-click with an empty hand, to set it",
   "dust.element_crafter.jar_contents": "%s / %s %s dust",
   "block.dust.spell_caster": "Spell Caster",
   "block.dust.growth_lamp": "Growth Lamp",

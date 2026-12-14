@@ -3,6 +3,8 @@ package com.mowmaster.dust.Features.Crafting;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustStorage.DustNetwork;
+import com.mowmaster.dust.Features.DustStorage.DustTubeConnectable;
 import com.mowmaster.dust.Features.Machines.StationBlock;
 import com.mowmaster.mowlib.slots.ModelSlotInteractions;
 import com.mowmaster.mowlib.slots.ModelSlot;
@@ -10,6 +12,7 @@ import com.mowmaster.mowlib.tint.IColorableBlock;
 import com.mowmaster.mowlib.util.CBPixelBox;
 import com.mowmaster.mowlib.util.LeftClickCooldown;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -29,18 +34,24 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import org.jspecify.annotations.Nullable;
 
 // The Element Crafter (ElementCrafterBlockEntity has the rules):
 //   right-click a grid cell with an item          puts the stack in (ModelSlotInteractions)
 //   right-click a jar with element dust           fills it (only its element, once it has one)
-//   right-click a jar with an empty hand          says what's in it; sneaking, clears an empty jar's element
+//   right-click a jar with an empty hand          pours your dust store of its element into it (as much as fits; an
+//                                                 unset jar takes the first element you carry that no other jar is set
+//                                                 to) and says what's in it; sneaking, clears an empty jar's element
 //   left-click a filled grid cell                 takes from it (ModelSlotInteractions)
 //   left-click anywhere else, with a result       crafts it (sneak: a stack); with no result, it's mined as normal
 //   right-click with a dye (not on a grid cell)   dyes it (MowLib's IColorableBlock): the slabs and posts together
+// Glass Dust Tubes join on at the sides and bottom (DustTubeConnectable): once a second each jar tops itself up with its
+// element from the Dust Jars on their networks, and an unset jar takes an element they hold that no other jar is set to
+// (ElementCrafterBlockEntity.topUpFromTubes).
 // Tint indices (the model): 0 the slabs and 1 the posts (one dye colour for both), 2-5 the jar lids (their element's
 // colour). The block entity answers all six (ElementCrafterBlockEntity.getTint); MowLib registers the tint sources.
 @EventBusSubscriber(modid = DustReferences.MODID)
-public class ElementCrafterBlock extends StationBlock implements IColorableBlock
+public class ElementCrafterBlock extends StationBlock implements IColorableBlock, DustTubeConnectable
 {
     // One dyeable region: the slabs and posts (tint indices 0 and 1)
     public static final int DYE_REGIONS = 1;
@@ -63,6 +74,39 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
     {
         return new ElementCrafterBlockEntity(pos, state);
+    }
+
+    // The server tops the jars up from the tube networks (once a second)
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type)
+    {
+        if (level.isClientSide() || type != com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry.ELEMENT_CRAFTER.get()) return null;
+        return (BlockEntityTicker<T>) (BlockEntityTicker<ElementCrafterBlockEntity>) ElementCrafterBlockEntity::serverTick;
+    }
+
+    // ---- Glass Dust Tubes (DustTubeConnectable) ----
+
+    // Not on top: that's the grid
+    @Override
+    public boolean connectsDustTube(BlockState state, Direction side)
+    {
+        return side != Direction.UP;
+    }
+
+    // Placed or taken away: the tube networks round it have to be found again
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston)
+    {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) DustNetwork.changed(level);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
+    {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        DustNetwork.changed(level);
     }
 
     // ---- dyeing (IColorableBlock) ----
@@ -129,9 +173,14 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
                 }
                 else if (element != null) player.sendOverlayMessage(Component.translatable("dust.element_crafter.jar_not_empty"));
             }
-            else if (element == null) player.sendOverlayMessage(Component.translatable("dust.element_crafter.jar_unset"));
-            else player.sendOverlayMessage(Component.translatable("dust.element_crafter.jar_contents",
-                    crafter.jarAmount(jar), ElementCrafterLayout.JAR_CAPACITY, com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player)));
+            else {
+                // Your dust store into the jar first, then what's in it
+                if (crafter.pourFromStore(jar, player) > 0) level.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
+                element = crafter.jarElement(jar);
+                if (element == null) player.sendOverlayMessage(Component.translatable("dust.element_crafter.jar_unset"));
+                else player.sendOverlayMessage(Component.translatable("dust.element_crafter.jar_contents",
+                        crafter.jarAmount(jar), ElementCrafterLayout.JAR_CAPACITY, com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player)));
+            }
         }
         return InteractionResult.SUCCESS;
     }

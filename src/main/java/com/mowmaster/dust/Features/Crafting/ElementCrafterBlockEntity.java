@@ -162,6 +162,75 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
         return moved;
     }
 
+    // Up to amount of this element into the jar (it must be set to it, or unset: then it's set); returns how much went
+    // in. simulate: only work it out.
+    public int insert(int jar, DustElement element, int amount, boolean simulate)
+    {
+        if (amount <= 0 || (jarElements[jar] != null && jarElements[jar] != element)) return 0;
+        int moved = Math.min(amount, ElementCrafterLayout.JAR_CAPACITY - jarAmounts[jar]);
+        if (moved <= 0 || simulate) return Math.max(0, moved);
+        jarElements[jar] = element;
+        jarAmounts[jar] += moved;
+        jarsChanged();
+        return moved;
+    }
+
+    // The player's dust store of the jar's element into it, as much as fits (server). An unset jar takes the first
+    // element they carry that no other jar is set to (else the first they carry). Returns how much went in.
+    public int pourFromStore(int jar, Player player)
+    {
+        DustElement element = jarElements[jar];
+        if (element == null) {
+            java.util.Set<DustElement> carried = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.get(player).dust().keySet();
+            element = carried.stream().filter(e -> com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, e) > 0 && !jarSetTo(e)).findFirst()
+                    .orElse(carried.stream().filter(e -> com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, e) > 0).findFirst().orElse(null));
+            if (element == null) return 0;
+        }
+        int fits = insert(jar, element, com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, element), true);
+        if (fits <= 0) return 0;
+        int moved = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.removeDust(player, element, fits, false);
+        return insert(jar, element, moved, false);
+    }
+
+    private boolean jarSetTo(DustElement element)
+    {
+        for (DustElement set : jarElements) if (set == element) return true;
+        return false;
+    }
+
+    // ---- Glass Dust Tubes ----
+
+    public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, ElementCrafterBlockEntity crafter)
+    {
+        // Once a second, spread over the second by position so crafters placed together don't all draw on the same tick
+        if (level instanceof ServerLevel server && (level.getGameTime() + pos.asLong()) % 20 == 0) crafter.topUpFromTubes(server);
+    }
+
+    // Each jar set to an element draws it from the Dust Jars on the tube networks joined on (or right against it) until
+    // it's full. An unset jar is set to an element those jars hold that no jar here is set to yet, and draws that.
+    private void topUpFromTubes(ServerLevel level)
+    {
+        List<com.mowmaster.dust.Features.DustStorage.DustNetwork.Endpoint> stores = com.mowmaster.dust.Features.DustStorage.DustNetwork.endpoints(level, worldPosition);
+        if (stores.isEmpty()) return;
+        for (int jar = 0; jar < ElementCrafterLayout.JARS; jar++) {
+            DustElement element = jarElements[jar];
+            if (element == null) {
+                for (com.mowmaster.dust.Features.DustStorage.DustNetwork.Endpoint store : stores) {
+                    if (store.holder() instanceof com.mowmaster.dust.Features.DustStorage.DustJarBlockEntity held && held.element() != null
+                            && held.amount() > 0 && !jarSetTo(held.element())) {
+                        element = held.element();
+                        break;
+                    }
+                }
+                if (element == null) continue;
+            }
+            int room = insert(jar, element, ElementCrafterLayout.JAR_CAPACITY, true);
+            if (room <= 0) continue;
+            int taken = com.mowmaster.dust.Features.DustStorage.DustNetwork.extract(level, worldPosition, element, room);
+            if (taken > 0) insert(jar, element, taken, false);
+        }
+    }
+
     // Clears an empty jar's element (its lid goes back to plain); false if it has dust in it or no element anyway
     public boolean clearJar(int jar)
     {
