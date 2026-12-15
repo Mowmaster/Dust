@@ -4,6 +4,8 @@
     "dust:element_crafter",
     "dust:element_replicator",
     "dust:dust_grinder",
+    "dust:void_pot",
+    "dust:abyssal_pot",
     "dust:dust_crystalizer",
     "dust:growth_lamp",
     "dust:firebox_burnable",

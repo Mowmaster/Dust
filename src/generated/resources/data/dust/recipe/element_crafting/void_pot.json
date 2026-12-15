@@ -1,0 +1,22 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 10,
+      "element": "dust:void"
+    }
+  ],
+  "result": {
+    "id": "dust:void_pot"
+  },
+  "shaped": {
+    "key": {
+      "P": "#minecraft:planks"
+    },
+    "pattern": [
+      "PPP",
+      "P P",
+      "PPP"
+    ]
+  }
+}

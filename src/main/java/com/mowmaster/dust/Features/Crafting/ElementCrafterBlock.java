@@ -3,6 +3,7 @@ package com.mowmaster.dust.Features.Crafting;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustStorage.DustJarInteractions;
 import com.mowmaster.dust.Features.DustStorage.DustNetwork;
 import com.mowmaster.dust.Features.DustStorage.DustTubeConnectable;
 import com.mowmaster.dust.Features.Machines.StationBlock;
@@ -24,8 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -34,7 +33,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import org.jspecify.annotations.Nullable;
 
 // The Element Crafter (ElementCrafterBlockEntity has the rules):
 //   right-click a grid cell with an item          puts the stack in (ModelSlotInteractions)
@@ -42,12 +40,14 @@ import org.jspecify.annotations.Nullable;
 //   right-click a jar with an empty hand          pours your dust store of its element into it (as much as fits; an
 //                                                 unset jar takes the first element you carry that no other jar is set
 //                                                 to) and says what's in it; sneaking, clears an empty jar's element
+//   left-click a jar with dust in it              takes 1% of what you can carry into your dust store (sneak: 10%), as
+//                                                 from a Dust Jar
 //   left-click a filled grid cell                 takes from it (ModelSlotInteractions)
 //   left-click anywhere else, with a result       crafts it (sneak: a stack); with no result, it's mined as normal
 //   right-click with a dye (not on a grid cell)   dyes it (MowLib's IColorableBlock): the slabs and posts together
-// Glass Dust Tubes join on at the sides and bottom (DustTubeConnectable): once a second each jar tops itself up with its
-// element from the Dust Jars on their networks, and an unset jar takes an element they hold that no other jar is set to
-// (ElementCrafterBlockEntity.topUpFromTubes).
+// Glass Dust Tubes join on at the sides and bottom (DustTubeConnectable). The crafter doesn't draw dust: it's pushed in,
+// as into a Dust Jar (a tube pulling from a jar, the apparatus, a Dust Grinder or Collector: ElementCrafterBlockEntity is
+// an IDustHolder), each element into the jar set to it, else into an unset jar.
 // Tint indices (the model): 0 the slabs and 1 the posts (one dye colour for both), 2-5 the jar lids (their element's
 // colour). The block entity answers all six (ElementCrafterBlockEntity.getTint); MowLib registers the tint sources.
 @EventBusSubscriber(modid = DustReferences.MODID)
@@ -74,15 +74,6 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
     {
         return new ElementCrafterBlockEntity(pos, state);
-    }
-
-    // The server tops the jars up from the tube networks (once a second)
-    @Override
-    @SuppressWarnings("unchecked")
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type)
-    {
-        if (level.isClientSide() || type != com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry.ELEMENT_CRAFTER.get()) return null;
-        return (BlockEntityTicker<T>) (BlockEntityTicker<ElementCrafterBlockEntity>) ElementCrafterBlockEntity::serverTick;
     }
 
     // ---- Glass Dust Tubes (DustTubeConnectable) ----
@@ -185,7 +176,8 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
         return InteractionResult.SUCCESS;
     }
 
-    // Left-click crafts. ModelSlotInteractions handles a click on a filled grid cell (taking from it), so that's left
+    // Left-click a jar with dust: takes it into the player's dust store, as from a Dust Jar. Otherwise left-click crafts.
+    // ModelSlotInteractions handles a click on a filled grid cell (taking from it), so that's left
     // alone here; anywhere else, while there's a result to craft, the click is cancelled (no mining) on both sides and
     // the server crafts. The client knows there's a result from the synced ghost.
     @SubscribeEvent
@@ -195,9 +187,20 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
         Player player = event.getEntity();
         Level level = player.level();
         BlockPos pos = event.getPos();
-        if (!(level.getBlockEntity(pos) instanceof ElementCrafterBlockEntity crafter) || !crafter.hasResult()) return;
+        if (!(level.getBlockEntity(pos) instanceof ElementCrafterBlockEntity crafter)) return;
         HitResult hit = player.pick(player.blockInteractionRange(), 1.0F, false);
         if (!(hit instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(pos)) return;
+        // A jar with dust in it: as a Dust Jar, into the player's dust store (sneaking: 10%)
+        int jar = jarAt(level, pos, blockHit);
+        if (jar >= 0 && crafter.jarAmount(jar) > 0) {
+            event.setCanceled(true);
+            if (!level.isClientSide() && LeftClickCooldown.ready(player, level)) {
+                if (player.isShiftKeyDown()) crafter.takeIntoStore(jar, player, DustJarInteractions.SNEAK_PERCENT, DustJarInteractions.SNEAK_MINIMUM);
+                else crafter.takeIntoStore(jar, player, DustJarInteractions.CLICK_PERCENT, DustJarInteractions.CLICK_MINIMUM);
+            }
+            return;
+        }
+        if (!crafter.hasResult()) return;
         ModelSlot slot = ModelSlotInteractions.slotAt(level, pos, CBPixelBox.pixelInside(blockHit));
         if (slot != null && !slot.contents().get().isEmpty()) return;
 

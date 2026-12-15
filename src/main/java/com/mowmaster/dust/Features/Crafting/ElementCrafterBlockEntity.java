@@ -43,7 +43,8 @@ import java.util.Optional;
 //   grid       each cell holds a stack (right-click a cell to put items in, left-click a filled one to take them out)
 //   jars       each holds up to 1000 dust of one element. The first dust put in sets the jar's element (its lid takes
 //              that colour); it keeps it when empty, so only that element goes back in, until it's cleared (sneak +
-//              right-click the empty jar with an empty hand)
+//              right-click the empty jar with an empty hand). Dust is pushed in as into a Dust Jar (IDustHolder: tubes,
+//              machines); left-click / sneak + left-click takes it into the player's dust store as from a Dust Jar
 //   result     whenever the grid changes, the matching element crafting recipe's result is worked out here (the
 //              server has the recipes, clients don't) and sent to clients as a ghost item over the grid, with what it
 //              takes from the jars underneath (red if the jars are short)
@@ -53,7 +54,7 @@ import java.util.Optional;
 //              CBBlockEntityTintSource asks this for each one).
 // What's saved is also what clients get (CBSyncedBlockEntity): the jars for the lid colours, the grid, the ghost and
 // the dye colours.
-public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IModelSlots, ITintHolder
+public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IModelSlots, ITintHolder, com.mowmaster.dust.Features.DustStorage.IDustHolder
 {
     private static final int WHITE = 0xFFFFFF;
 
@@ -83,7 +84,8 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
             slots.add(ModelSlot.ofStack(ElementCrafterLayout.cell(cell), stack -> true, 64,
                     () -> grid[cell], stack -> grid[cell] = stack, this::gridChanged));
         }
-        // The jars take their element's dust; they give nothing back by left-click (that crafts), so contents is empty
+        // The jars take their element's dust; left-clicking one takes dust into the player's store (ElementCrafterBlock),
+        // not items, so contents is empty
         for (int i = 0; i < ElementCrafterLayout.JARS; i++) {
             final int jar = i;
             slots.add(new ModelSlot(ElementCrafterLayout.jar(jar), stack -> canFill(jar, stack),
@@ -198,37 +200,91 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
         return false;
     }
 
-    // ---- Glass Dust Tubes ----
+    // ---- Glass Dust Tubes and machines (IDustHolder) ----
+    // Like a Dust Jar, dust is pushed in (tubes pulling from a jar, the apparatus, the Dust Grinder, a Dust Collector...);
+    // the crafter never draws any itself. Unlike a jar, nothing draws it back out: what's in the jars is for crafting
+    // (dustAmount and extractDust are 0 to the network), and only a player takes it out (left-click a jar).
 
-    public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, ElementCrafterBlockEntity crafter)
+    // Into the jars set to this element (as far as they have room); if none is set to it, into the first unset jar
+    // (which takes the element), so pushed dust never spreads one element over several jars
+    @Override
+    public int insertDust(DustElement element, int amount, boolean simulate)
     {
-        // Once a second, spread over the second by position so crafters placed together don't all draw on the same tick
-        if (level instanceof ServerLevel server && (level.getGameTime() + pos.asLong()) % 20 == 0) crafter.topUpFromTubes(server);
+        if (amount <= 0) return 0;
+        int target = -1;
+        int left = amount;
+        for (int jar = 0; jar < ElementCrafterLayout.JARS && left > 0; jar++) {
+            if (jarElements[jar] != element) continue;
+            target = jar;
+            int moved = Math.min(left, ElementCrafterLayout.JAR_CAPACITY - jarAmounts[jar]);
+            if (moved <= 0) continue;
+            if (!simulate) jarAmounts[jar] += moved;
+            left -= moved;
+        }
+        if (target < 0) {
+            for (int jar = 0; jar < ElementCrafterLayout.JARS; jar++) {
+                if (jarElements[jar] != null) continue;
+                int moved = Math.min(left, ElementCrafterLayout.JAR_CAPACITY - jarAmounts[jar]);
+                if (moved > 0 && !simulate) {
+                    jarElements[jar] = element;
+                    jarAmounts[jar] += moved;
+                }
+                left -= Math.max(0, moved);
+                break;
+            }
+        }
+        if (!simulate && left < amount) jarsChanged();
+        return amount - left;
     }
 
-    // Each jar set to an element draws it from the Dust Jars on the tube networks joined on (or right against it) until
-    // it's full. An unset jar is set to an element those jars hold that no jar here is set to yet, and draws that.
-    private void topUpFromTubes(ServerLevel level)
+    @Override
+    public int dustAmount(DustElement element)
     {
-        List<com.mowmaster.dust.Features.DustStorage.DustNetwork.Endpoint> stores = com.mowmaster.dust.Features.DustStorage.DustNetwork.endpoints(level, worldPosition);
-        if (stores.isEmpty()) return;
+        return 0;
+    }
+
+    @Override
+    public int extractDust(DustElement element, int amount, boolean simulate)
+    {
+        return 0;
+    }
+
+    // Tubes fill it before an unset store when a jar here is set to the element and has room
+    @Override
+    public boolean prefersDust(DustElement element)
+    {
         for (int jar = 0; jar < ElementCrafterLayout.JARS; jar++) {
-            DustElement element = jarElements[jar];
-            if (element == null) {
-                for (com.mowmaster.dust.Features.DustStorage.DustNetwork.Endpoint store : stores) {
-                    if (store.holder() instanceof com.mowmaster.dust.Features.DustStorage.DustJarBlockEntity held && held.element() != null
-                            && held.amount() > 0 && !jarSetTo(held.element())) {
-                        element = held.element();
-                        break;
-                    }
-                }
-                if (element == null) continue;
-            }
-            int room = insert(jar, element, ElementCrafterLayout.JAR_CAPACITY, true);
-            if (room <= 0) continue;
-            int taken = com.mowmaster.dust.Features.DustStorage.DustNetwork.extract(level, worldPosition, element, room);
-            if (taken > 0) insert(jar, element, taken, false);
+            if (jarElements[jar] == element && jarAmounts[jar] < ElementCrafterLayout.JAR_CAPACITY) return true;
         }
+        return false;
+    }
+
+    // Not from above: that's the grid
+    @Override
+    public boolean takesDustFrom(net.minecraft.core.Direction side)
+    {
+        return side != net.minecraft.core.Direction.UP;
+    }
+
+    // Left-click a jar: as a Dust Jar, percent of how much of an element the player can carry (at least minimum, as far
+    // as the jar holds that much and their store has room) into their dust store (server). False if the jar is empty.
+    public boolean takeIntoStore(int jar, Player player, int percent, int minimum)
+    {
+        DustElement element = jarElements[jar];
+        if (element == null || jarAmounts[jar] <= 0) return false;
+        int wanted = Math.max(minimum, com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dustCap(player) * percent / 100);
+        int fits = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.addDust(player, element, Math.min(wanted, jarAmounts[jar]), true);
+        if (fits <= 0) {
+            player.sendOverlayMessage(Component.translatable("dust.dust_jar.full_store", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player)));
+            return true;
+        }
+        jarAmounts[jar] -= fits;
+        com.mowmaster.dust.Features.Magic.PlayerMagicHelper.addDust(player, element, fits, false);
+        jarsChanged();
+        if (level != null) level.playSound(null, worldPosition, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F);
+        player.sendOverlayMessage(Component.translatable("dust.element_crafter.jar_contents",
+                jarAmounts[jar], ElementCrafterLayout.JAR_CAPACITY, com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player)));
+        return true;
     }
 
     // Clears an empty jar's element (its lid goes back to plain); false if it has dust in it or no element anyway
