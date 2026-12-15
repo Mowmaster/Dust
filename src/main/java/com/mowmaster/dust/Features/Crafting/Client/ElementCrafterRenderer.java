@@ -26,8 +26,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 // The Element Crafter's grid items, lying flat in their cells; the dust in each jar, filling it as it fills (the white
-// dust block's texture tinted the jar's element colour); and the result floating over the grid as a ghost (MowLib's
-// GhostItemRenderer: the result's name above it, the dust it takes below)
+// dust block's texture tinted the jar's element colour); and the result floating over the grid, still, turned to the
+// crafter's front (its labels, from MowLib's GhostItemRenderer, face the camera: the result's name above it, the dust
+// it takes below)
 public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafterBlockEntity, ElementCrafterRenderer.State>
 {
     private static final float ITEM_SCALE = 0.28F;
@@ -35,6 +36,17 @@ public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafte
     private static final RenderType DUST = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/block/blockofdust_white.png"));
     // Kept just inside the glass, so the two don't flicker where they'd touch
     private static final double INSET = 0.05;
+    // The result: where it floats over the grid (where MowLib's ghosts float over a block's top), its size, and its labels'
+    // heights from its centre (as MowLib's ghosts)
+    private static final float RAISED = 2 / 16F;
+    // The result: where it floats over the grid (where MowLib's ghosts float over a block's top), its size, and its labels'
+    // heights from its centre (as MowLib's ghosts)
+    private static final Vec3 RESULT_AT = new Vec3(0.5, 1.45 + RAISED, 0.5);
+    private static final float RESULT_SIZE = 0.675F;
+    // The item sits 4 pixels higher than MowLib's ghosts; the labels stay where theirs are
+    private static final float LABEL_ABOVE = 0.6F - RAISED, LABEL_BELOW = -0.3F - RAISED;
+    // Block and sky light both at full: it glows the same in the dark
+    private static final int FULL_BRIGHT = 0xF000F0;
 
     private final ItemModelResolver itemModelResolver;
     private final GhostItemRenderer ghostRenderer;
@@ -48,12 +60,15 @@ public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafte
     public static class State extends BlockEntityRenderState
     {
         final ItemStackRenderState[] cells = new ItemStackRenderState[ElementCrafterLayout.CELLS];
-        final GhostItemRenderer.Ghosts ghosts = new GhostItemRenderer.Ghosts();
+        // The result, if there is one, and its labels
+        final ItemStackRenderState result = new ItemStackRenderState();
+        boolean hasResult;
+        net.minecraft.network.chat.@Nullable Component label;
+        net.minecraft.network.chat.@Nullable Component below;
         // Each jar's dust: its colour (0xAARRGGBB) and how high it stands (pixels); no dust: the height is the bottom
         final int[] jarColors = new int[ElementCrafterLayout.JARS];
         final double[] jarFills = new double[ElementCrafterLayout.JARS];
         Direction facing = Direction.NORTH;
-        float spin;
 
         State()
         {
@@ -80,9 +95,14 @@ public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafte
             state.jarColors[jar] = element == null ? 0xFFFFFFFF : 0xFF000000 | element.color();
             state.jarFills[jar] = element == null ? ElementCrafterLayout.FILL_BOTTOM : ElementCrafterLayout.fillHeight(crafter.jarAmount(jar));
         }
-        ghostRenderer.extract(state.ghosts, crafter.getGhosts(), crafter.getLevel(), crafter.getBlockPos(), ElementCrafterLayout.CELLS);
+        state.hasResult = !crafter.getGhosts().isEmpty();
+        if (state.hasResult) {
+            com.mowmaster.mowlib.ghost.GhostItem ghost = crafter.getGhosts().get(0);
+            itemModelResolver.updateForTopItem(state.result, ghost.stack(), ItemDisplayContext.GROUND, crafter.getLevel(), null, ElementCrafterLayout.CELLS);
+            state.label = ghost.label();
+            state.below = ghost.below().orElse(null);
+        }
         state.facing = crafter.getBlockState().getValue(StationBlock.FACING);
-        state.spin = (com.mowmaster.mowlib.guide.client.GuideContext.ticks(crafter.getLevel(), partialTick) * 2F) % 360F;
     }
 
     @Override
@@ -98,7 +118,21 @@ public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafte
                     inside[2] - INSET, state.jarFills[jar], inside[3] - INSET, state.jarColors[jar], state.lightCoords,
                     state.facing, poseStack, submitNodeCollector);
         }
-        ghostRenderer.submit(state.ghosts, Direction.UP, state.spin, poseStack, submitNodeCollector, camera);
+        if (state.hasResult) submitResult(state, poseStack, submitNodeCollector, camera);
+    }
+
+    // The result over the grid: still (no bobbing, pulsing or turning to the camera), facing the crafter's front (the side
+    // the player stood on to place it: facing is the way they looked), at full brightness; its labels face the camera
+    private void submitResult(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera)
+    {
+        poseStack.pushPose();
+        poseStack.translate(RESULT_AT.x, RESULT_AT.y, RESULT_AT.z);
+        if (state.label != null) ghostRenderer.submitLabel(state.label, LABEL_ABOVE, poseStack, submitNodeCollector, camera);
+        if (state.below != null) ghostRenderer.submitLabel(state.below, LABEL_BELOW, poseStack, submitNodeCollector, camera);
+        poseStack.rotate(com.mojang.math.Axis.YP.rotationDegrees(180 - state.facing.toYRot()));
+        poseStack.scale(RESULT_SIZE, RESULT_SIZE, RESULT_SIZE);
+        state.result.submit(poseStack, submitNodeCollector, FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
     }
 
     // The ghost floats above the block: draw while that's in view too

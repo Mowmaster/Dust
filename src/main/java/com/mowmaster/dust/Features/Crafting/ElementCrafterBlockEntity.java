@@ -363,10 +363,35 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
         return CraftingInput.of(3, 3, Arrays.asList(grid));
     }
 
+    // The recipe for the grid. Several can share the same grid (the pylons: one pattern, a different element each), so of
+    // those that match, the one the jars can pay for; if none can be paid for, the one the jars come nearest to paying
+    // (most of its dust there). Ties: by recipe id, so the same one always wins.
     private Optional<RecipeHolder<ElementCraftingRecipe>> findRecipe(ServerLevel level)
     {
-        // recipeAccess(): the server's RecipeManager. getRecipeFor asks every recipe of this type whether it matches.
-        return level.recipeAccess().getRecipeFor(DustRecipeRegistry.ELEMENT_CRAFTING_TYPE.get(), input(), level);
+        CraftingInput input = input();
+        @Nullable RecipeHolder<ElementCraftingRecipe> best = null;
+        double bestScore = -1;
+        // recipeAccess(): the server's RecipeManager; recipeMap().byType: every element crafting recipe
+        for (RecipeHolder<ElementCraftingRecipe> holder : level.recipeAccess().recipeMap().byType(DustRecipeRegistry.ELEMENT_CRAFTING_TYPE.get())) {
+            if (!holder.value().matches(input, level)) continue;
+            double score = paidShare(holder.value());
+            if (score > bestScore || (score == bestScore && best != null && holder.id().toString().compareTo(best.id().toString()) < 0)) {
+                best = holder;
+                bestScore = score;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    // How much of a recipe's dust the jars hold, 0 to 1 (1: all of it, or it needs none)
+    private double paidShare(ElementCraftingRecipe recipe)
+    {
+        if (recipe.elements().isEmpty()) return 1;
+        double share = 0;
+        for (ElementCraftingRecipe.ElementCost cost : recipe.elements()) {
+            share += cost.amount() <= 0 ? 1 : Math.min(1.0, dustOf(cost.element()) / (double) cost.amount());
+        }
+        return share / recipe.elements().size();
     }
 
     // Works the result out again and sends it to clients if it changed (server only)
