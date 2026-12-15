@@ -140,9 +140,9 @@ public final class SimpleParts
         if (flat.lengthSqr() < 1.0E-4) flat = new Vec3(1, 0, 0);
         Vec3 push = flat.normalize().scale(0.8 * cast.stats().potency()).add(0, 0.35, 0);
         target.push(push.x, push.y, push.z);
-        // A player's own client moves them; needsSync tells the server to send them the new velocity (26.x's name for
-        // what used to be hurtMarked)
-        target.needsSync = true;
+        // A player's own client moves them; syncVelocity tells the server to send them the new velocity (26.3's name for
+        // hurtMarked; needsSync only sends it to the players watching, not the player themselves)
+        target.syncVelocity = true;
     }
 
     // ---- growing up ----

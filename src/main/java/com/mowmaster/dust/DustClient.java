@@ -234,6 +234,7 @@ public class DustClient {
         event.register(ObservationPayloads.Noted.TYPE, ObservationClient::onNoted);
         event.register(com.mowmaster.dust.Features.DustStorage.DustStream.TYPE, com.mowmaster.dust.Features.DustStorage.Client.DustStreams::onStream);
         event.register(com.mowmaster.dust.Features.DustStorage.DustTubeFlow.TYPE, com.mowmaster.dust.Features.DustStorage.Client.DustTubeFlows::onFlow);
+        event.register(com.mowmaster.dust.Features.Machines.LeftClickSync.StopMining.TYPE, com.mowmaster.dust.Features.Machines.Client.LeftClickSyncClient::onStopMining);
     }
 
     // Which screen opens for which menu type

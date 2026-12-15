@@ -75,6 +75,8 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
                         .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                 .include(com.mowmaster.dust.DustRegistries.DustComponentDataRegistry.DUST_JAR.get()))))));
         dropSelf(DustBlockRegistry.DUST_GRINDER.get());
+        dropSelf(DustBlockRegistry.VOID_POT.get());
+        dropSelf(DustBlockRegistry.ABYSSAL_POT.get());
         dropSelf(DustBlockRegistry.DUST_CRYSTALIZER.get());
         dropSelf(DustBlockRegistry.GROWTH_LAMP.get());
         // The alchemical apparatus and the Glass Dust Tube (what's inside an apparatus drops when it's broken: its block entity)

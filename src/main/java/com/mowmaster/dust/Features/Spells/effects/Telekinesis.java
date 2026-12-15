@@ -225,10 +225,10 @@ public final class Telekinesis
         target.level().playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.2F);
     }
 
-    // Sets its motion (a player's own client moves them, so it's sent the new speed: needsSync, as SimpleParts.pushAway)
+    // Sets its motion (a player's own client moves them, so it's sent the new speed: syncVelocity, as SimpleParts.pushAway)
     private static void move(Entity target, Vec3 motion)
     {
         target.setDeltaMovement(motion);
-        target.needsSync = true;
+        target.syncVelocity = true;
     }
 }

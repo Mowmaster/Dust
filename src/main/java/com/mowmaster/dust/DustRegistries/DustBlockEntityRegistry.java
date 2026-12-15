@@ -40,6 +40,8 @@ public class DustBlockEntityRegistry
     // Dust storage (Features/DustStorage)
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.DustStorage.DustJarBlockEntity>> DUST_JAR = BLOCK_ENTITIES.register("dust_jar",
             () -> new BlockEntityType<>(com.mowmaster.dust.Features.DustStorage.DustJarBlockEntity::new, Set.of(DustBlockRegistry.DUST_JAR.get())));
+    public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.VoidPots.VoidPotBlockEntity>> VOID_POT = BLOCK_ENTITIES.register("void_pot",
+            () -> new BlockEntityType<>(com.mowmaster.dust.Features.VoidPots.VoidPotBlockEntity::new, Set.of(DustBlockRegistry.VOID_POT.get(), DustBlockRegistry.ABYSSAL_POT.get())));
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.DustStorage.DustGrinderBlockEntity>> DUST_GRINDER = BLOCK_ENTITIES.register("dust_grinder",
             () -> new BlockEntityType<>(com.mowmaster.dust.Features.DustStorage.DustGrinderBlockEntity::new, Set.of(DustBlockRegistry.DUST_GRINDER.get())));
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Crystals.crystalizer.DustCrystalizerBlockEntity>> DUST_CRYSTALIZER = BLOCK_ENTITIES.register("dust_crystalizer",

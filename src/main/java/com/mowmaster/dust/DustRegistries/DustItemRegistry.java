@@ -131,7 +131,7 @@ public class DustItemRegistry
 
     // Burns an item in a fire the colour of its dust (Features/DustComposition). 64 uses, like flint and steel.
     public static final DeferredItem<Item> MAGICAL_FLINT_AND_STEEL = DUSTITEMS.registerItem("magical_flint_and_steel",
-            properties -> new MagicalFlintAndSteelItem(properties.durability(64)));
+            properties -> new MagicalFlintAndSteelItem(properties.durability(256)));
 
     // Research Crusher output: pebbles of a block, which remember the block (Features/Machines)
     public static final DeferredItem<Item> CRUSHED_BLOCK = DUSTITEMS.registerItem("crushed_block", CrushedItem::new);

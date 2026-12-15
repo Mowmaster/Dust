@@ -27,7 +27,7 @@ import java.util.List;
 // An arrow pointing down above the head of each player you have a standing with (Radiance, Social), following them as
 // they move: red over your enemies and players you've fought in the last 5 minutes, green over your friends, allies and
 // players you've marked friendly. It always faces you, glows at full light and bobs gently; walls hide it as they hide
-// the player. Only players your client can see (loaded nearby, not invisible to you). Read from your own
+// the player. Only players your client can see (loaded nearby, not invisible to you) who are still on the server. Read from your own
 // RadianceRelations, which the server syncs to you alone. Drawn in 26.x's two steps (extract, then submit), as
 // WorkRuneRenderer does.
 @EventBusSubscriber(modid = DustReferences.MODID, value = Dist.CLIENT)
@@ -61,7 +61,10 @@ public final class RelationArrows
         double bob = Mth.sin((now + partialTick) * 0.12F) * 0.06;
         List<Marker> markers = new ArrayList<>();
         for (Player other : minecraft.level.players()) {
-            if (other == self || other.isInvisibleTo(self) || other.isSpectator()) continue;
+            if (other == self || other.isRemoved() || !other.isAlive() || other.isInvisibleTo(self) || other.isSpectator()) continue;
+            // Gone from the server (left, or dropped): the client can keep a player entity a little after they leave,
+            // but their tab-list entry goes at once
+            if (minecraft.getConnection() == null || minecraft.getConnection().getPlayerInfo(other.getUUID()) == null) continue;
             int color;
             if (relations.isHostile(other.getUUID(), now)) color = RED;
             else if (relations.isFriendly(other.getUUID(), now)) color = GREEN;

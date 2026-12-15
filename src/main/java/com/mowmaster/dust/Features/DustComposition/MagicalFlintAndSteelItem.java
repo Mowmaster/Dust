@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 // Burns one item to see the colour of its dust: the fire it lights (DustFireBlock) burns in that colour.
-//   Right-click a block   burns one dropped item lying where the fire would go, or else one item from the offhand
+//   Right-click a block   burns one dropped item lying where the fire would go, or else one item from the offhand (not
+//                         off a block with a block entity, and never Research Notes, the guide or a Grimoire)
 //   Right-click lava      burns the lava itself (none is used up): the fire burns on its surface
 // Something with no readable dust (not in DustCompositions) won't catch: a puff of smoke and nothing is used.
 // A player carrying Research Notes notes the colour on the burned thing's entry (DustResearch).
@@ -63,7 +64,10 @@ public class MagicalFlintAndSteelItem extends Item
 
         // What to burn: a dropped item there with dust in it, or else the offhand item
         ItemEntity dropped = droppedItemToBurn(level, firePos);
-        ItemStack burning = dropped != null ? dropped.getItem() : offhandToBurn(player, context.getHand());
+        // The offhand is never burned off a block that does things when clicked (a research station, a chest: a click
+        // it turned down fell through to here), and a research book is never burned
+        boolean offhandSafe = level.getBlockEntity(context.getClickedPos()) == null;
+        ItemStack burning = dropped != null ? dropped.getItem() : offhandSafe ? offhandToBurn(player, context.getHand()) : ItemStack.EMPTY;
         DustComposition composition = DustCompositions.of(burning);
         if (composition == null) {
             fizzle(level, player, firePos);
@@ -141,7 +145,12 @@ public class MagicalFlintAndSteelItem extends Item
     // The offhand item, when the flint and steel is in the main hand
     private static ItemStack offhandToBurn(@Nullable Player player, InteractionHand hand)
     {
-        return player != null && hand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : ItemStack.EMPTY;
+        if (player == null || hand != InteractionHand.MAIN_HAND) return ItemStack.EMPTY;
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.is(com.mowmaster.dust.DustRegistries.DustItemRegistry.RESEARCH_NOTES.get())
+                || offhand.is(com.mowmaster.dust.DustRegistries.DustItemRegistry.SHARED_RESEARCH_GUIDE.get())
+                || offhand.is(com.mowmaster.dust.DustRegistries.DustItemRegistry.GRIMOIRE.get())) return ItemStack.EMPTY;
+        return offhand;
     }
 
     // The strike: sound, game event, and a point of durability

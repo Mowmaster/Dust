@@ -1,0 +1,123 @@
+package com.mowmaster.dust.Features.VoidPots;
+
+import com.mowmaster.dust.Features.Spells.voidrift.VoidCapture;
+import com.mowmaster.dust.Features.Spells.voidrift.VoidStorage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+// The Void Pot and the Abyssal Pot (from 1.12 Dust's void pot, models/block/void_pot.json). Both reach the void
+// (VoidStorage) for every MowLib transport type, from every side (VoidPotBlockEntity, VoidHandler):
+//   Void Pot     hoppers, pipes and machines put anything in (items, fluids, energy, experience, other mods' types)
+//                and it's voided. Whatever falls in is voided too: items and experience orbs straight away; a creature
+//                standing in it takes void damage, and if that kills it, its drops and experience go to the void
+//                (VoidCapture), as in a void rift. Players in creative or spectator are left alone.
+//   Abyssal Pot  takes nothing in; automation pulls out of it the first (oldest) thing of each type the void holds.
+// Right-click with an empty hand: what the void holds.
+public class VoidPotBlock extends Block implements EntityBlock
+{
+    // The pot, rim and all (its outline)
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(2, 0, 2, 14, 12, 14),
+            Block.box(4, 12, 4, 12, 16, 12));
+    // What things stand on: the body and its neck, 2 pixels below the rim, so what lands on it sinks into the mouth
+    private static final VoxelShape COLLISION = Shapes.or(
+            Block.box(2, 0, 2, 14, 12, 14),
+            Block.box(5, 12, 5, 11, 14, 11));
+    // What counts as being in it: the space above the body, down into the mouth
+    private static final VoxelShape INSIDE = Block.box(3, 12, 3, 13, 16, 13);
+    private static final float TOUCH_DAMAGE = 2.0F;
+
+    private final boolean abyssal;
+
+    public VoidPotBlock(boolean abyssal, Properties properties)
+    {
+        super(properties);
+        this.abyssal = abyssal;
+    }
+
+    public boolean abyssal()
+    {
+        return abyssal;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
+        return new VoidPotBlockEntity(pos, state);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    {
+        return SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    {
+        return COLLISION;
+    }
+
+    @Override
+    protected VoxelShape getEntityInsideCollisionShape(BlockState state, BlockGetter level, BlockPos pos, Entity entity)
+    {
+        return INSIDE;
+    }
+
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean intersects)
+    {
+        if (abyssal || !(level instanceof ServerLevel server) || !entity.isAlive()) return;
+        VoidStorage storage = VoidStorage.get(server.getServer());
+        if (entity instanceof ItemEntity item) {
+            storage.add(item.getItem());
+            item.discard();
+        } else if (entity instanceof ExperienceOrb orb) {
+            storage.addExperience(orb.getValue());
+            orb.discard();
+        } else if (entity instanceof LivingEntity living) {
+            if (living instanceof Player player && (player.isCreative() || player.isSpectator())) return;
+            if (living.tickCount % 10 != 0) return;
+            // Marked first, so if this hit kills it its drops are caught
+            VoidCapture.mark(living);
+            living.hurtServer(server, server.damageSources().fellOutOfWorld(), TOUCH_DAMAGE);
+        } else {
+            return;
+        }
+        server.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.01);
+        server.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.2F, 1.8F);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
+    {
+        if (level instanceof ServerLevel server) {
+            VoidStorage storage = VoidStorage.get(server.getServer());
+            int other = storage.other().values().stream().mapToInt(java.util.List::size).sum();
+            player.sendOverlayMessage(Component.translatable("dust.void_pot.contents", storage.totalItems(), storage.items().size(),
+                    storage.experience(), other));
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

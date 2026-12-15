@@ -61,7 +61,7 @@ public final class MobParts
             Vec3 pull = centre.subtract(entity.position());
             Vec3 step = pull.lengthSqr() < 1 ? pull.scale(0.3) : pull.normalize().scale(0.6 * cast.stats().potency());
             entity.push(step.x, step.y * 0.5 + 0.1, step.z);
-            entity.needsSync = true;
+            entity.syncVelocity = true;
         }
     }
 

@@ -29,6 +29,8 @@ public class DustCreativeTabRegistry {
                         output.accept(DustBlockRegistry.DUST_JAR.asItem());
                         output.accept(DustItemRegistry.JAR_LABEL.asItem());
                         output.accept(DustBlockRegistry.DUST_GRINDER.asItem());
+                        output.accept(DustBlockRegistry.VOID_POT.asItem());
+                        output.accept(DustBlockRegistry.ABYSSAL_POT.asItem());
                         output.accept(DustBlockRegistry.DUST_CRYSTALIZER.asItem());
                         output.accept(DustBlockRegistry.DUST_TUBE.asItem());
                         output.accept(DustBlockRegistry.STILL_FIREBOX.asItem());

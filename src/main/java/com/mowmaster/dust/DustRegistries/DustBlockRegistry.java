@@ -120,6 +120,11 @@ public class DustBlockRegistry {
     static {
         DustItemRegistry.DUSTITEMS.registerItem("dust_jar", properties -> new com.mowmaster.dust.Features.DustStorage.DustJarItem(DUST_JAR.get(), properties.useBlockDescriptionPrefix()));
     }
+    // The Void Pot (voids what's put in or falls in: VoidStorage) and the Abyssal Pot (automation pulls from the void)
+    public static final DeferredBlock<Block> VOID_POT = registerBlock("void_pot", properties -> new com.mowmaster.dust.Features.VoidPots.VoidPotBlock(false,
+            properties.mapColor(MapColor.COLOR_BLACK).sound(SoundType.STONE).strength(2.0F, 6.0F).noOcclusion()));
+    public static final DeferredBlock<Block> ABYSSAL_POT = registerBlock("abyssal_pot", properties -> new com.mowmaster.dust.Features.VoidPots.VoidPotBlock(true,
+            properties.mapColor(MapColor.COLOR_BLUE).sound(SoundType.STONE).strength(2.0F, 6.0F).noOcclusion()));
     public static final DeferredBlock<Block> DUST_GRINDER = registerBlock("dust_grinder", properties -> new com.mowmaster.dust.Features.DustStorage.DustGrinderBlock(
             properties.mapColor(MapColor.STONE).sound(SoundType.STONE).strength(2.0F, 6.0F).noOcclusion()));
     // The Dust Crystalizer: grows a crystal of the element dust piped into it, crystal to Large Crystal

@@ -254,6 +254,12 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         elementShaped(DustBlockRegistry.DUST_GRINDER.asItem(), "dust_grinder", unlock("dust_grinder"),
                 java.util.Map.of('S', stone, 'A', Ingredient.of(DustItemRegistry.ALCHEMICAL_DUST.get())),
                 List.of("SSS", "AAA", "SSS"), cost(DustElements.FRACTURE, 10));
+        // The Void Pot and Abyssal Pot: planks in a ring, as a chest, with Void or Abyss dust
+        Ingredient planks = tag(net.minecraft.tags.ItemTags.PLANKS);
+        elementShaped(DustBlockRegistry.VOID_POT.asItem(), "void_pot", Optional.empty(), java.util.Map.of('P', planks),
+                List.of("PPP", "P P", "PPP"), cost(DustElements.VOID, 10));
+        elementShaped(DustBlockRegistry.ABYSSAL_POT.asItem(), "abyssal_pot", Optional.empty(), java.util.Map.of('P', planks),
+                List.of("PPP", "P P", "PPP"), cost(DustElements.ABYSS, 10));
         // The Dust Crystalizer: copper round a Dust Jar, an amethyst shard on top where the crystal grows
         elementShaped(DustBlockRegistry.DUST_CRYSTALIZER.asItem(), "dust_crystalizer", Optional.empty(),
                 java.util.Map.of('C', Ingredient.of(Items.COPPER_INGOT), 'A', Ingredient.of(Items.AMETHYST_SHARD),

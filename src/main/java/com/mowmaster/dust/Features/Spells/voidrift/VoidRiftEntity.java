@@ -98,7 +98,7 @@ public class VoidRiftEntity extends Entity
         for (Entity loose : level.getEntities(this, mouth.inflate(PULL_REACH), e -> e instanceof ItemEntity || e instanceof ExperienceOrb)) {
             Vec3 toward = centre.subtract(loose.position()).normalize().scale(PULL_STRENGTH);
             loose.setDeltaMovement(loose.getDeltaMovement().add(toward));
-            loose.needsSync = true;
+            loose.syncVelocity = true;
         }
         // Swallow what touches it
         for (Entity touching : level.getEntities(this, mouth, Entity::isAlive)) {

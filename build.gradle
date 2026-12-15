@@ -45,6 +45,11 @@ stonecutter {
     replacements.string(current.parsed.matches('>=26.3')) {
         replace 'getStructureManager(', 'getStructureTemplateManager('
     }
+    // 26.3 renamed Entity.hurtMarked (send this entity's new velocity to everyone, itself included: a player's own client
+    // moves them) to syncVelocity
+    replacements.string(current.parsed.matches('>=26.3')) {
+        replace '.hurtMarked', '.syncVelocity'
+    }
 
     // Files left out of older versions. Datagen only ever runs from 26.3 (its output in src/generated is shared), and
     // its recipe/registry datagen API is 26.3-only, so 26.1.2 doesn't compile it. Paths are relative to src/main/java.

@@ -85,7 +85,7 @@ public final class SpellMobEffects
             if (pull.lengthSqr() < 1) continue;
             net.minecraft.world.phys.Vec3 step = pull.normalize().scale(0.08);
             loose.push(step.x, step.y, step.z);
-            loose.needsSync = true;
+            loose.syncVelocity = true;
         }
     }
 

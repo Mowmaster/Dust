@@ -192,7 +192,7 @@ public class ElementOrbEntity extends Entity {
                 boolean nextColliding = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
                 if (nextColliding) {
                     this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / (double)2.0F, this.getZ());
-                    this.needsSync = true;
+                    this.syncVelocity = true;
                 }
             }
 

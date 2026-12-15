@@ -51,7 +51,7 @@ public final class EnergyCharge
             Vec3 away = hit.position().subtract(centre.position());
             Vec3 push = (away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 0) : away.normalize().scale(1.2)).add(0, 0.5, 0);
             hit.push(push.x, push.y, push.z);
-            hit.needsSync = true;
+            hit.syncVelocity = true;
         }
     }
 }

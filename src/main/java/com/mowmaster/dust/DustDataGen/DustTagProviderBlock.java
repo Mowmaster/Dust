@@ -29,6 +29,8 @@ public class DustTagProviderBlock extends BlockTagsProvider {
                 .add(DustBlockRegistry.ELEMENT_CRAFTER.key())
                 .add(DustBlockRegistry.ELEMENT_REPLICATOR.key())
                 .add(DustBlockRegistry.DUST_GRINDER.key())
+                .add(DustBlockRegistry.VOID_POT.key())
+                .add(DustBlockRegistry.ABYSSAL_POT.key())
                 .add(DustBlockRegistry.DUST_CRYSTALIZER.key())
                 .add(DustBlockRegistry.GROWTH_LAMP.key())
                 .add(DustBlockRegistry.STILL_FIREBOX.key())

@@ -458,6 +458,13 @@ public class DustProviderModel extends ModelProvider {
         blockModels.itemModelOutput.accept(DustBlockRegistry.DUST_JAR.asItem(), ItemModelUtils.tintedModel(jar,
                 new Constant(-1), new com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint()));
 
+        // The Void Pot and Abyssal Pot: 1.12 Dust's pot (block/void_pot.json; abyssal_pot.json swaps its texture)
+        for (var pot : List.of(DustBlockRegistry.VOID_POT, DustBlockRegistry.ABYSSAL_POT)) {
+            Identifier potModel = Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/" + pot.getId().getPath());
+            blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(pot.get(), BlockModelGenerators.plainVariant(potModel)));
+            blockModels.itemModelOutput.accept(pot.asItem(), ItemModelUtils.plainModel(potModel));
+        }
+
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.DUST_GRINDER.get(),
                 BlockModelGenerators.plainVariant(Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/station/dust_grinder_base"))));
         blockModels.itemModelOutput.accept(DustBlockRegistry.DUST_GRINDER.asItem(),
