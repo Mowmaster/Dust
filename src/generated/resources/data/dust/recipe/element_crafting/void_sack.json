@@ -1,0 +1,20 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 20,
+      "element": "dust:void"
+    }
+  ],
+  "result": {
+    "id": "dust:void_sack"
+  },
+  "shaped": {
+    "key": {
+      "B": "minecraft:bundle"
+    },
+    "pattern": [
+      "B"
+    ]
+  }
+}

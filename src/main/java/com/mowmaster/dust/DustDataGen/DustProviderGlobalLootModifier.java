@@ -72,6 +72,14 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
         }
         magicalFlint("chests/ruined_portal", 0.25F);
 
+        // The Void Sack: one village chest in ten (any of them), one dungeon or mineshaft chest in four
+        for (String village : List.of("armorer", "butcher", "cartographer", "desert_house", "fisher", "fletcher", "mason", "plains_house",
+                "savanna_house", "shepherd", "snowy_house", "taiga_house", "tannery", "temple", "toolsmith", "weaponsmith")) {
+            voidSack("chests/village/village_" + village, 0.1F);
+        }
+        voidSack("chests/simple_dungeon", 0.25F);
+        voidSack("chests/abandoned_mineshaft", 0.25F);
+
         add("slime_dustdrop_water",
                 new AddRandomItemStackModifier(lootTable("entities/slime"), DustItemRegistry.DUST_BLUE, 1, 3));
     }
@@ -87,6 +95,12 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
         LootItemCondition condition = chance(vanillaChest, chance);
         add("magical_flint_" + vanillaChest.substring(vanillaChest.lastIndexOf('/') + 1),
                 new AddItemStackModifier(condition, new ItemStackTemplate(DustItemRegistry.MAGICAL_FLINT_AND_STEEL.get())));
+    }
+
+    // One Void Sack in this chest, chance of the time
+    private void voidSack(String vanillaChest, float chance) {
+        add("void_sack_" + vanillaChest.substring(vanillaChest.lastIndexOf('/') + 1),
+                new AddItemStackModifier(chance(vanillaChest, chance), new ItemStackTemplate(DustItemRegistry.VOID_SACK.get())));
     }
 
     private void tablet(String vanillaChest, float chance) {
