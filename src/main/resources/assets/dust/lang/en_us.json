@@ -890,6 +890,8 @@
   "dust.social.list.enemies": "Enemies: %s",
   "dust.social.list.requests": "Friend requests: %s",
   "item.dust.magical_flint_and_steel": "Magical Flint and Steel",
+  "item.dust.void_sack": "Void Sack",
+  "dust.void_sack.tooltip": "Whatever goes in goes to the void",
   "item.dust.grimoire": "Grimoire",
   "dust.grimoire.page": "Spell %s/%s: %s",
   "dust.grimoire.empty": "Empty",

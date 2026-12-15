@@ -40,9 +40,9 @@ import java.util.Map;
 // One element to a tube network: a tube won't join on to a tube network, jar or Still Tower set to another element than
 // its own network (it's cut off from it: SEALED). Machines join any (each of a machine's tube networks takes only its
 // own element from it: DustNetwork.insert).
-// Redstone on the end of a tube joined to a jar (right-click that end with redstone: TubeJoin.PULL, a red band on its
-// collar) makes it pull from that jar: every PULL_TICKS it draws dust out and along its network to the other stores
-// (other jars, a Dust Mixer...; never back into that jar, never spilled). Each end can pull from its own jar. Sneak +
+// Redstone on the end of a tube joined to a jar or an Element Crafter (right-click that end with redstone: TubeJoin.PULL, a
+// red band on its collar) makes it pull from that jar (the crafter: from each of its jars): every PULL_TICKS it draws dust
+// out and along its network to the other stores (other jars, a Dust Mixer...; never back into that jar, never spilled). Each end can pull from its own jar. Sneak +
 // right-click an end with an empty hand takes its redstone off.
 // Shears on a side (the arm clicked, or the face of the middle): a joined side is cut (SEALED, and the tube on the other
 // side with it), a cut side is joined again (unless it's set to another element). A cut side stays cut while its neighbour stays (it lets go once that's
@@ -142,12 +142,29 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
         for (Direction side : Direction.values()) {
             if (state.getValue(CONNECTIONS.get(side)) != TubeJoin.PULL) continue;
             BlockPos jarPos = pos.relative(side);
-            if (!level.isLoaded(jarPos) || !(level.getBlockEntity(jarPos) instanceof DustJarBlockEntity jar)) continue;
+            if (!level.isLoaded(jarPos)) continue;
+            // An Element Crafter's jars: each element in them along the network (each part only takes its own)
+            if (level.getBlockEntity(jarPos) instanceof com.mowmaster.dust.Features.Crafting.ElementCrafterBlockEntity crafter) {
+                for (int jar = 0; jar < com.mowmaster.dust.Features.Crafting.ElementCrafterLayout.JARS; jar++) {
+                    com.mowmaster.dust.Features.DustComposition.DustElement element = crafter.jarElement(jar);
+                    if (element == null || crafter.jarAmount(jar) <= 0) continue;
+                    int moved = DustNetwork.insert(level, pos, element, Math.min(PULL_AMOUNT, crafter.jarAmount(jar)), jarPos);
+                    if (moved > 0) crafter.takeFromJar(jar, moved);
+                }
+                continue;
+            }
+            if (!(level.getBlockEntity(jarPos) instanceof DustJarBlockEntity jar)) continue;
             com.mowmaster.dust.Features.DustComposition.DustElement element = jar.element();
             if (element == null || jar.amount() <= 0) continue;
             int moved = DustNetwork.insert(level, pos, element, Math.min(PULL_AMOUNT, jar.amount()), jarPos);
             if (moved > 0) jar.extractDust(element, moved, false);
         }
+    }
+
+    // What a pulling end can draw from: a Dust Jar, or an Element Crafter's jars
+    private static boolean pullsFrom(net.minecraft.world.level.block.entity.@org.jspecify.annotations.Nullable BlockEntity blockEntity)
+    {
+        return blockEntity instanceof DustJarBlockEntity || blockEntity instanceof com.mowmaster.dust.Features.Crafting.ElementCrafterBlockEntity;
     }
 
     // Whether it's joined (to anything) on this side
@@ -261,8 +278,9 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
         EnumProperty<TubeJoin> property = CONNECTIONS.get(direction);
         TubeJoin current = state.getValue(property);
         if (state.getValue(WAXED)) return join(neighborState, direction.getOpposite()).joined() ? state : state.setValue(property, TubeJoin.NONE);
-        // A pulling end stays pulling while there's still a jar there
-        if (current == TubeJoin.PULL && join(neighborState, direction.getOpposite()).joined() && neighborState.getBlock() instanceof DustJarBlock) return state;
+        // A pulling end stays pulling while there's still a jar (or an Element Crafter) there
+        if (current == TubeJoin.PULL && join(neighborState, direction.getOpposite()).joined() && (neighborState.getBlock() instanceof DustJarBlock
+                || neighborState.getBlock() instanceof com.mowmaster.dust.Features.Crafting.ElementCrafterBlock)) return state;
         // The jar's gone: the redstone drops
         if (current == TubeJoin.PULL && level instanceof ServerLevel server) Block.popResource(server, pos, new ItemStack(Items.REDSTONE));
         TubeJoin join = sideJoin(neighborState, direction, current);
@@ -291,13 +309,13 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        // Redstone on an end joined to a jar: that end pulls out of the jar
+        // Redstone on an end joined to a jar or an Element Crafter: that end pulls out of its jars
         if (stack.is(Items.REDSTONE)) {
             Direction side = clickedSide(pos, hit);
             EnumProperty<TubeJoin> property = CONNECTIONS.get(side);
             TubeJoin end = state.getValue(property);
             // Any end joined on to a jar (on any side of it), not one already pulling or cut off
-            if (!end.joined() || end == TubeJoin.PULL || !(level.getBlockEntity(pos.relative(side)) instanceof DustJarBlockEntity)) return InteractionResult.PASS;
+            if (!end.joined() || end == TubeJoin.PULL || !pullsFrom(level.getBlockEntity(pos.relative(side)))) return InteractionResult.PASS;
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             level.setBlock(pos, state.setValue(property, TubeJoin.PULL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             level.scheduleTick(pos, this, PULL_TICKS);

@@ -2,6 +2,7 @@ package com.mowmaster.dust.Features.VoidPots;
 
 import com.mowmaster.dust.Features.Spells.voidrift.VoidCapture;
 import com.mowmaster.dust.Features.Spells.voidrift.VoidStorage;
+import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
 import com.mowmaster.mowlib.storage.StorageInteractions;
 import com.mowmaster.mowlib.transport.TransportType;
 import com.mowmaster.mowlib.transport.TransportTypes;
@@ -13,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -24,17 +24,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.transfer.resource.Resource;
+import org.jspecify.annotations.Nullable;
 
 // The Void Pot and the Abyssal Pot (from 1.12 Dust's void pot, models/block/void_pot.json). Both reach the void
 // (VoidStorage) for every MowLib transport type, from every side (VoidPotBlockEntity, VoidHandler):
 //   Void Pot     hoppers, pipes and machines put anything in (items, fluids, energy, experience, other mods' types)
-//                and it's voided. Whatever falls in is voided too: items and experience orbs straight away; a creature
+//                and it's voided. It draws experience and dust orbs within 8 blocks to it (VoidAttraction). Whatever
+//                falls in is voided too: items, experience orbs and dust orbs straight away; a creature
 //                standing in it takes void damage, and if that kills it, its drops and experience go to the void
 //                (VoidCapture), as in a void rift. Players in creative or spectator are left alone.
 //   Abyssal Pot  takes nothing in; automation pulls out of it the first (oldest) thing of each type the void holds.
@@ -73,6 +78,20 @@ public class VoidPotBlock extends Block implements EntityBlock
         return new VoidPotBlockEntity(pos, state);
     }
 
+    // The Void Pot draws experience and dust orbs within VoidAttraction.RANGE to it, and takes them (the server, every
+    // other tick). The Abyssal Pot doesn't tick.
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type)
+    {
+        if (abyssal || level.isClientSide() || type != DustBlockEntityRegistry.VOID_POT.get()) return null;
+        return (BlockEntityTicker<T>) (BlockEntityTicker<VoidPotBlockEntity>) (tickLevel, pos, tickState, pot) -> {
+            if (tickLevel instanceof ServerLevel server && (server.getGameTime() + pos.asLong()) % 2 == 0) {
+                VoidAttraction.pull(server, Vec3.atBottomCenterOf(pos).add(0, 0.9, 0));
+            }
+        };
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
@@ -99,9 +118,9 @@ public class VoidPotBlock extends Block implements EntityBlock
         if (entity instanceof ItemEntity item) {
             storage.add(item.getItem());
             item.discard();
-        } else if (entity instanceof ExperienceOrb orb) {
-            storage.addExperience(orb.getValue());
-            orb.discard();
+        } else if (VoidAttraction.isOrb(entity)) {
+            // Experience orbs (all of a merged one) and dust orbs
+            VoidAttraction.take(storage, entity);
         } else if (entity instanceof LivingEntity living) {
             if (living instanceof Player player && (player.isCreative() || player.isSpectator())) return;
             if (living.tickCount % 10 != 0) return;

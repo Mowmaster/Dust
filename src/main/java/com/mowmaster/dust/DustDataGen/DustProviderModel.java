@@ -74,6 +74,7 @@ public class DustProviderModel extends ModelProvider {
 
         // Dust composition
         itemModels.generateFlatItem(DustItemRegistry.MAGICAL_FLINT_AND_STEEL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(DustItemRegistry.VOID_SACK.get(), ModelTemplates.FLAT_ITEM);
         createDustFire(blockModels);
         createElementTester(blockModels);
         // Spell Caster: vanilla's dispenser model (furnace sides and top, its own front: spell_caster_front and

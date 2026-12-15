@@ -260,6 +260,9 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 List.of("PPP", "P P", "PPP"), cost(DustElements.VOID, 10));
         elementShaped(DustBlockRegistry.ABYSSAL_POT.asItem(), "abyssal_pot", Optional.empty(), java.util.Map.of('P', planks),
                 List.of("PPP", "P P", "PPP"), cost(DustElements.ABYSS, 10));
+        // Void Sack: a bundle, with Void dust
+        elementShaped(DustItemRegistry.VOID_SACK.get(), "void_sack", Optional.empty(), java.util.Map.of('B', Ingredient.of(Items.BUNDLE)),
+                List.of("B"), cost(DustElements.VOID, 20));
         // The Dust Crystalizer: copper round a Dust Jar, an amethyst shard on top where the crystal grows
         elementShaped(DustBlockRegistry.DUST_CRYSTALIZER.asItem(), "dust_crystalizer", Optional.empty(),
                 java.util.Map.of('C', Ingredient.of(Items.COPPER_INGOT), 'A', Ingredient.of(Items.AMETHYST_SHARD),

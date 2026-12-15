@@ -202,8 +202,9 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
 
     // ---- Glass Dust Tubes and machines (IDustHolder) ----
     // Like a Dust Jar, dust is pushed in (tubes pulling from a jar, the apparatus, the Dust Grinder, a Dust Collector...);
-    // the crafter never draws any itself. Unlike a jar, nothing draws it back out: what's in the jars is for crafting
-    // (dustAmount and extractDust are 0 to the network), and only a player takes it out (left-click a jar).
+    // the crafter never draws any itself. Unlike a jar, machines don't draw it back out: what's in the jars is for crafting
+    // (dustAmount and extractDust are 0 to the network): only a player (left-click a jar) or a tube with redstone on its end
+    // against the crafter (DustTubeBlock pulling: takeFromJar) takes it out.
 
     // Into the jars set to this element (as far as they have room); if none is set to it, into the first unset jar
     // (which takes the element), so pushed dust never spreads one element over several jars
@@ -264,6 +265,17 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
     public boolean takesDustFrom(net.minecraft.core.Direction side)
     {
         return side != net.minecraft.core.Direction.UP;
+    }
+
+    // A tube with redstone on its end against the crafter pulls out of its jars (DustTubeBlock): takes up to amount out of
+    // this jar (it keeps its element); returns how much came out
+    public int takeFromJar(int jar, int amount)
+    {
+        int taken = Math.min(amount, jarAmounts[jar]);
+        if (taken <= 0) return 0;
+        jarAmounts[jar] -= taken;
+        jarsChanged();
+        return taken;
     }
 
     // Left-click a jar: as a Dust Jar, percent of how much of an element the player can carry (at least minimum, as far

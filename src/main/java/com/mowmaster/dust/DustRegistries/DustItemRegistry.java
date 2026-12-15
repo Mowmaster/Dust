@@ -133,6 +133,11 @@ public class DustItemRegistry
     public static final DeferredItem<Item> MAGICAL_FLINT_AND_STEEL = DUSTITEMS.registerItem("magical_flint_and_steel",
             properties -> new MagicalFlintAndSteelItem(properties.durability(256)));
 
+    // A bundle into the void: what goes in goes to the void storage; on the ground it pulls in orbs and drinks fluids
+    // (Features/VoidPots)
+    public static final DeferredItem<Item> VOID_SACK = DUSTITEMS.registerItem("void_sack",
+            properties -> new com.mowmaster.dust.Features.VoidPots.VoidSackItem(properties.stacksTo(1).fireResistant()));
+
     // Research Crusher output: pebbles of a block, which remember the block (Features/Machines)
     public static final DeferredItem<Item> CRUSHED_BLOCK = DUSTITEMS.registerItem("crushed_block", CrushedItem::new);
 

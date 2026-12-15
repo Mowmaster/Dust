@@ -9,6 +9,7 @@
     "LivingEntityMovementMixin",
     "PlayerSpiritMixin",
     "MannequinAccessor",
+    "ExperienceOrbAccessor",
     "FallingBlockStickyMixin",
     "PistonStructureResolverMixin",
     "PistonBaseBlockStickyMixin",
