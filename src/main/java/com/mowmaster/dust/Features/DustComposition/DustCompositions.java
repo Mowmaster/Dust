@@ -28,7 +28,11 @@ import static com.mowmaster.dust.Features.DustComposition.DustElements.*;
 //   Elements  an element's crystal or dust is that element alone
 //   Compounds an alchemical compound is the elements separated into it
 //   Products  a process product (crushed stone) is made of what it came from
-//   Crafted   a crafted item is what goes into it (CraftedCompositions, from the crafting recipes); before the data map
+//   Crafted   a crafted item is what goes into it (CraftedCompositions, from the crafting and smithing recipes);
+//             before the data map
+//   Extras    on top of all that (ElementExtras): raw materials and ores count by their units (a nugget 1, an ingot
+//             9, a block 81), weathered copper adds rust, and a crafted item gets what its data map entry and traits
+//             (tools, armour, light, sound...) add on top
 //   Fluids    for fluids burned where they lie (lava)
 // "import static ...DustElements.*" lets the code below write WATER instead of DustElements.WATER.
 public final class DustCompositions
@@ -89,14 +93,25 @@ public final class DustCompositions
         DustElement element = CrystalElements.of(stack);
         if (element == null) element = CrystalElements.ofDust(stack);
         if (element != null) return DustComposition.of(element);
-        // Crafted: what went into it
         if (crafted) {
+            // Weathered copper: its unweathered block, plus rust (ElementExtras). (CraftedCompositions works these out
+            // the same way.)
+            net.minecraft.world.item.Item unweathered = ElementExtras.unweathered(stack.getItem());
+            if (unweathered != null) {
+                DustComposition fresh = of(new ItemStack(unweathered), true);
+                if (fresh != null) return ElementExtras.withExtras(stack, ElementExtras.weathered(stack.getItem(), fresh));
+            }
+            // Crafted: what went into it, plus what its data map entry and traits add on top (ElementExtras; the
+            // crafted table has them already, so this only matters for a table sent before they changed)
             DustComposition fromRecipe = CraftedCompositions.of(stack.getItem());
-            if (fromRecipe != null) return fromRecipe;
+            if (fromRecipe != null) return ElementExtras.withExtras(stack, fromRecipe);
         }
         // typeHolder(): the item's registry holder, which is what data maps are attached to. getData gives null for
-        // items the data map doesn't list.
+        // items the data map doesn't list. Raw materials and ores count by their units (a nugget 1, an ingot 9...),
+        // and traits the entry misses go on top (ElementExtras).
         DustComposition composition = stack.typeHolder().getData(DustDataMaps.ELEMENTS);
+        composition = composition == null || composition.isEmpty() ? null : ElementExtras.scaled(stack, composition);
+        composition = ElementExtras.withExtras(stack, composition);
         return composition == null || composition.isEmpty() ? null : composition;
     }
 

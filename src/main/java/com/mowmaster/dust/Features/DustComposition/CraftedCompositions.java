@@ -23,6 +23,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -60,7 +63,12 @@ import java.util.Set;
 //     the ways to craft it).
 //   - An item with several recipes uses the one named after it (minecraft:piston), else the first by name that can
 //     be worked out. Recipes going round in a circle are skipped.
-//   - Anything that isn't crafted (or whose recipes can't be worked out) keeps the dust:elements data map's entry.
+//   - Smithing upgrades count too: a netherite pickaxe is the diamond pickaxe, the netherite ingot and the template.
+//   - Anything that isn't crafted (or whose recipes can't be worked out) keeps the dust:elements data map's entry
+//     (counted by its units: a nugget 1, an ingot 9).
+//   - On top of what's worked out goes whatever the item's data map entry and traits add (ElementExtras: a torch's
+//     light, a pickaxe's tool), so it carries on into what's made from it. Weathered copper isn't worked out here: it's
+//     its unweathered block plus rust.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class CraftedCompositions
 {
@@ -125,6 +133,24 @@ public final class CraftedCompositions
             }
             byResult.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(new Source(holder.id().identifier(), ingredients, dust, result.getCount()));
         }
+        // Smithing upgrades (netherite gear): template, base and addition. What it makes is worked out from the
+        // first item each slot takes (assemble copies the base onto the result).
+        for (RecipeHolder<SmithingRecipe> holder : server.getRecipeManager().recipeMap().byType(RecipeType.SMITHING)) {
+            if (!(holder.value() instanceof SmithingTransformRecipe smithing)) continue;
+            List<Ingredient> ingredients = new ArrayList<>();
+            smithing.templateIngredient().ifPresent(ingredients::add);
+            ingredients.add(smithing.baseIngredient());
+            smithing.additionIngredient().ifPresent(ingredients::add);
+            ItemStack result;
+            try {
+                result = smithing.assemble(new SmithingRecipeInput(firstOf(smithing.templateIngredient().orElse(null)),
+                        firstOf(smithing.baseIngredient()), firstOf(smithing.additionIngredient().orElse(null))));
+            } catch (RuntimeException e) {
+                continue;
+            }
+            if (!result.isEmpty()) byResult.computeIfAbsent(result.getItem(), item -> new ArrayList<>())
+                    .add(new Source(holder.id().identifier(), ingredients, List.of(), 1));
+        }
         Solver solver = new Solver(byResult);
         Map<Item, DustComposition> found = new HashMap<>();
         for (Item item : byResult.keySet()) {
@@ -132,6 +158,13 @@ public final class CraftedCompositions
             if (composition != null) found.put(item, composition);
         }
         return Map.copyOf(found);
+    }
+
+    // The first item an ingredient takes, or EMPTY
+    private static ItemStack firstOf(@Nullable Ingredient ingredient)
+    {
+        if (ingredient == null) return ItemStack.EMPTY;
+        return ingredient.items().findFirst().map(holder -> new ItemStack(holder.value())).orElse(ItemStack.EMPTY);
     }
 
     // What a plain crafting recipe makes (EMPTY for any other kind). A shaped recipe keeps its result to itself, but
@@ -178,7 +211,7 @@ public final class CraftedCompositions
             Optional<DustComposition> known = done.get(item);
             if (known != null) return known.orElse(null);
             List<Source> recipes = byResult.get(item);
-            if (recipes == null || isLowerTier(item) || !working.add(item)) return null;
+            if (recipes == null || isLowerTier(item) || ElementExtras.unweathered(item) != null || !working.add(item)) return null;
             Identifier name = BuiltInRegistries.ITEM.getKey(item);
             List<Source> ordered = new ArrayList<>(recipes);
             // Comparator.comparing(...).thenComparing(...): sort by the first thing, ties by the second. false sorts
@@ -191,6 +224,7 @@ public final class CraftedCompositions
                 if (result != null) break;
             }
             working.remove(item);
+            if (result != null) result = ElementExtras.withExtras(new ItemStack(item), result);
             done.put(item, Optional.ofNullable(result));
             return result;
         }
@@ -240,6 +274,12 @@ public final class CraftedCompositions
         private @Nullable DustComposition compositionOf(Item item)
         {
             if (working.contains(item)) return null;
+            // Weathered copper: its unweathered block, plus rust
+            Item unweathered = ElementExtras.unweathered(item);
+            if (unweathered != null) {
+                DustComposition fresh = compositionOf(unweathered);
+                return fresh == null ? null : ElementExtras.withExtras(new ItemStack(item), ElementExtras.weathered(item, fresh));
+            }
             DustComposition fromRecipe = solve(item);
             if (fromRecipe != null) return fromRecipe;
             return DustCompositions.ofUncrafted(new ItemStack(item));
