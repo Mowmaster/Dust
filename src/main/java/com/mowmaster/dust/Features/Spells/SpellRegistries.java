@@ -18,6 +18,8 @@ import com.mowmaster.dust.Features.Spells.modifiers.LeveledModifier;
 import com.mowmaster.dust.Features.Spells.api.ModifierFit;
 import com.mowmaster.dust.Features.Spells.api.SpellFragment;
 import com.mowmaster.dust.Features.Spells.api.SpellConfig;
+import com.mowmaster.dust.Features.Spells.api.SpellStat;
+import com.mowmaster.dust.Features.Spells.api.SpellTarget;
 import com.mowmaster.dust.Features.Spells.attributes.StatAttribute;
 import com.mowmaster.dust.Features.Spells.effects.BasicEffect;
 import com.mowmaster.dust.Features.Spells.effects.MagicParts;
@@ -132,15 +134,16 @@ public final class SpellRegistries
     public static final DeferredHolder<SpellModifier, SpellModifier> REDUCED_REQUIREMENTS = modifier("reduced_requirements",
             () -> LeveledModifier.marker().categories(ModifierCategory.EXPERIENCED).uses(1).unlock(20).weight(5));
 
-    // Instant effects
+    // Damage, Crit Chance, Duration and Potency only come up for a spell whose effect reads the number they raise where
+    // the spell lands (ModifierContext.uses: ElementEffect.uses), so a drawn card always does something.
     // Damage: half a heart more a level
     public static final DeferredHolder<SpellModifier, SpellModifier> DAMAGE = modifier("damage",
             () -> new LeveledModifier((stats, levels) -> stats.withBonusDamage(stats.bonusDamage() + 0.5F * levels))
-                    .categories(ModifierCategory.DAMAGE).fit(ModifierFit.INSTANT));
-    // Crit Chance: 1% a level to deal double damage. Only for spells that damage what they hit (damagesTargets).
+                    .categories(ModifierCategory.DAMAGE).requires(context -> context.uses(SpellStat.DAMAGE)));
+    // Crit Chance: 1% a level to deal double damage. Only for spells that damage what they hit.
     public static final DeferredHolder<SpellModifier, SpellModifier> CRIT_CHANCE = modifier("crit_chance",
-            () -> new LeveledModifier((stats, levels) -> stats.withCritChance(stats.critChance() + 0.01F * levels)).fit(ModifierFit.INSTANT)
-                    .requires(SpellRegistries::damagesTargets));
+            () -> new LeveledModifier((stats, levels) -> stats.withCritChance(stats.critChance() + 0.01F * levels))
+                    .requires(context -> context.uses(SpellStat.DAMAGE)));
     // Luck: 1% a level on the chance of an effect's chance-based results
     public static final DeferredHolder<SpellModifier, SpellModifier> LUCK = modifier("luck",
             () -> new LeveledModifier((stats, levels) -> stats.withLuck(stats.luck() + 0.01F * levels)).fit(ModifierFit.INSTANT)
@@ -149,14 +152,16 @@ public final class SpellRegistries
     // Lingering (DOT) effects
     // Duration: a second longer a level
     public static final DeferredHolder<SpellModifier, SpellModifier> DURATION_MODIFIER = modifier("duration",
-            () -> new LeveledModifier((stats, levels) -> stats.withDuration(stats.duration() + 20 * levels)).fit(ModifierFit.DOT));
+            () -> new LeveledModifier((stats, levels) -> stats.withDuration(stats.duration() + 20 * levels))
+                    .requires(context -> context.uses(SpellStat.DURATION)));
     // Potency: a quarter level stronger a level. On a Harvest spell (the Plants + Tool fusion) it works by pylon instead:
     // each pylon holding it plants Silky-replanted crops a growth stage further on (FusionParts), so there its pylons
     // have no upgrade levels, and it can come up whatever the spell's fit
     public static final DeferredHolder<SpellModifier, SpellModifier> POTENCY_MODIFIER = modifier("potency",
             () -> new LeveledModifier((stats, levels) -> stats.withPotency(stats.potency() + 0.25F * levels))
-                    .categories(ModifierCategory.DAMAGE).fit(ModifierFit.DOT)
-                    .oneLevelWhen(SpellRegistries::harvests).suitsAlso(SpellRegistries::harvests));
+                    .categories(ModifierCategory.DAMAGE)
+                    .requires(context -> context.uses(SpellStat.POTENCY) || harvests(context))
+                    .oneLevelWhen(SpellRegistries::harvests));
 
     // Projectile spells
     // Falloff: a block further before gravity starts pulling the bolt down, a level
@@ -486,94 +491,94 @@ public final class SpellRegistries
     public static final DeferredHolder<ElementEffect, ElementEffect> MOTION_EFFECT = element(DustElements.MOTION,
             () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(com.mowmaster.dust.Features.Spells.effects.Quickening::quicken).self(SimpleParts::speedSelfWithMount).entity(SimpleParts::speedWithMount));
     public static final DeferredHolder<ElementEffect, ElementEffect> LIFE_EFFECT = element(DustElements.LIFE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).entity(PetGhosts::reviveOrCure).block(SpellConversions::convert).self(BasicEffect.give(MobEffects.REGENERATION)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).entity(PetGhosts::reviveOrCure).block(SpellConversions::convert).self(BasicEffect.give(MobEffects.REGENERATION)));
     public static final DeferredHolder<ElementEffect, ElementEffect> HEALING_EFFECT = element(DustElements.HEALING,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).block(SpellBlocks::purifyOrMend).self(SimpleParts::healSelf).entity(SimpleParts::heal));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).block(SpellBlocks::purifyOrMend).self(SimpleParts::healSelf).entity(SimpleParts::heal));
     public static final DeferredHolder<ElementEffect, ElementEffect> LIGHT_EFFECT = element(DustElements.LIGHT,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpecialBlockParts::light).self(BasicEffect.give(MobEffects.NIGHT_VISION)).entity(BasicEffect.inflict(MobEffects.GLOWING)));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpecialBlockParts::light).self(BasicEffect.give(MobEffects.NIGHT_VISION)).entity(BasicEffect.inflict(MobEffects.GLOWING)));
     public static final DeferredHolder<ElementEffect, ElementEffect> DARKNESS_EFFECT = element(DustElements.DARKNESS,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::veil).self(BasicEffect.give(MobEffects.INVISIBILITY)).entity(BasicEffect.inflict(MobEffects.BLINDNESS)));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK, SpellStat.DURATION).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::veil).self(BasicEffect.give(MobEffects.INVISIBILITY)).entity(BasicEffect.inflict(MobEffects.BLINDNESS)));
     public static final DeferredHolder<ElementEffect, ElementEffect> FLIGHT_EFFECT = element(DustElements.FLIGHT,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::floatBlock).self(MovementParts::flight).entity(BasicEffect.inflict(MobEffects.SLOW_FALLING)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::floatBlock).self(MovementParts::flight).entity(BasicEffect.inflict(MobEffects.SLOW_FALLING)));
     public static final DeferredHolder<ElementEffect, ElementEffect> AIR_EFFECT = element(DustElements.AIR,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(MobParts::topple).self(BasicEffect.give(MobEffects.JUMP_BOOST)).entity(SimpleParts::pushAway));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(MobParts::topple).self(BasicEffect.give(MobEffects.JUMP_BOOST)).entity(SimpleParts::pushAway));
     public static final DeferredHolder<ElementEffect, ElementEffect> POISON_EFFECT = element(DustElements.POISON,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.DOT, EffectType.DOT).block(SpellBlocks::poisonPool).self(SimpleParts::cleanse).entity(BasicEffect.inflict(MobEffects.POISON)));
+            () -> new BasicEffect().reads(SpellTarget.SELF).reads(SpellTarget.BLOCK).types(EffectType.INSTANT, EffectType.DOT, EffectType.DOT).block(SpellBlocks::poisonPool).self(SimpleParts::cleanse).entity(BasicEffect.inflict(MobEffects.POISON)));
     public static final DeferredHolder<ElementEffect, ElementEffect> ARMOR_EFFECT = element(DustElements.ARMOR,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpecialBlockParts::ward).self(BasicEffect.give(MobEffects.ABSORPTION)).entity(BasicEffect.inflict(MobEffects.ABSORPTION)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpecialBlockParts::ward).self(BasicEffect.give(MobEffects.ABSORPTION)).entity(BasicEffect.inflict(MobEffects.ABSORPTION)));
     public static final DeferredHolder<ElementEffect, ElementEffect> PROTECTION_EFFECT = element(DustElements.PROTECTION,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpecialBlockParts::wardedGlass).self(BasicEffect.give(MobEffects.RESISTANCE)).entity(BasicEffect.inflict(DustEffectsRegistry.PIERCED)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpecialBlockParts::wardedGlass).self(BasicEffect.give(MobEffects.RESISTANCE)).entity(BasicEffect.inflict(DustEffectsRegistry.PIERCED)));
     public static final DeferredHolder<ElementEffect, ElementEffect> FLESH_EFFECT = element(DustElements.FLESH,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpellBlocks::blight).entity(BasicEffect.inflict(DustEffectsRegistry.BUTCHERED)).self(BasicEffect.give(MobEffects.STRENGTH)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpellBlocks::blight).entity(BasicEffect.inflict(DustEffectsRegistry.BUTCHERED)).self(BasicEffect.give(MobEffects.STRENGTH)));
     public static final DeferredHolder<ElementEffect, ElementEffect> DAMAGE_EFFECT = element(DustElements.DAMAGE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).block(MobParts::markQuickBreak).self(BasicEffect.give(DustEffectsRegistry.MAGIC_WARD)).entity(SimpleParts::magicDamage).damaging());
+            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).block(MobParts::markQuickBreak).self(BasicEffect.give(DustEffectsRegistry.MAGIC_WARD)).entity(SimpleParts::magicDamage).damaging());
     public static final DeferredHolder<ElementEffect, ElementEffect> MAGIC_EFFECT = element(DustElements.MAGIC,
             () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).self(MagicParts::surge).block(MagicParts::amplify).entity(SimpleParts::magicDamage).damaging());
     public static final DeferredHolder<ElementEffect, ElementEffect> VOID_EFFECT = element(DustElements.VOID,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).self(VoidParts::chest).block(VoidParts::rift).entity(SimpleParts::voidDamage).damaging());
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).self(VoidParts::chest).block(VoidParts::rift).entity(SimpleParts::voidDamage).damaging());
     public static final DeferredHolder<ElementEffect, ElementEffect> SOUL_EFFECT = element(DustElements.SOUL,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).self(SoulParts::anchor).block(SoulParts::bind).entity(SoulParts::pull));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK, SpellStat.DURATION).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).self(SoulParts::anchor).block(SoulParts::bind).entity(SoulParts::pull));
     public static final DeferredHolder<ElementEffect, ElementEffect> STONE_EFFECT = element(DustElements.STONE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.STONE_SKIN)).entity(SimpleParts::kineticDamage).damaging());
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.STONE_SKIN)).entity(SimpleParts::kineticDamage).damaging());
     public static final DeferredHolder<ElementEffect, ElementEffect> EXPLOSION_EFFECT = element(DustElements.EXPLOSION,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).self(MobParts::flare).block(SimpleParts::explodeBlock).entity(SimpleParts::explodeAt));
+            () -> new BasicEffect().reads(SpellTarget.SELF).reads(SpellTarget.BLOCK).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).self(MobParts::flare).block(SimpleParts::explodeBlock).entity(SimpleParts::explodeAt));
     public static final DeferredHolder<ElementEffect, ElementEffect> SOUND_EFFECT = element(DustElements.SOUND,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).block(SimpleParts::noteSound).entity(SimpleParts::mobSound));
+            () -> new BasicEffect().reads(SpellTarget.SELF).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).block(SimpleParts::noteSound).entity(SimpleParts::mobSound));
     public static final DeferredHolder<ElementEffect, ElementEffect> CHANGE_EFFECT = element(DustElements.CHANGE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.ADAPTIVE)).entity(SimpleParts::toggleAge));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.ADAPTIVE)).entity(SimpleParts::toggleAge));
     public static final DeferredHolder<ElementEffect, ElementEffect> DEATH_EFFECT = element(DustElements.DEATH,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.DEATHLESS)).entity(SimpleParts::execute));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.DEATHLESS)).entity(SimpleParts::execute));
     public static final DeferredHolder<ElementEffect, ElementEffect> MUD_EFFECT = element(DustElements.MUD,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.SURE_FOOTING)).entity(BasicEffect.inflict(MobEffects.SLOWNESS)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.SURE_FOOTING)).entity(BasicEffect.inflict(MobEffects.SLOWNESS)));
     public static final DeferredHolder<ElementEffect, ElementEffect> ICE_EFFECT = element(DustElements.ICE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpellConversions::convert).self(SimpleParts::cool).entity(BasicEffect.inflict(DustEffectsRegistry.CHILLED)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(SpellConversions::convert).self(SimpleParts::cool).entity(BasicEffect.inflict(DustEffectsRegistry.CHILLED)));
     public static final DeferredHolder<ElementEffect, ElementEffect> METAL_EFFECT = element(DustElements.METAL,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(MetalParts::markBonus).self(BasicEffect.give(DustEffectsRegistry.IRON_SKIN)).entity(SimpleParts::bleed));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY, SpellStat.POTENCY).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(MetalParts::markBonus).self(BasicEffect.give(DustEffectsRegistry.IRON_SKIN)).entity(SimpleParts::bleed));
     public static final DeferredHolder<ElementEffect, ElementEffect> ABYSS_EFFECT = element(DustElements.ABYSS,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpellBlocks::corruptBlock).self(BasicEffect.give(DustEffectsRegistry.LIFE_LEECH)).entity(BasicEffect.inflict(DustEffectsRegistry.SILENCED)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpellBlocks::corruptBlock).self(BasicEffect.give(DustEffectsRegistry.LIFE_LEECH)).entity(BasicEffect.inflict(DustEffectsRegistry.SILENCED)));
     public static final DeferredHolder<ElementEffect, ElementEffect> ENERGY_EFFECT = element(DustElements.ENERGY,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.DOT).block(UtilityParts::fuelFurnaces).self(BasicEffect.give(DustEffectsRegistry.ENERGY_DRAIN)).entity(EnergyCharge::charge).damaging());
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION, SpellStat.POTENCY).reads(SpellTarget.ENTITY, SpellStat.DAMAGE, SpellStat.POTENCY).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.DOT).block(UtilityParts::fuelFurnaces).self(BasicEffect.give(DustEffectsRegistry.ENERGY_DRAIN)).entity(EnergyCharge::charge).damaging());
     public static final DeferredHolder<ElementEffect, ElementEffect> CREATURE_EFFECT = element(DustElements.CREATURE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::animate).self(BasicEffect.give(DustEffectsRegistry.PACK_TACTICS)).entity(SimpleParts::mark));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::animate).self(BasicEffect.give(DustEffectsRegistry.PACK_TACTICS)).entity(SimpleParts::mark));
     public static final DeferredHolder<ElementEffect, ElementEffect> PLANTS_EFFECT = element(DustElements.PLANTS,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.PHOTOSYNTHESIS)).block(UtilityParts::plantFlower).entity(BasicEffect.inflict(DustEffectsRegistry.TANGLED)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.PHOTOSYNTHESIS)).block(UtilityParts::plantFlower).entity(BasicEffect.inflict(DustEffectsRegistry.TANGLED)));
     public static final DeferredHolder<ElementEffect, ElementEffect> TREES_EFFECT = element(DustElements.TREES,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(UtilityParts::fellTree).self(BasicEffect.give(DustEffectsRegistry.THORNS)).entity(RootParts::roots));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).block(UtilityParts::fellTree).self(BasicEffect.give(DustEffectsRegistry.THORNS)).entity(RootParts::roots));
     public static final DeferredHolder<ElementEffect, ElementEffect> KNOWLEDGE_EFFECT = element(DustElements.KNOWLEDGE,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(MobParts::markWise).self(BasicEffect.give(DustEffectsRegistry.INSIGHT)).entity(BasicEffect.inflict(DustEffectsRegistry.ENLIGHTENED)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(MobParts::markWise).self(BasicEffect.give(DustEffectsRegistry.INSIGHT)).entity(BasicEffect.inflict(DustEffectsRegistry.ENLIGHTENED)));
     public static final DeferredHolder<ElementEffect, ElementEffect> FUNGUS_EFFECT = element(DustElements.FUNGUS,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).entity(MobParts::enthrall).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.FUNGAL)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).entity(MobParts::enthrall).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.FUNGAL)));
     public static final DeferredHolder<ElementEffect, ElementEffect> GEM_EFFECT = element(DustElements.GEM,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).entity(MobParts::encase).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.REFLECTING)));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).entity(MobParts::encase).block(SpellConversions::convert).self(BasicEffect.give(DustEffectsRegistry.REFLECTING)));
     public static final DeferredHolder<ElementEffect, ElementEffect> FRACTURE_EFFECT = element(DustElements.FRACTURE,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.DOT).self(FractureParts::crushHeld).block(SpellConversions::convert).entity(BasicEffect.inflict(DustEffectsRegistry.FRACTURED)));
+            () -> new BasicEffect().reads(SpellTarget.SELF).reads(SpellTarget.BLOCK).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.DOT).self(FractureParts::crushHeld).block(SpellConversions::convert).entity(BasicEffect.inflict(DustEffectsRegistry.FRACTURED)));
     public static final DeferredHolder<ElementEffect, ElementEffect> LIGHTNING_EFFECT = element(DustElements.LIGHTNING,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.DASHING)).block(MovementParts::conductiveBlock).entity(BasicEffect.inflict(DustEffectsRegistry.CONDUCTIVE)));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.DASHING)).block(MovementParts::conductiveBlock).entity(BasicEffect.inflict(DustEffectsRegistry.CONDUCTIVE)));
 
     // Elements whose only part so far is their block conversions (Features/Spells/conversions)
     public static final DeferredHolder<ElementEffect, ElementEffect> RUST_EFFECT = element(DustElements.RUST,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(RustParts::corrosiveAura).block(RustParts::oxidise).entity(RustParts::corrode));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(RustParts::corrosiveAura).block(RustParts::oxidise).entity(RustParts::corrode));
     public static final DeferredHolder<ElementEffect, ElementEffect> CRYSTAL_EFFECT = element(DustElements.CRYSTAL,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).self(StoreParts::crystallize).entity(MobParts::shatter).damaging().block(SpellConversions::convert));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).self(StoreParts::crystallize).entity(MobParts::shatter).damaging().block(SpellConversions::convert));
     public static final DeferredHolder<ElementEffect, ElementEffect> RADIANCE_EFFECT = element(DustElements.RADIANCE,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).self(Radiance::shareSelf).block(SpellConversions::convert).entity(Radiance::shareMob));
+            () -> new BasicEffect().reads(SpellTarget.SELF).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).self(Radiance::shareSelf).block(SpellConversions::convert).entity(Radiance::shareMob));
     public static final DeferredHolder<ElementEffect, ElementEffect> SEEDS_EFFECT = element(DustElements.SEEDS,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).self(StoreParts::plantSeed).entity(MobParts::toBreedingItem).block(UtilityParts::plantFromHand));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).self(StoreParts::plantSeed).entity(MobParts::toBreedingItem).block(UtilityParts::plantFromHand));
 
     public static final DeferredHolder<ElementEffect, ElementEffect> VACUUM_EFFECT = element(DustElements.VACUUM,
             () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).self(BasicEffect.give(DustEffectsRegistry.VACUUM)).block(MobParts::vacuumBlock).entity(MobParts::vacuumMob));
     public static final DeferredHolder<ElementEffect, ElementEffect> TOOL_EFFECT = element(DustElements.TOOL,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).self(BasicEffect.give(DustEffectsRegistry.TOOL_SENSE)).block(UtilityParts::markLowerTier).entity(MobParts::pickUpLoot));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK, SpellStat.DURATION).reads(SpellTarget.ENTITY).types(EffectType.DOT, EffectType.DOT, EffectType.INSTANT).self(BasicEffect.give(DustEffectsRegistry.TOOL_SENSE)).block(UtilityParts::markLowerTier).entity(MobParts::pickUpLoot));
     public static final DeferredHolder<ElementEffect, ElementEffect> GROWTH_EFFECT = element(DustElements.GROWTH,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).self(BasicEffect.give(DustEffectsRegistry.GROWN)).block(MobParts::bonemeal).entity(MobParts::grow));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.DOT, EffectType.INSTANT, EffectType.INSTANT).self(BasicEffect.give(DustEffectsRegistry.GROWN)).block(MobParts::bonemeal).entity(MobParts::grow));
 
     public static final DeferredHolder<ElementEffect, ElementEffect> WARP_EFFECT = element(DustElements.WARP,
-            () -> new BasicEffect().types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).self(UtilityParts::warpSelf).block(UtilityParts::warpBlock).entity(UtilityParts::warpMob));
+            () -> new BasicEffect().reads(SpellTarget.SELF).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY).types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT).self(UtilityParts::warpSelf).block(UtilityParts::warpBlock).entity(UtilityParts::warpMob));
     public static final DeferredHolder<ElementEffect, ElementEffect> SLIME_EFFECT = element(DustElements.SLIME,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.SLIPPERY)).entity(BasicEffect.inflict(DustEffectsRegistry.SLIPPERY)).block(com.mowmaster.dust.Features.Spells.blocks.Sticking::stick));
+            () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.SLIPPERY)).entity(BasicEffect.inflict(DustEffectsRegistry.SLIPPERY)).block(com.mowmaster.dust.Features.Spells.blocks.Sticking::stick));
 
     public static final DeferredHolder<ElementEffect, ElementEffect> SPIRIT_EFFECT = element(DustElements.SPIRIT,
-            () -> new BasicEffect().types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::phase).self(BasicEffect.give(DustEffectsRegistry.SPIRIT_FORM)).entity(MovementParts::ghost));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::phase).self(BasicEffect.give(DustEffectsRegistry.SPIRIT_FORM)).entity(MovementParts::ghost));
 
     // Registers a LeveledModifier and gives it its own id (for its "once per branch" / "every N levels" counts)
     // A shape modifier: from level 30, one per spell, and not in a spell with any of the others named (incompatible)

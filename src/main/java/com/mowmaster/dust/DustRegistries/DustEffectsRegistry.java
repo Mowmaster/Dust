@@ -211,6 +211,18 @@ public class DustEffectsRegistry
     public static final Holder<MobEffect> CORROSIVE_AURA = MOB_EFFECTS.register("corrosive_aura", () -> new SpellMobEffect(MobEffectCategory.BENEFICIAL, 0xB7591F));
     // Rust on a mob: its armour, tools and weapons wear twice as fast, once more a level (mixin/ItemStackCorrodingMixin)
     public static final Holder<MobEffect> CORRODING = MOB_EFFECTS.register("corroding", () -> new SpellMobEffect(MobEffectCategory.HARMFUL, 0x8A4A1C));
+    // Fire on a mob: Scorch stacks burning it, its level the stacks (Features/Spells/effects/Scorching does the burning;
+    // this shows it, and milk ends it)
+    public static final Holder<MobEffect> SCORCHING = MOB_EFFECTS.register("scorching", () -> new SpellMobEffect(MobEffectCategory.HARMFUL, 0xFF6A00));
+    // Water on yourself (WaterEffect): its potency's steps go to these in turn. Tidal Breath: Respiration (breath lasts
+    // longer); Tidal Swiftness: 25% faster swimming a level; Tidal Grip: Aqua Affinity (mining underwater, 0.8 a level)
+    public static final Holder<MobEffect> TIDAL_BREATH = MOB_EFFECTS.register("tidal_breath", () -> new SpellMobEffect(MobEffectCategory.BENEFICIAL, 0x3F76E4)
+            .addAttributeModifier(Attributes.OXYGEN_BONUS, id("effect.tidal_breath"), AttributeModifier.Operation.ADD_VALUE, amplifier -> amplifier + 1));
+    public static final Holder<MobEffect> TIDAL_SWIFTNESS = MOB_EFFECTS.register("tidal_swiftness", () -> new SpellMobEffect(MobEffectCategory.BENEFICIAL, 0x5FA8E8)
+            .addAttributeModifier(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED, id("effect.tidal_swiftness"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                    amplifier -> 0.25 * (amplifier + 1)));
+    public static final Holder<MobEffect> TIDAL_GRIP = MOB_EFFECTS.register("tidal_grip", () -> new SpellMobEffect(MobEffectCategory.BENEFICIAL, 0x2E5AA8)
+            .addAttributeModifier(Attributes.SUBMERGED_MINING_SPEED, id("effect.tidal_grip"), AttributeModifier.Operation.ADD_VALUE, amplifier -> 0.8 * (amplifier + 1)));
 
     private static Identifier id(String path)
     {

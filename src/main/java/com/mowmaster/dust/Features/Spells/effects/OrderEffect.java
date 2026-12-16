@@ -40,6 +40,18 @@ public class OrderEffect implements ElementEffect
         };
     }
 
+
+    // Which numbers each part reads (ElementEffect.uses), so only the cards that change it are drawn
+    @Override
+    public boolean uses(SpellTarget target, com.mowmaster.dust.Features.Spells.api.SpellStat stat)
+    {
+        return switch (target) {
+            case SELF -> false;
+            case BLOCK -> false;
+            case ENTITY -> stat != com.mowmaster.dust.Features.Spells.api.SpellStat.DAMAGE;
+        };
+    }
+
     @Override
     public void onSelf(SpellCast cast, LivingEntity target)
     {

@@ -20,11 +20,19 @@ import java.util.Objects;
 //   unlockReduction    levels taken off every modifier's unlock level (Reduced Requirements)
 //   fragmentProgress   levels of Fragment Progress in the tree (the next fragment comes that much sooner)
 //   unlocked           modifiers unlocked for this spell whatever the level (a modifier card's, and its own modifiers)
+//   stats              the numbers the spell's effect reads where its shape lands (SpellStat, ElementEffect.uses):
+//                      the Damage, Duration and Potency cards only come up for those
 public record ModifierContext(DustElement element, Identifier shape, List<Identifier> modifiers, List<Identifier> tree, Map<Identifier, Integer> treeLevels,
                               int level, int breaks,
                               Map<DustElement, Integer> mastery, boolean instant, boolean dot, int unlockReduction, int fragmentProgress,
-                              java.util.Set<Identifier> unlocked)
+                              java.util.Set<Identifier> unlocked, java.util.Set<SpellStat> stats)
 {
+    // Whether the spell's effect reads this number
+    public boolean uses(SpellStat stat)
+    {
+        return stats.contains(stat);
+    }
+
     public boolean has(Identifier modifier)
     {
         return modifiers.contains(modifier);

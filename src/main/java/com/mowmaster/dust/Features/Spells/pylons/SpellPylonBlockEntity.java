@@ -772,7 +772,30 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         int reduction = levels.containsKey(SpellRegistries.REDUCED_REQUIREMENTS.getId()) ? PylonConfig.REDUCED_REQUIREMENT : 0;
         return new ModifierContext(element, shape, line, treeModifiers(), levels, level(), breaks,
                 placer == null ? Map.of() : SpellMastery.get(placer).levels(), types[0], types[1], reduction,
-                levels.getOrDefault(SpellRegistries.FRAGMENT_PROGRESS.getId(), 0), unlockedByCard());
+                levels.getOrDefault(SpellRegistries.FRAGMENT_PROGRESS.getId(), 0), unlockedByCard(), statsUsed(shape));
+    }
+
+    // The numbers the spell's effect reads where its shape lands (ElementEffect.uses): Self on the caster, the rest on
+    // a creature or a block. A fused spell does its own thing, so every card stays open to it.
+    private java.util.Set<com.mowmaster.dust.Features.Spells.api.SpellStat> statsUsed(Identifier shape)
+    {
+        java.util.Set<com.mowmaster.dust.Features.Spells.api.SpellStat> used = java.util.EnumSet.noneOf(com.mowmaster.dust.Features.Spells.api.SpellStat.class);
+        var effect = element == null ? null : SpellRegistries.ELEMENT_EFFECT_REGISTRY.getValue(element.id());
+        boolean fused = treeModifiers().stream().map(SpellRegistries.MODIFIER_REGISTRY::getValue)
+                .anyMatch(modifier -> modifier instanceof com.mowmaster.dust.Features.Spells.modifiers.FusionModifier);
+        if (effect == null || fused) {
+            used.addAll(List.of(com.mowmaster.dust.Features.Spells.api.SpellStat.values()));
+            return used;
+        }
+        List<com.mowmaster.dust.Features.Spells.api.SpellTarget> targets = shape.equals(SpellRegistries.SELF.getId())
+                ? List.of(com.mowmaster.dust.Features.Spells.api.SpellTarget.SELF)
+                : List.of(com.mowmaster.dust.Features.Spells.api.SpellTarget.ENTITY, com.mowmaster.dust.Features.Spells.api.SpellTarget.BLOCK);
+        for (var target : targets) {
+            for (var stat : com.mowmaster.dust.Features.Spells.api.SpellStat.values()) {
+                if (effect.uses(target, stat)) used.add(stat);
+            }
+        }
+        return used;
     }
 
     // Whether the spell's effect, on what its shape lands on, is instant / lingering: {instant, dot}. Self lands on

@@ -78,6 +78,24 @@ public class EarthEffect implements ElementEffect
         return state.isAir() || (state.canBeReplaced() && state.getFluidState().isEmpty() && !state.is(BlockTags.FIRE));
     }
 
+    // Its entity part is the stalactite's damage (Damage and Crit Chance cards)
+    @Override
+    public boolean damages()
+    {
+        return true;
+    }
+
+    // Which numbers each part reads (ElementEffect.uses), so only the cards that change it are drawn
+    @Override
+    public boolean uses(SpellTarget target, com.mowmaster.dust.Features.Spells.api.SpellStat stat)
+    {
+        return switch (target) {
+            case SELF -> stat != com.mowmaster.dust.Features.Spells.api.SpellStat.DAMAGE;
+            case BLOCK -> false;
+            case ENTITY -> stat != com.mowmaster.dust.Features.Spells.api.SpellStat.DURATION;
+        };
+    }
+
     @Override
     public void onEntity(SpellCast cast, Entity target)
     {

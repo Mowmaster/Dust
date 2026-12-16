@@ -3,6 +3,7 @@ package com.mowmaster.dust.Features.Spells.effects;
 import com.mowmaster.dust.Features.Spells.api.ElementEffect;
 import com.mowmaster.dust.Features.Spells.api.EffectType;
 import com.mowmaster.dust.Features.Spells.api.SpellCast;
+import com.mowmaster.dust.Features.Spells.api.SpellStat;
 import com.mowmaster.dust.Features.Spells.api.SpellTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,6 +38,8 @@ public final class BasicEffect implements ElementEffect
     private EffectType entityType = EffectType.INSTANT;
     // Its entity part deals the spell's damage (damaging())
     private boolean damaging;
+    // The numbers each part reads, where they aren't the usual (reads(target, stats...)); see ElementEffect.uses
+    private final java.util.Map<SpellTarget, java.util.Set<SpellStat>> stats = new java.util.EnumMap<>(SpellTarget.class);
 
     public BasicEffect types(EffectType self, EffectType block, EffectType entity)
     {
@@ -62,6 +65,21 @@ public final class BasicEffect implements ElementEffect
     public BasicEffect entity(EntityPart part) { this.entity = part; return this; }
     // Marks the entity part as dealing the spell's damage (ElementEffect.damages)
     public BasicEffect damaging() { this.damaging = true; return this; }
+    // The numbers one part reads, in place of the usual (none: no Damage, Duration or Potency card does anything to it)
+    public BasicEffect reads(SpellTarget target, SpellStat... used)
+    {
+        java.util.Set<SpellStat> set = java.util.EnumSet.noneOf(SpellStat.class);
+        set.addAll(java.util.List.of(used));
+        stats.put(target, set);
+        return this;
+    }
+
+    @Override
+    public boolean uses(SpellTarget target, SpellStat stat)
+    {
+        java.util.Set<SpellStat> set = stats.get(target);
+        return set != null ? set.contains(stat) : ElementEffect.super.uses(target, stat);
+    }
 
     @Override
     public boolean damages()

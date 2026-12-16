@@ -11,7 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.effect.MobEffects;
+import com.mowmaster.dust.DustRegistries.DustEffectsRegistry;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -21,7 +22,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 
 // Water
-//   Self     Water Breathing
+//   Self     Tidal buffs, by potency: each step of it (a step at potency 1, one more a Potency level) goes to the next of
+//            Tidal Breath (Respiration), Tidal Swiftness (swim speed), Tidal Grip (Aqua Affinity), round and round, so
+//            step 4 is Breath II, Swiftness I, Grip I
 //   Block    waterlogs the block if it can be, otherwise places a water source against the face hit (where water
 //            evaporates, like the Nether, it just hisses)
 //   Entity   drowning damage
@@ -41,7 +44,16 @@ public class WaterEffect implements ElementEffect
     @Override
     public void onSelf(SpellCast cast, LivingEntity target)
     {
-        EffectHelper.give(cast, target, MobEffects.WATER_BREATHING);
+        // Steps: 1 at potency 1, one more each quarter potency (a Potency level)
+        int steps = 1 + Math.max(0, Math.round((cast.stats().potency() - 1) * 4));
+        tidal(cast, target, DustEffectsRegistry.TIDAL_BREATH, (steps + 2) / 3);
+        tidal(cast, target, DustEffectsRegistry.TIDAL_SWIFTNESS, (steps + 1) / 3);
+        tidal(cast, target, DustEffectsRegistry.TIDAL_GRIP, steps / 3);
+    }
+
+    private static void tidal(SpellCast cast, LivingEntity target, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int level)
+    {
+        if (level > 0) target.addEffect(new MobEffectInstance(effect, cast.stats().duration(), level - 1), cast.caster());
     }
 
     @Override
@@ -78,4 +90,16 @@ public class WaterEffect implements ElementEffect
     {
         return true;
     }
+
+    // Which numbers each part reads (ElementEffect.uses), so only the cards that change it are drawn
+    @Override
+    public boolean uses(SpellTarget target, com.mowmaster.dust.Features.Spells.api.SpellStat stat)
+    {
+        return switch (target) {
+            case SELF -> true;
+            case BLOCK -> false;
+            case ENTITY -> stat != com.mowmaster.dust.Features.Spells.api.SpellStat.DURATION;
+        };
+    }
+
 }

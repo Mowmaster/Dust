@@ -31,7 +31,8 @@ import net.minecraft.world.phys.AABB;
 //   Block    a research station is started (StationAutomation); otherwise like the Magical Flint and Steel: a dropped item with dust in it, where the fire would go, burns in its
 //            colour (and a player caster notes the colour); otherwise it lights the block: a campfire / candle is lit,
 //            or fire is placed against the face hit
-//   Entity   Scorch (sets it alight, more for higher potency)
+//   Entity   Scorch stacks (Scorching): potency adds stacks, damage is the burn a second, duration how long each stack
+//            lasts; 100 stacks explode
 public class FireEffect implements ElementEffect
 {
     // Self, block, entity: see EffectType
@@ -86,7 +87,25 @@ public class FireEffect implements ElementEffect
     @Override
     public void onEntity(SpellCast cast, Entity target)
     {
-        // Scorch is instant: duration 1, its strength from the potency
-        if (target instanceof LivingEntity living) living.addEffect(new MobEffectInstance(DustEffectsRegistry.EFFECT_SCORCH, 1, cast.stats().amplifier()), cast.caster());
+        if (target instanceof LivingEntity living) Scorching.scorch(cast, living);
     }
+
+    // The burn is the spell's damage (Damage and Crit Chance cards)
+    @Override
+    public boolean damages()
+    {
+        return true;
+    }
+
+    // Which numbers each part reads (ElementEffect.uses), so only the cards that change it are drawn
+    @Override
+    public boolean uses(SpellTarget target, com.mowmaster.dust.Features.Spells.api.SpellStat stat)
+    {
+        return switch (target) {
+            case SELF -> stat == com.mowmaster.dust.Features.Spells.api.SpellStat.DURATION;
+            case BLOCK -> false;
+            case ENTITY -> true;
+        };
+    }
+
 }

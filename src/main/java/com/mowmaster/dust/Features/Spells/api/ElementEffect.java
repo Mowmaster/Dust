@@ -29,6 +29,18 @@ public interface ElementEffect
     // do anything, so only then can they be drawn. An effect that doesn't say doesn't.
     default boolean damages() { return false; }
 
+    // Whether its part for this kind of target reads this number (SpellStat): only then can the card that raises it
+    // be drawn for a spell landing there. Unless an effect says otherwise: Damage on a creature when it damages(),
+    // Duration where it lingers (DOT), Potency everywhere.
+    default boolean uses(SpellTarget target, SpellStat stat)
+    {
+        return switch (stat) {
+            case DAMAGE -> target == SpellTarget.ENTITY && damages();
+            case DURATION -> type(target) == EffectType.DOT;
+            case POTENCY -> true;
+        };
+    }
+
     // An element with nothing registered yet
     ElementEffect NONE = new ElementEffect() {};
 }
