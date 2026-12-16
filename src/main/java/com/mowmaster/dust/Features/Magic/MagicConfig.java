@@ -4,8 +4,8 @@ package com.mowmaster.dust.Features.Magic;
 public final class MagicConfig
 {
     // ---- mana ----
-    // Max mana at Magic Level 0; each level adds more (PlayerMagicHelper.maxManaFor: +1 a level for levels 1-9, +2 for
-    // 10-19, +3 for 20-29...)
+    // Max mana at Magic Level 0; each level adds more (PlayerMagicHelper.maxManaFor: +5 a level for levels 1-9, +10 for
+    // 10-19, +15 for 20-29...)
     public static final int START_MAX_MANA = 10;
     // Regeneration: REGEN_PERCENT of max mana back every REGEN_TICKS (10 max: 1 mana a minute; 21 max: about every 29s)
     public static final int REGEN_TICKS = 120;

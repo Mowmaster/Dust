@@ -29,6 +29,27 @@ public final class SpellCasting
     // ---- the Akashic (grimoire/AkashicItem): a cast from it costs no dust or mana, and its spell's tree gets ten times
     // the experience (SpellScrollItem.giveExperience); switched on just around that cast ----
     public static final int AKASHIC_XP = 10;
+
+    // The spell tree the cast going on now belongs to (a scroll's, set round its cast by SpellScrollItem.castFrom), so the
+    // cast carries it (SpellCast.tree): kills and new effects on the caster give that tree bonus experience
+    private static final ThreadLocal<java.util.@Nullable UUID> TREE = new ThreadLocal<>();
+
+    public static java.util.@Nullable UUID currentTree()
+    {
+        return TREE.get();
+    }
+
+    // Runs a cast as one for this tree (null: none)
+    public static boolean forTree(java.util.@Nullable UUID tree, java.util.function.BooleanSupplier cast)
+    {
+        java.util.UUID outer = TREE.get();
+        TREE.set(tree);
+        try {
+            return cast.getAsBoolean();
+        } finally {
+            TREE.set(outer);
+        }
+    }
     // ThreadLocal: a value of its own for each thread (the server's main thread is the one casting)
     private static final ThreadLocal<Boolean> AKASHIC = ThreadLocal.withInitial(() -> false);
 

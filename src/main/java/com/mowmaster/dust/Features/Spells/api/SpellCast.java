@@ -44,6 +44,11 @@ public final class SpellCast
     // The Spell Caster that cast it (a block, so caster is null): effects use the containers around it as a player's
     // hands and inventory (caster/CasterStorage). Its projectile and echoes carry it on.
     private @Nullable BlockPos casterBlock;
+    // The spell tree this cast belongs to (a scroll's: SpellCasting.forTree), for bonus experience: +KILL_XP for each
+    // creature it kills, +SELF_XP when it puts an effect on its caster they didn't have (SpellScrollItem.bonusExperience).
+    // Null for casts that aren't a scroll's (blocks, bosses, wands).
+    private java.util.@Nullable UUID tree = com.mowmaster.dust.Features.Spells.SpellCasting.currentTree();
+    public static final int KILL_XP = 2, SELF_XP = 1;
 
     // caster: null for a block casting it (then origin and direction say where from and which way)
     // The cast whose effect is landing on an entity right now (set round ElementEffect.onEntity: entityEffect), so damage
@@ -82,6 +87,14 @@ public final class SpellCast
     public void markDelivered() { delivered = true; }
     public boolean isSecondary() { return secondary; }
     public @Nullable BlockPos casterBlock() { return casterBlock; }
+    public java.util.@Nullable UUID tree() { return tree; }
+
+    // Marks it as a cast for this spell tree (a projectile landing: its cast is made anew); returns the same cast
+    public SpellCast withTree(java.util.@Nullable UUID tree)
+    {
+        this.tree = tree;
+        return this;
+    }
 
     // The player this cast counts as for element orb drops (OrbGate): the player casting it, or whoever set up the Spell
     // Caster it came from (while they're online). Null for anything else.
@@ -108,6 +121,7 @@ public final class SpellCast
         SpellCast copy = new SpellCast(level, caster, spell, stats, origin, direction);
         copy.secondary = true;
         copy.casterBlock = casterBlock;
+        copy.tree = tree;
         return copy;
     }
 
@@ -117,6 +131,7 @@ public final class SpellCast
         SpellCast copy = new SpellCast(level, caster, spell, other, origin, direction);
         copy.secondary = secondary;
         copy.casterBlock = casterBlock;
+        copy.tree = tree;
         return copy;
     }
 
@@ -191,7 +206,14 @@ public final class SpellCast
             learn(SpellTarget.SELF);
             return;
         }
+        // An effect the caster didn't have before: bonus experience for the spell's tree
+        java.util.Set<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> had =
+                tree != null && target == caster && target instanceof ServerPlayer ? java.util.Set.copyOf(target.getActiveEffectsMap().keySet()) : null;
         effect().onSelf(this, target);
+        if (had != null && target instanceof ServerPlayer player
+                && target.getActiveEffectsMap().keySet().stream().anyMatch(effect -> !had.contains(effect))) {
+            com.mowmaster.dust.Features.Spells.SpellScrollItem.bonusExperience(player, element(), tree, SELF_XP);
+        }
         learn(SpellTarget.SELF);
         if (target instanceof ServerPlayer player && player != caster) SpellKnowledge.unlockShape(player, spell.shape());
     }

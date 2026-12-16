@@ -35,7 +35,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 // The Element Crafter (ElementCrafterBlockEntity has the rules):
-//   right-click a grid cell with an item          puts the stack in (ModelSlotInteractions)
+//   right-click a grid cell with an item          puts one in (sneak: the whole stack) (ModelSlotInteractions)
 //   right-click a jar with element dust           fills it (only its element, once it has one)
 //   right-click a jar with an empty hand          pours your dust store of its element into it (as much as fits; an
 //                                                 unset jar takes the first element you carry that no other jar is set
@@ -183,6 +183,19 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    // Sneak + right-click with an item on a grid cell: the cell still gets the click (sneaking with an item in hand
+    // normally skips the block), so the whole stack goes in (ElementCrafterBlockEntity's cells). Both sides.
+    @SubscribeEvent
+    public static void onRightClick(PlayerInteractEvent.RightClickBlock event)
+    {
+        Player player = event.getEntity();
+        if (!player.isSecondaryUseActive() || event.getItemStack().isEmpty()) return;
+        Level level = event.getLevel();
+        if (!(level.getBlockEntity(event.getPos()) instanceof ElementCrafterBlockEntity)) return;
+        ModelSlot slot = ModelSlotInteractions.slotAt(level, event.getPos(), CBPixelBox.pixelInside(event.getHitVec()));
+        if (slot != null && slot.accepts().test(event.getItemStack())) event.setUseBlock(net.minecraft.util.TriState.TRUE);
     }
 
     // Left-click a jar with dust: takes it into the player's dust store, as from a Dust Jar. Otherwise left-click crafts.

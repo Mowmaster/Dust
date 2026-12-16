@@ -79,10 +79,15 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
     public List<ModelSlot> slots()
     {
         List<ModelSlot> slots = new ArrayList<>();
+        // A player's right-click puts one item of the held stack in; sneaking, the whole stack (ElementCrafterBlock lets a
+        // sneak reach the cell). Automation puts in what it's given.
         for (int i = 0; i < ElementCrafterLayout.CELLS; i++) {
             final int cell = i;
-            slots.add(ModelSlot.ofStack(ElementCrafterLayout.cell(cell), stack -> true, 64,
-                    () -> grid[cell], stack -> grid[cell] = stack, this::gridChanged));
+            ModelSlot stackSlot = ModelSlot.ofStack(ElementCrafterLayout.cell(cell), stack -> true, 64,
+                    () -> grid[cell], stack -> grid[cell] = stack, this::gridChanged);
+            slots.add(new ModelSlot(stackSlot.area(), stackSlot.accepts(),
+                    (stack, player) -> stackSlot.inserter().insert(player != null && !player.isShiftKeyDown() ? stack.copyWithCount(1) : stack, player),
+                    stackSlot.contents(), stackSlot.extractor(), stackSlot.role(), stackSlot.limit()));
         }
         // The jars take their element's dust; left-clicking one takes dust into the player's store (ElementCrafterBlock),
         // not items, so contents is empty

@@ -117,7 +117,9 @@ public class SpellScrollItem extends Item
         // The spell as its tree has it now (SpellSync)
         SpellSync.refresh(scroll, player.level().getServer());
         Spell spell = scroll.get(DustComponentDataRegistry.SPELL.get());
-        if (spell == null || !SpellCasting.cast(player, spell, costReduction)) return false;
+        SpellTreeLink link = scroll.get(DustComponentDataRegistry.SPELL_TREE.get());
+        // The cast carries its tree (SpellCast.tree), for the bonus experience from kills and new effects on yourself
+        if (spell == null || !SpellCasting.forTree(link == null ? null : link.tree(), () -> SpellCasting.cast(player, spell, costReduction))) return false;
         giveExperience(player, spell, scroll.get(DustComponentDataRegistry.SPELL_TREE.get()));
         return true;
     }
@@ -140,6 +142,18 @@ public class SpellScrollItem extends Item
             SpellMastery.note(player, spell.element(), treeLevel);
             com.mowmaster.dust.Features.Magic.MagicCredits.get(player.level().getServer()).credit(player, link.tree(), treeLevel - before);
         }
+    }
+
+    // Bonus experience for a spell tree (no Spell XP Gain on it): a creature its cast killed, or an effect it put on its
+    // caster they didn't have (SpellCast.KILL_XP / SELF_XP). Not for blocks. Counts for the Magic Level as a cast's does.
+    public static void bonusExperience(ServerPlayer player, com.mowmaster.dust.Features.DustComposition.DustElement element, java.util.UUID tree, int xp)
+    {
+        SpellTreeData trees = SpellTreeData.get(player.level().getServer());
+        int before = com.mowmaster.dust.Features.Spells.pylons.SpellLevels.levelForXp(trees.experience(tree));
+        trees.addExperience(tree, xp);
+        int treeLevel = com.mowmaster.dust.Features.Spells.pylons.SpellLevels.levelForXp(trees.experience(tree));
+        SpellMastery.note(player, element, treeLevel);
+        com.mowmaster.dust.Features.Magic.MagicCredits.get(player.level().getServer()).credit(player, tree, treeLevel - before);
     }
 
     public static final int CAST_COOLDOWN = COOLDOWN;

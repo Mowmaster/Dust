@@ -219,12 +219,12 @@ public final class PlayerMagicHelper
         return com.mowmaster.dust.Features.Spells.pylons.SpellLevels.levelForXp(get(player).magicXp());
     }
 
-    // Max mana at a Magic Level: START_MAX_MANA, plus (reached level / 10) + 1 for every level reached
-    // (levels 1-9: +1 each, 10-19: +2, 20-29: +3...). Level 10: 10 + 9 + 2 = 21.
+    // Max mana at a Magic Level: START_MAX_MANA, plus 5 x ((reached level / 10) + 1) for every level reached
+    // (levels 1-9: +5 each, 10-19: +10, 20-29: +15...). Level 10: 10 + 45 + 10 = 65.
     public static int maxManaFor(int level)
     {
         int max = MagicConfig.START_MAX_MANA;
-        for (int reached = 1; reached <= level; reached++) max += reached / 10 + 1;
+        for (int reached = 1; reached <= level; reached++) max += 5 * (reached / 10 + 1);
         return max;
     }
 

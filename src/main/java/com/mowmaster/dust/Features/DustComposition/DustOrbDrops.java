@@ -67,12 +67,15 @@ public final class DustOrbDrops
     }
 
     // What the harvest is made of: the first drop that isn't the crop's own seed (wheat, not wheat seeds), or the
-    // crop's own item when that's all it drops (carrots and potatoes are their own seeds)
+    // crop's own item when that's all it drops (carrots and potatoes are their own seeds). Element dust and crystals
+    // dropped with it (the crop dust loot modifiers: a carrot's Chaos dust) aren't the harvest.
     private static @Nullable DustComposition produceOf(BlockDropsEvent event)
     {
         Item seed = event.getState().getBlock().asItem();
         for (ItemEntity drop : event.getDrops()) {
             ItemStack stack = drop.getItem();
+            if (CrystalElements.ofDust(stack) != null
+                    || CrystalElements.of(stack) != null) continue;
             if (stack.getItem() != seed && DustCompositions.of(stack) != null) return DustCompositions.of(stack);
         }
         return DustCompositions.of(new ItemStack(seed));

@@ -139,21 +139,60 @@ public final class ResearchBook
     //   RESEARCH      its dust: the colour it burns with (Magical Flint and Steel), what it's made of (Elemental Examiner)
     //   PROCESSES     the steps the player has taken it through: input -> machine -> output, each with an "x" to cross
     //                 it out (as many pages as it takes)
-    enum Kind { OVERVIEW, SPELL_EFFECTS, MADE_FROM, WHERE_FOUND, FAMILY, CRAFTED_FROM, CRAFTED_INTO, EXPERIMENTS, RESEARCH, PROCESSES }
+    //   FOUND_IN      an element's page: every researched block or item whose dust (DustCompositions) has that element,
+    //                 as a grid of icons (as many pages as it takes)
+    enum Kind { OVERVIEW, SPELL_EFFECTS, MADE_FROM, WHERE_FOUND, FAMILY, CRAFTED_FROM, CRAFTED_INTO, EXPERIMENTS, RESEARCH, PROCESSES, FOUND_IN }
 
     // One notes page: its kind, and for the crafting / process pages the recipes / steps that fit on it
     //   path: the elements whose mix is shown on a MADE_FROM page
+    //   items: the researched entries shown on a FOUND_IN page
     // A record can have extra constructors as long as they call the main one (this(...)): the three-argument one is
-    // for every page but MADE_FROM.
-    record NotesPage(Kind kind, List<RecipeRecord> recipes, List<ProcessRecord> processes, List<DustElement> path)
+    // for every page but MADE_FROM and FOUND_IN.
+    record NotesPage(Kind kind, List<RecipeRecord> recipes, List<ProcessRecord> processes, List<DustElement> path, List<ResearchEntry> items)
     {
         NotesPage(Kind kind, List<RecipeRecord> recipes, List<ProcessRecord> processes)
         {
-            this(kind, recipes, processes, List.of());
+            this(kind, recipes, processes, List.of(), List.of());
+        }
+
+        NotesPage(Kind kind, List<RecipeRecord> recipes, List<ProcessRecord> processes, List<DustElement> path)
+        {
+            this(kind, recipes, processes, path, List.of());
         }
     }
 
-    static List<NotesPage> notesPages(ResearchEntry entry, EntryResearch research)
+    // How many icons a FOUND_IN page holds (the family page's grid)
+    private static final int FOUND_IN_PER_PAGE = COLS * FAMILY_ROWS;
+
+    // The researched blocks and items whose dust has this element, in id order. The pages are worked out every frame,
+    // so the last answer is kept until the research or the element changes (ResearchData is immutable: a new copy
+    // means something changed).
+    private static @Nullable ResearchData foundInData;
+    private static @Nullable DustElement foundInElement;
+    private static List<ResearchEntry> foundIn = List.of();
+
+    static List<ResearchEntry> foundIn(ResearchData data, DustElement element)
+    {
+        if (data == foundInData && element == foundInElement) return foundIn;
+        List<ResearchEntry> found = new ArrayList<>();
+        for (ResearchTab itemTab : List.of(ResearchTabs.BLOCKS, ResearchTabs.ITEMS)) {
+            List<Identifier> ids = new ArrayList<>(data.tabs().getOrDefault(itemTab.id(), Map.of()).keySet());
+            ids.sort(java.util.Comparator.comparing(Identifier::toString));
+            for (Identifier id : ids) {
+                ResearchEntry entry = new ResearchEntry(itemTab, id);
+                ItemStack icon = entry.icon();
+                if (icon.isEmpty()) continue;
+                DustComposition composition = DustCompositions.of(icon);
+                if (composition != null && composition.elements().contains(element)) found.add(entry);
+            }
+        }
+        foundInData = data;
+        foundInElement = element;
+        foundIn = List.copyOf(found);
+        return foundIn;
+    }
+
+    static List<NotesPage> notesPages(ResearchData data, ResearchEntry entry, EntryResearch research)
     {
         List<NotesPage> pages = new ArrayList<>();
         pages.add(new NotesPage(Kind.OVERVIEW, List.of(), List.of()));
@@ -185,6 +224,14 @@ public final class ResearchBook
         List<ProcessRecord> steps = research.processes();
         for (int i = 0; i < steps.size(); i += PROCESS_ROWS) {
             pages.add(new NotesPage(Kind.PROCESSES, List.of(), List.copyOf(steps.subList(i, Math.min(steps.size(), i + PROCESS_ROWS)))));
+        }
+        // An element's researched blocks and items that hold it, FOUND_IN_PER_PAGE to a page
+        if (element != null) {
+            List<ResearchEntry> found = foundIn(data, element);
+            for (int i = 0; i < found.size(); i += FOUND_IN_PER_PAGE) {
+                pages.add(new NotesPage(Kind.FOUND_IN, List.of(), List.of(), List.of(),
+                        List.copyOf(found.subList(i, Math.min(found.size(), i + FOUND_IN_PER_PAGE)))));
+            }
         }
         return pages;
     }
@@ -227,7 +274,7 @@ public final class ResearchBook
     {
         if (selected == null) return null;
         EntryResearch research = data.get(selected);
-        List<NotesPage> pages = research != null ? notesPages(selected, research) : previewPages(selected);
+        List<NotesPage> pages = research != null ? notesPages(data, selected, research) : previewPages(selected);
         if (pages.isEmpty()) return null;
         notesPage = Math.clamp(notesPage, 0, pages.size() - 1);
         return pages.get(notesPage);
@@ -443,7 +490,7 @@ public final class ResearchBook
         drawCentredClipped(graphics, font, found, rightCentre, PAGE_TOP + 13, PAGE_W - 4, FADED);
         graphics.fill(RIGHT_X + 6, PAGE_TOP + 24, RIGHT_X + PAGE_W - 6, PAGE_TOP + 25, FADED);
 
-        List<NotesPage> pages = notesPages(entry, research);
+        List<NotesPage> pages = notesPages(data, entry, research);
         NotesPage page = currentNotesPage(data);
         if (page != null) {
             Paper.ink(graphics, font, Component.translatable("research.dust.notes." + page.kind().name().toLowerCase(java.util.Locale.ROOT)), RIGHT_X + 4, PAGE_TOP + 28, INK);
@@ -457,6 +504,7 @@ public final class ResearchBook
                 case PROCESSES -> drawProcesses(graphics, font, data, page.processes());
                 case MADE_FROM -> drawCombinations(graphics, font, data, page.path());
                 case SPELL_EFFECTS -> drawSpellEffects(graphics, font, entry);
+                case FOUND_IN -> drawFoundIn(graphics, font, data, entry, page.items());
                 case RESEARCH -> drawDust(graphics, font, data, entry, research.dust());
                 case OVERVIEW -> {
                     if (!editing) drawLines(graphics, font, font.split(notesText(entry, research, page.kind()), PAGE_W - 8), RIGHT_X + 4, NOTES_TOP, FOOTER_Y - 2, INK);
@@ -1049,6 +1097,20 @@ public final class ResearchBook
         }
     }
 
+    // ---- found in page (elements) ----
+
+    // "Held by 12 researched things", then those blocks and items as icons; clicking one opens it
+    private static void drawFoundIn(GuiGraphicsExtractor graphics, Font font, ResearchData data, ResearchEntry entry, List<ResearchEntry> items)
+    {
+        DustElement element = DustElements.get(entry.id());
+        int total = element == null ? items.size() : foundIn(data, element).size();
+        Paper.ink(graphics, font, Component.translatable("research.dust.found_in.count", total), RIGHT_X + 4, NOTES_TOP, FADED);
+        int gridLeft = RIGHT_X + (PAGE_W - COLS * CELL) / 2;
+        for (int i = 0; i < items.size() && i < FOUND_IN_PER_PAGE; i++) {
+            linkedEntry(graphics, data, items.get(i), gridLeft + (i % COLS) * CELL, FAMILY_TOP + (i / COLS) * CELL, false);
+        }
+    }
+
     // The block as a big item, or the mob itself
     private static void drawSubject(GuiGraphicsExtractor graphics, ResearchEntry entry, int x0, int y0, int x1, int y1)
     {
@@ -1256,7 +1318,7 @@ public final class ResearchBook
             notesPage = 0;
             if (link.family()) {
                 EntryResearch research = data.get(target);
-                List<NotesPage> pages = research == null ? List.of() : notesPages(target, research);
+                List<NotesPage> pages = research == null ? List.of() : notesPages(data, target, research);
                 for (int i = 0; i < pages.size(); i++) {
                     if (pages.get(i).kind() == Kind.FAMILY) { notesPage = i; break; }
                 }

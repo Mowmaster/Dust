@@ -36,14 +36,13 @@ public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafte
     private static final RenderType DUST = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/block/blockofdust_white.png"));
     // Kept just inside the glass, so the two don't flicker where they'd touch
     private static final double INSET = 0.05;
-    // The result: where it floats over the grid (where MowLib's ghosts float over a block's top), its size, and its labels'
-    // heights from its centre (as MowLib's ghosts)
-    private static final float RAISED = 2 / 16F;
+    // How far the result sits above (here: below) where MowLib's ghosts float
+    private static final float RAISED = -2 / 16F;
     // The result: where it floats over the grid (where MowLib's ghosts float over a block's top), its size, and its labels'
     // heights from its centre (as MowLib's ghosts)
     private static final Vec3 RESULT_AT = new Vec3(0.5, 1.45 + RAISED, 0.5);
     private static final float RESULT_SIZE = 0.675F;
-    // The item sits 4 pixels higher than MowLib's ghosts; the labels stay where theirs are
+    // The item sits RAISED off MowLib's ghosts' height; the labels stay where theirs are
     private static final float LABEL_ABOVE = 0.6F - RAISED, LABEL_BELOW = -0.3F - RAISED;
     // Block and sky light both at full: it glows the same in the dark
     private static final int FULL_BRIGHT = 0xF000F0;
