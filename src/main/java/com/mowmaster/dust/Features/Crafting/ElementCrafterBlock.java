@@ -42,6 +42,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 //                                                 to) and says what's in it; sneaking, clears an empty jar's element
 //   left-click a jar with dust in it              takes 1% of what you can carry into your dust store (sneak: 10%), as
 //                                                 from a Dust Jar
+//   with a Dust Jar in the hand, on a jar         left-click takes 1000 into the held jar (sneak: all it can);
+//                                                 right-click pours 100 from it (sneak: all it can) (HeldJarTransfer)
 //   left-click a filled grid cell                 takes from it (ModelSlotInteractions)
 //   left-click anywhere else, with a result       crafts it (sneak: a stack); with no result, it's mined as normal
 //   right-click with a dye (not on a grid cell)   dyes it (MowLib's IColorableBlock): the slabs and posts together
@@ -118,7 +120,7 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
     }
 
     // The jar under the click, or -1
-    private static int jarAt(Level level, BlockPos pos, BlockHitResult hit)
+    public static int jarAt(Level level, BlockPos pos, BlockHitResult hit)
     {
         for (int jar = 0; jar < ElementCrafterLayout.JARS; jar++) {
             if (ModelSlotInteractions.inArea(level, pos, hit, ElementCrafterLayout.jar(jar))) return jar;
@@ -130,6 +132,13 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
         if (!(level.getBlockEntity(pos) instanceof ElementCrafterBlockEntity crafter)) return InteractionResult.PASS;
+        // A Dust Jar in the hand on a jar pours 100 into it (HeldJarTransfer; sneaking: all it can, DustJarItem lets a sneak reach here)
+        int heldJarTarget = jarAt(level, pos, hit);
+        if (heldJarTarget >= 0 && com.mowmaster.dust.Features.DustStorage.HeldJarTransfer.isJar(stack)) {
+            if (!level.isClientSide()) com.mowmaster.dust.Features.DustStorage.HeldJarTransfer.pour(player, hand,
+                    com.mowmaster.dust.Features.DustStorage.HeldJarTransfer.of(crafter, heldJarTarget), player.isShiftKeyDown(), pos);
+            return InteractionResult.SUCCESS;
+        }
         // Dust on a jar that won't take it (another element's, or full): say why rather than doing nothing
         int jar = jarAt(level, pos, hit);
         DustElement dust = CrystalElements.ofDust(stack);
@@ -195,7 +204,12 @@ public class ElementCrafterBlock extends StationBlock implements IColorableBlock
         if (jar >= 0 && crafter.jarAmount(jar) > 0) {
             event.setCanceled(true);
             if (!level.isClientSide() && LeftClickCooldown.ready(player, level)) {
-                if (player.isShiftKeyDown()) crafter.takeIntoStore(jar, player, DustJarInteractions.SNEAK_PERCENT, DustJarInteractions.SNEAK_MINIMUM);
+                // A Dust Jar in the hand: into it (HeldJarTransfer: 1000, sneaking all it can)
+                if (com.mowmaster.dust.Features.DustStorage.HeldJarTransfer.isJar(player.getMainHandItem())) {
+                    com.mowmaster.dust.Features.DustStorage.HeldJarTransfer.take(player, InteractionHand.MAIN_HAND,
+                            com.mowmaster.dust.Features.DustStorage.HeldJarTransfer.of(crafter, jar), player.isShiftKeyDown(), pos);
+                }
+                else if (player.isShiftKeyDown()) crafter.takeIntoStore(jar, player, DustJarInteractions.SNEAK_PERCENT, DustJarInteractions.SNEAK_MINIMUM);
                 else crafter.takeIntoStore(jar, player, DustJarInteractions.CLICK_PERCENT, DustJarInteractions.CLICK_MINIMUM);
             }
             return;

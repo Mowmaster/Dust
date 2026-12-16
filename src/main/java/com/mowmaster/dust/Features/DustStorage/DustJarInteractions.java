@@ -25,6 +25,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 //   sneak + left-click               takes 10% (at least 10)
 //   sneak + right-click, empty hand  picks the jar up, dust and all; an empty jar with an element clears it first
 //                                    (MowLib's pick-up key picks any jar up straight away, element and all)
+// With a Dust Jar in the hand, dust goes between the two jars instead (HeldJarTransfer): left-click takes 1000 into the
+// held jar (sneak: all it can), right-click pours 100 from it (sneak: all it can).
 // An empty jar left-clicked is mined as normal.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class DustJarInteractions
@@ -139,6 +141,11 @@ public final class DustJarInteractions
         if (!(level.getBlockEntity(event.getPos()) instanceof DustJarBlockEntity jar) || jar.amount() <= 0) return;
         event.setCanceled(true);
         if (level.isClientSide() || !LeftClickCooldown.ready(player, level)) return;
+        // A Dust Jar in the hand: into it instead (HeldJarTransfer: 1000, sneaking all it can)
+        if (HeldJarTransfer.isJar(player.getMainHandItem())) {
+            HeldJarTransfer.take(player, net.minecraft.world.InteractionHand.MAIN_HAND, HeldJarTransfer.of(jar), player.isShiftKeyDown(), event.getPos());
+            return;
+        }
         if (player.isShiftKeyDown()) takeIntoStore(jar, player, SNEAK_PERCENT, SNEAK_MINIMUM);
         else takeIntoStore(jar, player, CLICK_PERCENT, CLICK_MINIMUM);
     }

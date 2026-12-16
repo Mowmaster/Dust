@@ -77,6 +77,11 @@ public class DustJarBlock extends Block implements EntityBlock, DustTubeConnecta
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
         if (!(level.getBlockEntity(pos) instanceof DustJarBlockEntity jar)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        // A Dust Jar in the hand pours 100 into this one (HeldJarTransfer; sneaking: all it can, DustJarItem lets a sneak reach here)
+        if (HeldJarTransfer.isJar(stack)) {
+            if (!level.isClientSide()) HeldJarTransfer.pour(player, hand, HeldJarTransfer.of(jar), player.isShiftKeyDown(), pos);
+            return InteractionResult.SUCCESS;
+        }
         // Labels on, and off with shears, on the clicked side
         if (stack.is(com.mowmaster.dust.DustRegistries.DustItemRegistry.JAR_LABEL.get())) {
             if (level.isClientSide()) return jar.labels().contains(hit.getDirection()) || !hit.getDirection().getAxis().isHorizontal() || jar.element() == null
