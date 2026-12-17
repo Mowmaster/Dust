@@ -333,6 +333,38 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         return NO_PARENT;
     }
 
+    // Every Shape Pylon of the tree with its shape (the first, then any others): their icons show over them
+    public record ShapeAt(BlockPos pos, Identifier shape) {}
+
+    public List<ShapeAt> shapePylons()
+    {
+        List<ShapeAt> found = new ArrayList<>();
+        if (level == null) return found;
+        for (int i = 0; i < chain.size(); i++) {
+            if ((i == 0 || isAltShape(i)) && level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity shapePylon && shapePylon.shape() != null) {
+                found.add(new ShapeAt(chain.get(i), shapePylon.shape()));
+            }
+        }
+        return found;
+    }
+
+    // Where another Shape Pylon could go now (beside a Spell Branch pylon, a branch to spare), for this player: none
+    // if they know no shape the spell doesn't have yet. Shown as Shape Pylon ghosts.
+    public List<BlockPos> altShapeGhosts(net.minecraft.world.entity.player.@Nullable Player viewer)
+    {
+        List<BlockPos> places = new ArrayList<>();
+        if (level == null || element == null || chain.isEmpty() || branchCount() >= allowedBranches() || nextFreeShape(viewer, null) == null) return places;
+        for (int index = 1; index < chain.size(); index++) {
+            if (!holdsBranch(index) || !canLeadOn(index)) continue;
+            boolean hasShape = false;
+            for (int child = 0; child < parents.size(); child++) if (parents.get(child) == index && isAltShape(child)) hasShape = true;
+            if (hasShape) continue;
+            Direction back = parentSide(index);
+            for (Direction side : Direction.Plane.HORIZONTAL) if (side != back) addIfFree(places, chain.get(index).relative(side));
+        }
+        return places;
+    }
+
     // The pylon's position in the tree (-1 for the Spell Pylon)
     private BlockPos positionOf(int index)
     {
@@ -482,12 +514,13 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         }
     }
 
-    // Whether a pylon of this type just placed at pos joins the tree
-    public boolean accepts(BlockPos pos, PylonType type)
+    // Whether a pylon of this type just placed at pos (by placer, if a player) joins the tree. Another Shape Pylon only
+    // while the placer knows a shape the spell doesn't have yet (otherwise it joins nothing, and no branch is used).
+    public boolean accepts(BlockPos pos, PylonType type, net.minecraft.world.entity.player.@Nullable Player placer)
     {
         if (level == null || element == null || chain.contains(pos)) return false;
         if (chain.isEmpty()) return type == PylonType.SHAPE && pos.equals(worldPosition.relative(connection()));
-        if (type == PylonType.SHAPE) return altShapeParentFor(pos) != NO_PARENT;
+        if (type == PylonType.SHAPE) return altShapeParentFor(pos) != NO_PARENT && nextFreeShape(placer, null) != null;
         return availableLevels() > 0 && parentFor(pos) != NO_PARENT;
     }
 
@@ -663,7 +696,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         int parent = altShapeParentFor(pylon.getBlockPos());
         if (parent == NO_PARENT) return;
         Identifier shape = nextFreeShape(placer, null);
-        if (shape == null) shape = defaultShape(placer);
+        if (shape == null) return;
         pylon.link(worldPosition, null, null, ModifierTier.NORMAL, false, shape, 0, false, false);
         chain.add(pylon.getBlockPos());
         parents.add(parent);
@@ -680,7 +713,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
 
     // The placer's known shapes, in order, after this one (from the start if null), that no other Shape Pylon of the
     // spell has; null if there's none
-    private @Nullable Identifier nextFreeShape(@Nullable ServerPlayer placer, @Nullable Identifier after)
+    private @Nullable Identifier nextFreeShape(net.minecraft.world.entity.player.@Nullable Player placer, @Nullable Identifier after)
     {
         if (placer == null) return null;
         List<Identifier> known = SpellKnowledge.get(placer).shapes().stream().filter(SpellRegistries.SHAPE_REGISTRY::containsKey).toList();
@@ -1400,7 +1433,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     {
         List<BlockPos> places = new ArrayList<>();
         places.add(worldPosition);
-        if (shape() != null) places.add(chain.getFirst());
+        for (ShapeAt shapePylon : shapePylons()) places.add(shapePylon.pos());
         return places;
     }
 
@@ -1433,7 +1466,9 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     private void ghostPoof(Level level)
     {
         var random = level.getRandom();
-        for (BlockPos ghost : ghostPositions()) {
+        List<BlockPos> ghosts = new ArrayList<>(ghostPositions());
+        for (BlockPos shapeGhost : altShapeGhosts(level.players().stream().filter(net.minecraft.world.entity.player.Player::isLocalPlayer).findFirst().orElse(null))) if (!ghosts.contains(shapeGhost)) ghosts.add(shapeGhost);
+        for (BlockPos ghost : ghosts) {
             for (int i = 0; i < 10; i++) {
                 level.addParticle(net.minecraft.core.particles.ParticleTypes.POOF, ghost.getX() + 0.5, ghost.getY() + 0.6, ghost.getZ() + 0.5,
                         (random.nextDouble() - 0.5) * 0.1, random.nextDouble() * 0.06, (random.nextDouble() - 0.5) * 0.1);

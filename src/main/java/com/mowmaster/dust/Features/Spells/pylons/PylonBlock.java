@@ -103,7 +103,7 @@ public class PylonBlock extends Block implements EntityBlock
         // joins the one it can)
         SpellPylonBlockEntity tree = null;
         for (SpellPylonBlockEntity candidate : treesNextTo(level, pos)) {
-            if (candidate.accepts(pos, type)) {
+            if (candidate.accepts(pos, type, placer instanceof Player placingPlayer ? placingPlayer : null)) {
                 tree = candidate;
                 break;
             }

@@ -30,10 +30,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 // The Spell Pylon's ghosts: where the next pylon can go, a pylon floats there, turning and bobbing, glowing. The Shape
-// Pylon's place shows a Shape Pylon; a modifier pylon's place shows the four kinds in turn. They only show while a
+// Pylon's place shows a Shape Pylon; a modifier pylon's place shows the four kinds in turn; where another shape can go
+// (beside a Spell Branch pylon, while the player knows a shape the spell doesn't have) a Shape Pylon shows, taking turns
+// with the modifier pylons if one could go there too. They only show while a
 // player is within SpellPylonBlockEntity.GHOST_DISTANCE: coming into range they spin up out of the ground (rising,
 // growing, spinning fast and slowing to their usual turn), and leaving it they poof away.
-// And its icons: the element's over the Spell Pylon, the shape's over the Shape Pylon, coming out of the little dark
+// And its icons: the element's over the Spell Pylon, each shape's over its Shape Pylon, coming out of the little dark
 // square on top like a genie from a lamp (swirling up, stretched thin, then popping to size) while a player is near
 // (SpellPylonBlockEntity.clientTick), always facing the camera.
 public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEntity, SpellPylonRenderer.State>
@@ -51,8 +53,13 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
     public static class State extends BlockEntityRenderState
     {
         final ItemStackRenderState ghost = new ItemStackRenderState();
-        // Each ghost place, relative to the Spell Pylon
+        // A Shape Pylon's ghost, where another shape can go (beside a Spell Branch pylon)
+        final ItemStackRenderState shapeGhost = new ItemStackRenderState();
+        // Each ghost place, relative to the Spell Pylon: modifier pylons only, another Shape Pylon only, or either
+        // (they take turns)
         final List<Vec3> places = new ArrayList<>();
+        final List<Vec3> shapePlaces = new ArrayList<>();
+        final List<Vec3> eitherPlaces = new ArrayList<>();
         float time;
         // How far up the ghosts are, 0-1
         float ghostAppear;
@@ -62,8 +69,9 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
         // The icons: how far out (0-1), their textures (drawn in their own colours), and where the Shape Pylon is (relative)
         float appear;
         @Nullable Identifier elementIcon;
-        @Nullable Identifier shapeIcon;
-        @Nullable Vec3 shapeAt;
+        // Every Shape Pylon's icon, and where that pylon is (relative)
+        final List<Identifier> shapeIcons = new ArrayList<>();
+        final List<Vec3> shapeAts = new ArrayList<>();
     }
 
     @Override
@@ -78,19 +86,26 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
     {
         BlockEntityRenderer.super.extractRenderState(pylon, state, partialTick, cameraPos, crumblingOverlay);
         state.places.clear();
+        state.shapePlaces.clear();
+        state.eitherPlaces.clear();
         List<BlockPos> ghosts = pylon.ghostPositions();
+        List<BlockPos> shapeGhosts = pylon.chain().isEmpty() ? List.of() : pylon.altShapeGhosts(net.minecraft.client.Minecraft.getInstance().player);
         state.time = com.mowmaster.mowlib.guide.client.GuideContext.ticks(pylon.getLevel(), partialTick);
         extractIcons(pylon, state, partialTick);
         state.ghostAppear = pylon.ghostAppear(partialTick);
         state.facing = pylon.connection();
         var cardItem = pylon.card() == null ? null : cardFor(pylon.card());
         itemModelResolver.updateForTopItem(state.card, cardItem == null ? ItemStack.EMPTY : new ItemStack(cardItem), ItemDisplayContext.GROUND, pylon.getLevel(), null, 1);
-        if (ghosts.isEmpty() || state.ghostAppear <= 0) {
+        if ((ghosts.isEmpty() && shapeGhosts.isEmpty()) || state.ghostAppear <= 0) {
             state.ghost.clear();
+            state.shapeGhost.clear();
             return;
         }
         BlockPos origin = pylon.getBlockPos();
-        for (BlockPos ghost : ghosts) state.places.add(Vec3.atLowerCornerOf(ghost.subtract(origin)));
+        for (BlockPos ghost : ghosts) (shapeGhosts.contains(ghost) ? state.eitherPlaces : state.places).add(Vec3.atLowerCornerOf(ghost.subtract(origin)));
+        for (BlockPos ghost : shapeGhosts) if (!ghosts.contains(ghost)) state.shapePlaces.add(Vec3.atLowerCornerOf(ghost.subtract(origin)));
+        itemModelResolver.updateForTopItem(state.shapeGhost, shapeGhosts.isEmpty() ? ItemStack.EMPTY : new ItemStack(DustBlockRegistry.SHAPE_PYLON.get()),
+                ItemDisplayContext.GROUND, pylon.getLevel(), null, 2);
         Block shown;
         if (pylon.chain().isEmpty()) {
             shown = DustBlockRegistry.SHAPE_PYLON.get();
@@ -107,8 +122,8 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
         DustElement element = pylon.element();
         state.appear = element == null ? 0 : pylon.appear(partialTick);
         state.elementIcon = null;
-        state.shapeIcon = null;
-        state.shapeAt = null;
+        state.shapeIcons.clear();
+        state.shapeAts.clear();
         if (state.appear <= 0 || element == null) return;
         // The element's GUI sprite, drawn as a texture of its own (textures/gui/sprites/element/<name>.png); a fused
         // spell shows its fusion's icon instead, in its own colours
@@ -118,10 +133,11 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
         if (fusion != null) {
             state.elementIcon = com.mowmaster.dust.Features.Spells.pylons.SpellLinks.fusionIcon(fusion);
         }
-        Identifier shape = pylon.shape();
-        if (shape != null && !pylon.chain().isEmpty()) {
-            state.shapeIcon = Identifier.fromNamespaceAndPath(shape.getNamespace(), "textures/block/spell/" + shape.getPath() + ".png");
-            state.shapeAt = Vec3.atLowerCornerOf(pylon.chain().getFirst().subtract(pylon.getBlockPos()));
+        // Over every Shape Pylon (the first, and any others on Spell Branch pylons)
+        for (SpellPylonBlockEntity.ShapeAt shapePylon : pylon.shapePylons()) {
+            Identifier shape = shapePylon.shape();
+            state.shapeIcons.add(Identifier.fromNamespaceAndPath(shape.getNamespace(), "textures/block/spell/" + shape.getPath() + ".png"));
+            state.shapeAts.add(Vec3.atLowerCornerOf(shapePylon.pos().subtract(pylon.getBlockPos())));
         }
     }
 
@@ -140,8 +156,8 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
     {
         com.mowmaster.dust.Features.Machines.Client.StationRendering.flatItem(state.card, CARD_SPOT, state.facing, 0, CARD_SCALE, state.lightCoords, poseStack, submitNodeCollector);
         if (state.elementIcon != null) genie(state.elementIcon, Vec3.ZERO, state, poseStack, submitNodeCollector, camera);
-        if (state.shapeIcon != null && state.shapeAt != null) genie(state.shapeIcon, state.shapeAt, state, poseStack, submitNodeCollector, camera);
-        if (state.ghost.isEmpty()) return;
+        for (int i = 0; i < state.shapeIcons.size(); i++) genie(state.shapeIcons.get(i), state.shapeAts.get(i), state, poseStack, submitNodeCollector, camera);
+        if (state.ghost.isEmpty() && state.shapeGhost.isEmpty()) return;
         // Spinning up out of the ground, t = how far (0-1):
         //   rise   from just under the ground to its hover height, fast then slowing (ease out)
         //   size   popping a little past full size, then back (ease out "back")
@@ -154,14 +170,22 @@ public class SpellPylonRenderer implements BlockEntityRenderer<SpellPylonBlockEn
         float spin = (state.time * 3 + 1080F * (1 - t) * (1 - t)) % 360;
         float bob = t >= 1 ? Mth.sin(state.time * 0.1F) * 0.06F : 0;
         float height = Mth.lerp(rise, -0.25F, 0.3F) + bob;
-        for (Vec3 place : state.places) {
-            poseStack.pushPose();
-            poseStack.translate(place.x + 0.5, place.y + height, place.z + 0.5);
-            poseStack.rotate(Axis.YP.rotationDegrees(spin));
-            poseStack.scale(scale, scale, scale);
-            state.ghost.submit(poseStack, submitNodeCollector, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-            poseStack.popPose();
-        }
+        for (Vec3 place : state.places) ghostAt(state.ghost, place, height, spin, scale, poseStack, submitNodeCollector);
+        for (Vec3 place : state.shapePlaces) ghostAt(state.shapeGhost, place, height, spin, scale, poseStack, submitNodeCollector);
+        // Either a modifier pylon or another shape: they take turns, a couple of seconds each
+        ItemStackRenderState either = ((int) (state.time / 40)) % 2 == 0 ? state.shapeGhost : state.ghost;
+        for (Vec3 place : state.eitherPlaces) ghostAt(either, place, height, spin, scale, poseStack, submitNodeCollector);
+    }
+
+    private static void ghostAt(ItemStackRenderState ghost, Vec3 place, float height, float spin, float scale, PoseStack poseStack, SubmitNodeCollector submitNodeCollector)
+    {
+        if (ghost.isEmpty()) return;
+        poseStack.pushPose();
+        poseStack.translate(place.x + 0.5, place.y + height, place.z + 0.5);
+        poseStack.rotate(Axis.YP.rotationDegrees(spin));
+        poseStack.scale(scale, scale, scale);
+        ghost.submit(poseStack, submitNodeCollector, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
     }
 
     // ---- the icons ----
