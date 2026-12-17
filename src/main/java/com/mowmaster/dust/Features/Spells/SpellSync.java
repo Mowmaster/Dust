@@ -42,8 +42,10 @@ public final class SpellSync
         SpellTreeSpells.Current now = trees.current(link.tree());
         if (now == null) return false;
         Spell held = stack.get(DustComponentDataRegistry.SPELL.get());
-        if (Objects.equals(held, now.spell()) && link.pylons() == now.pylons()) return false;
-        stack.set(DustComponentDataRegistry.SPELL.get(), now.spell());
+        // A spell with other shapes keeps the shape it's swapped to (Spell.choose), if the tree still has it
+        Spell wanted = now.spell().choose(held == null ? null : held.shape());
+        if (Objects.equals(held, wanted) && link.pylons() == now.pylons()) return false;
+        stack.set(DustComponentDataRegistry.SPELL.get(), wanted);
         stack.set(DustComponentDataRegistry.SPELL_TREE.get(), new SpellTreeLink(link.tree(), now.pylons()));
         return true;
     }

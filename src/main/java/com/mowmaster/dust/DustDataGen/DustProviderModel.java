@@ -600,15 +600,25 @@ public class DustProviderModel extends ModelProvider {
                 ItemModelUtils.tintedModel(dustModel, new AlchemicalDustTint(), new Constant(-1)));
     }
 
-    // A Spell Scroll: the parchment (layer 0) as it is, its seal (layer 1) in the spell's element colour
+    // A Spell Scroll: the parchment (layer 0) as it is, its seal (layer 1) in the spell's element colour. The glyph
+    // inked on the parchment is the spell's shape (dust:spell_shape, Client/SpellShapeProperty): item/spell_scroll_<shape>
+    // (a circle for Self, a square for Touch, a triangle for Projectile...); a blank scroll keeps the plain one.
     private void createSpellScroll(ItemModelGenerators itemModels)
     {
+        Material seal = new Material(Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/spell_scroll_seal"));
         Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(DustItemRegistry.SPELL_SCROLL.get(),
-                TextureMapping.layered(new Material(Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/spell_scroll")),
-                        new Material(Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/spell_scroll_seal"))),
+                TextureMapping.layered(new Material(Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/spell_scroll")), seal),
                 itemModels.modelOutput);
-        itemModels.itemModelOutput.accept(DustItemRegistry.SPELL_SCROLL.get(),
-                ItemModelUtils.tintedModel(model, new Constant(-1), new com.mowmaster.dust.Features.Spells.Client.SpellTint()));
+        List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> shapes = new java.util.ArrayList<>();
+        List<String> names = com.mowmaster.dust.Features.Spells.Client.SpellShapeProperty.SHAPES;
+        for (int i = 0; i < names.size(); i++) {
+            Identifier shaped = ModelTemplates.TWO_LAYERED_ITEM.create(Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/spell_scroll_" + names.get(i)),
+                    TextureMapping.layered(new Material(Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/spell_scroll_" + names.get(i))), seal),
+                    itemModels.modelOutput);
+            shapes.add(ItemModelUtils.override(ItemModelUtils.tintedModel(shaped, new Constant(-1), new com.mowmaster.dust.Features.Spells.Client.SpellTint()), i + 1));
+        }
+        itemModels.itemModelOutput.accept(DustItemRegistry.SPELL_SCROLL.get(), ItemModelUtils.rangeSelect(new com.mowmaster.dust.Features.Spells.Client.SpellShapeProperty(),
+                ItemModelUtils.tintedModel(model, new Constant(-1), new com.mowmaster.dust.Features.Spells.Client.SpellTint()), shapes));
     }
 
     // The spell pylons (models/block/pylon):

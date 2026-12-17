@@ -22,8 +22,11 @@ import java.util.Map;
 // Legendary pylon). Missing entries count as 1.
 // stack: spells cast straight after this one, in order (a Spell Stack link: pylons/SpellLinks; SpellCasting casts
 // each a moment after the one before, and the dust and mana are all of them added together)
+// alternates: the same spell with its other shapes (a Shape Pylon placed against a Spell Branch pylon: each is the
+// modifiers on the way to that Shape Pylon and those after it). The activation key swaps to the next (cycled): the
+// spell at the top is the one cast, the rest wait in order (each alternate has none of its own).
 public record Spell(DustElement element, Identifier shape, Map<Identifier, Integer> attributes, List<Identifier> modifiers, List<Integer> levels,
-                    List<Spell> stack)
+                    List<Spell> stack, List<Spell> alternates)
 {
     public Spell
     {
@@ -31,6 +34,14 @@ public record Spell(DustElement element, Identifier shape, Map<Identifier, Integ
         modifiers = List.copyOf(modifiers);
         levels = List.copyOf(levels);
         stack = List.copyOf(stack);
+        alternates = List.copyOf(alternates);
+    }
+
+    // A spell with no other shapes
+    public Spell(DustElement element, Identifier shape, Map<Identifier, Integer> attributes, List<Identifier> modifiers, List<Integer> levels,
+                 List<Spell> stack)
+    {
+        this(element, shape, attributes, modifiers, levels, stack, List.of());
     }
 
     // A spell with nothing stacked after it
@@ -42,7 +53,38 @@ public record Spell(DustElement element, Identifier shape, Map<Identifier, Integ
     // The same spell with these spells stacked after it
     public Spell withStack(List<Spell> stacked)
     {
-        return new Spell(element, shape, attributes, modifiers, levels, stacked);
+        return new Spell(element, shape, attributes, modifiers, levels, stacked, alternates);
+    }
+
+    // The same spell with these other shapes to swap to
+    public Spell withAlternates(List<Spell> others)
+    {
+        return new Spell(element, shape, attributes, modifiers, levels, stack, others);
+    }
+
+    public boolean hasAlternates()
+    {
+        return !alternates.isEmpty();
+    }
+
+    // Swapped to its next shape: the first alternate comes to the top, and this one goes to the back of the line
+    public Spell next()
+    {
+        if (alternates.isEmpty()) return this;
+        List<Spell> rest = new java.util.ArrayList<>(alternates.subList(1, alternates.size()));
+        rest.add(withAlternates(List.of()));
+        return alternates.getFirst().withAlternates(rest);
+    }
+
+    // Swapped round until the one at the top has this shape (as it was before), or as it is if none has
+    public Spell choose(@org.jspecify.annotations.Nullable Identifier wanted)
+    {
+        Spell at = this;
+        for (int i = 0; wanted != null && i <= alternates.size(); i++) {
+            if (at.shape.equals(wanted)) return at;
+            at = at.next();
+        }
+        return this;
     }
 
     // A spell with one level of each modifier (by command, an awakening...). A record can have more constructors as
@@ -74,7 +116,8 @@ public record Spell(DustElement element, Identifier shape, Map<Identifier, Integ
             Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("attributes", Map.of()).forGetter(Spell::attributes),
             Identifier.CODEC.listOf().optionalFieldOf("modifiers", List.of()).forGetter(Spell::modifiers),
             Codec.INT.listOf().optionalFieldOf("levels", List.of()).forGetter(Spell::levels),
-            self.listOf().optionalFieldOf("stack", List.of()).forGetter(Spell::stack)
+            self.listOf().optionalFieldOf("stack", List.of()).forGetter(Spell::stack),
+            self.listOf().optionalFieldOf("alternates", List.of()).forGetter(Spell::alternates)
     ).apply(instance, Spell::new)));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Spell> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);

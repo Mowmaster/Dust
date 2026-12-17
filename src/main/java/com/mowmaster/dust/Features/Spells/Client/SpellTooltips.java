@@ -33,6 +33,16 @@ public final class SpellTooltips
                         com.mowmaster.dust.Features.Spells.SpellNames.spellForClient(spell.element(), com.mowmaster.dust.Features.Spells.SpellNames.fusionOf(spell)),
                         name("spell_shape", spell.shape()))
                 .withStyle(ChatFormatting.GRAY));
+        // Other shapes it can swap to (a Shape Pylon on a Spell Branch pylon), with the key that swaps
+        if (spell.hasAlternates()) {
+            net.minecraft.network.chat.MutableComponent others = Component.empty();
+            for (int i = 0; i < spell.alternates().size(); i++) {
+                if (i > 0) others.append(", ");
+                others.append(name("spell_shape", spell.alternates().get(i).shape()));
+            }
+            lines.add(at++, Component.translatable("dust.spell.tooltip.alternates", others,
+                    Component.keybind(com.mowmaster.mowlib.client.MowLibKeyMappings.ACTIVATE_NAME)).withStyle(ChatFormatting.AQUA));
+        }
         // Locked (SpellSync): it no longer follows its tree
         if (event.getItemStack().has(DustComponentDataRegistry.SPELL_LOCKED.get())) lines.add(at++, Component.translatable("dust.spell.tooltip.locked").withStyle(ChatFormatting.GOLD));
         // Whether its effect lingers or is instant (EffectType): a Self spell lands on the caster, the others on a

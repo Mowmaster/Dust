@@ -175,6 +175,13 @@ public class DustClient {
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "fruit_medley"), com.mowmaster.dust.Features.Trees.Client.FruitMedleyTint.MAP_CODEC);
     }
 
+    // Item model numbers: "dust:spell_shape", the glyph a Spell Scroll shows for its spell's shape
+    @SubscribeEvent
+    public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event)
+    {
+        event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "spell_shape"), com.mowmaster.dust.Features.Spells.Client.SpellShapeProperty.MAP_CODEC);
+    }
+
     // The element row in item tooltips (ElementTooltip -> ClientElementTooltip)
     @SubscribeEvent
     public static void registerTooltips(RegisterClientTooltipComponentFactoriesEvent event)

@@ -52,6 +52,10 @@ import java.util.UUID;
 //                draws its modifier from the deck (drawFor)
 // Each level can go on a new pylon or on an upgrade node of a pylon already there (sneak-right-click the pylon): a
 // node adds levels of the pylon's modifier (its levels per node), and locks the pylon.
+// Another shape: a Shape Pylon placed against a pylon holding Spell Branch (instead of turning a branch off it: either
+// uses the branch the card allows) starts the spell over in a new shape (an "alternate shape"; free, like the first
+// Shape Pylon). Its spell is the modifiers on the way to it and those placed after it (drawn for its shape); the main
+// spell leaves those out. The recorded spell carries the others (Spell.alternates); the activation key swaps.
 // Right-click it with a Spell Scroll to record the spell as it stands: every pylon in the tree, except those beyond a
 // spell break without redstone power (that whole branch is off).
 public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mowmaster.mowlib.reading.IReadableBlock
@@ -199,7 +203,8 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         int spent = chain.size() - 1;
         if (level != null) {
             for (int i = 1; i < chain.size(); i++) {
-                if (level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity pylon) spent += pylon.nodes();
+                if (isAltShape(i)) spent--;
+                else if (level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity pylon) spent += pylon.nodes();
             }
         }
         return level() - spent;
@@ -273,6 +278,61 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         return !chain.isEmpty() && level != null && level.getBlockEntity(chain.getFirst()) instanceof PylonBlockEntity shapePylon ? shapePylon.shape() : null;
     }
 
+    // ---- other shapes (a Shape Pylon on a Spell Branch pylon) ----
+
+    // Whether the pylon at this index is a Shape Pylon after the first: another shape for the spell
+    private boolean isAltShape(int index)
+    {
+        return index > 0 && index < chain.size() && level != null
+                && level.getBlockEntity(chain.get(index)) instanceof PylonBlockEntity pylon && pylon.type() == PylonType.SHAPE;
+    }
+
+    // Whether the pylon at this index holds the Spell Branch card
+    private boolean holdsBranch(int index)
+    {
+        return index > 0 && level != null && level.getBlockEntity(chain.get(index)) instanceof PylonBlockEntity pylon
+                && SpellRegistries.SPELL_BRANCH.getId().equals(pylon.modifier());
+    }
+
+    // The shape a pylon's line works with: the nearest Shape Pylon on the way back to the Spell Pylon (the main shape
+    // for most; another shape for what grows after an alternate Shape Pylon)
+    private @Nullable Identifier shapeAt(int index)
+    {
+        for (int i = index; i >= 0; i = parents.get(i)) {
+            if ((i == 0 || isAltShape(i)) && level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity shapePylon) return shapePylon.shape();
+        }
+        return shape();
+    }
+
+    // Every shape the spell has now (the main one first)
+    private List<Identifier> shapesInUse()
+    {
+        List<Identifier> shapes = new ArrayList<>();
+        for (int i = 0; i < chain.size(); i++) {
+            if ((i == 0 || isAltShape(i)) && level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity shapePylon && shapePylon.shape() != null) {
+                shapes.add(shapePylon.shape());
+            }
+        }
+        return shapes;
+    }
+
+    // The Spell Branch pylon a new Shape Pylon at pos goes against: beside it on a free side that isn't its parent's,
+    // with none there yet, while the spell has a branch to spare. NO_PARENT if there's none.
+    private int altShapeParentFor(BlockPos pos)
+    {
+        if (branchCount() >= allowedBranches()) return NO_PARENT;
+        for (int index = chain.size() - 1; index >= 1; index--) {
+            BlockPos at = chain.get(index);
+            if (!isBeside(pos, at) || !holdsBranch(index) || !canLeadOn(index)) continue;
+            boolean hasShape = false;
+            for (int child = 0; child < parents.size(); child++) if (parents.get(child) == index && isAltShape(child)) hasShape = true;
+            if (hasShape) continue;
+            Direction side = Direction.getNearest(pos.getX() - at.getX(), 0, pos.getZ() - at.getZ(), Direction.NORTH);
+            if (side != parentSide(index)) return index;
+        }
+        return NO_PARENT;
+    }
+
     // The pylon's position in the tree (-1 for the Spell Pylon)
     private BlockPos positionOf(int index)
     {
@@ -325,7 +385,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     {
         Direction back = parentSide(index);
         if (isBreak(index)) return List.of(back.getOpposite());
-        boolean canTurn = index == 0 || branchCount() < allowedBranches();
+        boolean canTurn = index == 0 || isAltShape(index) || branchCount() < allowedBranches();
         List<Direction> sides = new ArrayList<>();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (side == back) continue;
@@ -345,6 +405,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         // A Fusion / Stack pylon waits for another spell first (SpellLinks); once linked, the line carries on
         if (index > 0 && level != null && level.getBlockEntity(chain.get(index)) instanceof PylonBlockEntity link
                 && SpellLinks.isDrawnLinkCard(link.modifier()) && !chain.get(index).equals(linkPylon)) return false;
+        if (isAltShape(index)) return !hasChildren(index);
         return (index > 0 && !isBreak(index)) || !hasChildren(index);
     }
 
@@ -368,7 +429,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
                 int next = -1;
                 for (int child = 0; child < parents.size(); child++) {
                     if (parents.get(child) != at) continue;
-                    if (next < 0 && !turns(child)) next = child;
+                    if (next < 0 && !turns(child) && !isAltShape(child)) next = child;
                     else starts.add(child);
                 }
                 at = next;
@@ -383,7 +444,7 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     private boolean turns(int index)
     {
         int parent = parents.get(index);
-        if (parent <= 0) return false;
+        if (parent <= 0 || isAltShape(parent)) return false;
         BlockPos from = chain.get(parent), at = chain.get(index);
         Direction side = Direction.getNearest(at.getX() - from.getX(), 0, at.getZ() - from.getZ(), Direction.NORTH);
         return side != parentSide(parent).getOpposite();
@@ -393,7 +454,8 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     public int branchCount()
     {
         int count = 0;
-        for (int index = 1; index < chain.size() && index < parents.size(); index++) if (turns(index)) count++;
+        // A turn, or another shape on a Spell Branch pylon (counted once even if it turned)
+        for (int index = 1; index < chain.size() && index < parents.size(); index++) if (turns(index) || isAltShape(index)) count++;
         return count;
     }
 
@@ -425,7 +487,8 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     {
         if (level == null || element == null || chain.contains(pos)) return false;
         if (chain.isEmpty()) return type == PylonType.SHAPE && pos.equals(worldPosition.relative(connection()));
-        return type != PylonType.SHAPE && availableLevels() > 0 && parentFor(pos) != NO_PARENT;
+        if (type == PylonType.SHAPE) return altShapeParentFor(pos) != NO_PARENT;
+        return availableLevels() > 0 && parentFor(pos) != NO_PARENT;
     }
 
     private static final int NO_PARENT = -2;
@@ -541,6 +604,10 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
             sync();
             return;
         }
+        if (type == PylonType.SHAPE) {
+            attachAltShape(server, pylon, placer);
+            return;
+        }
         var random = level.getRandom();
         int parent = parentFor(pylon.getBlockPos());
         if (placer != null && element != null) SpellMastery.note(placer, element, level());
@@ -550,9 +617,11 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
             seedCard();
         }
         if (parent == 0 && level.getBlockEntity(chain.getFirst()) instanceof PylonBlockEntity shapePylon) shapePylon.lock();
+        // The first pylon after another shape fixes that shape too
+        if (isAltShape(parent) && level.getBlockEntity(chain.get(parent)) instanceof PylonBlockEntity altShape) altShape.lock();
         // A pylon placed after an unlocked one locks it (no level: its nodes stay as they are), with what locking does
         // (a step of blessing, a category card). So only the last pylon of a branch can ever be broken.
-        if (parent >= 1 && level.getBlockEntity(chain.get(parent)) instanceof PylonBlockEntity before && !before.locked()) {
+        if (parent >= 1 && !isAltShape(parent) && level.getBlockEntity(chain.get(parent)) instanceof PylonBlockEntity before && !before.locked()) {
             before.lock();
             locked(before);
         }
@@ -585,6 +654,43 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         sync();
         // A Fusion / Stack pylon beside another spell, or this pylon beside another spell's waiting one: linked
         SpellLinks.afterJoin(server, this, pylon, placer);
+    }
+
+    // A Shape Pylon on a Spell Branch pylon: another shape (the placer's first known one the spell doesn't have yet).
+    // It locks the Spell Branch pylon, as any pylon after it would.
+    private void attachAltShape(ServerLevel server, PylonBlockEntity pylon, @Nullable ServerPlayer placer)
+    {
+        int parent = altShapeParentFor(pylon.getBlockPos());
+        if (parent == NO_PARENT) return;
+        Identifier shape = nextFreeShape(placer, null);
+        if (shape == null) shape = defaultShape(placer);
+        pylon.link(worldPosition, null, null, ModifierTier.NORMAL, false, shape, 0, false, false);
+        chain.add(pylon.getBlockPos());
+        parents.add(parent);
+        refreshLook(chain.size() - 1);
+        refreshLook(parent);
+        if (level.getBlockEntity(chain.get(parent)) instanceof PylonBlockEntity before && !before.locked()) {
+            before.lock();
+            locked(before);
+        }
+        server.playSound(null, pylon.getBlockPos(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 1.2F);
+        if (placer != null) placer.sendOverlayMessage(describe(pylon));
+        sync();
+    }
+
+    // The placer's known shapes, in order, after this one (from the start if null), that no other Shape Pylon of the
+    // spell has; null if there's none
+    private @Nullable Identifier nextFreeShape(@Nullable ServerPlayer placer, @Nullable Identifier after)
+    {
+        if (placer == null) return null;
+        List<Identifier> known = SpellKnowledge.get(placer).shapes().stream().filter(SpellRegistries.SHAPE_REGISTRY::containsKey).toList();
+        List<Identifier> used = shapesInUse();
+        int start = after == null ? -1 : known.indexOf(after);
+        for (int step = 1; step <= known.size(); step++) {
+            Identifier candidate = known.get(Math.floorMod(start + step, known.size()));
+            if (!used.contains(candidate) || candidate.equals(after)) return candidate;
+        }
+        return null;
     }
 
     private Identifier defaultShape(@Nullable ServerPlayer placer)
@@ -754,19 +860,20 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     private ModifierContext context(int parent, @Nullable ServerPlayer placer)
     {
         lastParentIsBreak = parent >= 1 && level.getBlockEntity(chain.get(parent)) instanceof PylonBlockEntity last && last.isSpellBreak();
-        return buildContext(modifiersUpTo(parent), breaksUpTo(parent), placer);
+        return buildContext(modifiersUpTo(parent), breaksUpTo(parent), placer, parent >= 0 ? shapeAt(parent) : shape());
     }
 
     // The context for drawing into the deck, which isn't for any one line: the whole tree as the line, any number of
     // breaks
     private ModifierContext treeContext(@Nullable ServerPlayer placer)
     {
-        return buildContext(treeModifiers(), 99, placer);
+        return buildContext(treeModifiers(), 99, placer, shape());
     }
 
-    private ModifierContext buildContext(List<Identifier> line, int breaks, @Nullable ServerPlayer placer)
+    // ...for a line working with this shape (null: Self)
+    private ModifierContext buildContext(List<Identifier> line, int breaks, @Nullable ServerPlayer placer, @Nullable Identifier lineShape)
     {
-        Identifier shape = shape() == null ? SpellRegistries.SELF.getId() : shape();
+        Identifier shape = lineShape == null ? SpellRegistries.SELF.getId() : lineShape;
         Map<Identifier, Integer> levels = treeLevels();
         boolean[] types = effectTypes(shape);
         int reduction = levels.containsKey(SpellRegistries.REDUCED_REQUIREMENTS.getId()) ? PylonConfig.REDUCED_REQUIREMENT : 0;
@@ -883,6 +990,24 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     // on the shape)
     public void cycleShape(PylonBlockEntity shapePylon, ServerPlayer player)
     {
+        int index = chain.indexOf(shapePylon.getBlockPos());
+        if (index < 0) return;
+        // Another shape (on a Spell Branch pylon): the next known shape the spell doesn't have, until a pylon follows it
+        if (index > 0) {
+            if (hasChildren(index)) {
+                player.sendOverlayMessage(Component.translatable("dust.pylon.shape_fixed"));
+                return;
+            }
+            Identifier next = nextFreeShape(player, shapePylon.shape());
+            if (next == null) {
+                player.sendOverlayMessage(Component.translatable("dust.pylon.no_free_shapes"));
+                return;
+            }
+            shapePylon.setShape(next);
+            player.sendOverlayMessage(describe(shapePylon));
+            sync();
+            return;
+        }
         if (chain.size() > 1) {
             player.sendOverlayMessage(Component.translatable("dust.pylon.shape_fixed"));
             return;
@@ -915,7 +1040,9 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         }
         BlockPos parentPos = parents.get(index) >= 0 ? chain.get(parents.get(index)) : null;
         var random = level.getRandom();
-        if (index >= 1 && SpellRegistries.isPrevent(pylon.modifier())) {
+        if (index >= 1 && pylon.type() == PylonType.SHAPE) {
+            // Another shape (on a Spell Branch pylon): no corruption; the branch it used is free again
+        } else if (index >= 1 && SpellRegistries.isPrevent(pylon.modifier())) {
             // A Prevent card: no corruption; it's gone for good, and the other comes back for the next Neutral pylon
             deck.breakPrevent(pylon.modifier());
             deck.rerolled(pylon.getBlockPos());
@@ -1017,30 +1144,63 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     // This tree's own spell: its element and shape, then the modifier of every pylon that's on, in the order placed
     // (a Fused Crystal's fusion first), then any extra (a link's). Null without an element or shape. pylonsOut gets how
     // many pylons the spell uses.
+    // Another shape's pylons (on a Spell Branch pylon) are left out of the main spell: each other shape is a spell of
+    // its own (Spell.alternates), of the pylons on the way to its Shape Pylon and those after it.
     private @Nullable Spell compileOwn(int @Nullable [] pylonsOut, List<Identifier> extra, List<Integer> extraLevels)
     {
         Identifier shape = shape();
         if (element == null || shape == null || level == null) return null;
         boolean[] off = offFlags();
+        // Which pylons belong to another shape: an alternate Shape Pylon and everything grown from it
+        boolean[] other = new boolean[chain.size()];
+        for (int i = 1; i < chain.size(); i++) other[i] = isAltShape(i) || (parents.get(i) >= 1 && other[parents.get(i)]);
         List<Identifier> modifiers = new ArrayList<>();
         List<Integer> levels = new ArrayList<>();
+        int pylons = 2;
+        for (int i = 1; i < chain.size(); i++) {
+            if (off[i] || other[i] || !(level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity)) continue;
+            pylons++;
+        }
+        collect(modifiers, levels, off, i -> !other[i]);
+        modifiers.addAll(extra);
+        levels.addAll(extraLevels);
+        if (pylonsOut != null && pylonsOut.length > 0) pylonsOut[0] = pylons;
+        // Each other shape: the pylons on the way to its Shape Pylon, and those grown from it
+        List<Spell> alternates = new ArrayList<>();
+        for (int alt = 1; alt < chain.size(); alt++) {
+            if (!isAltShape(alt) || off[alt] || !(level.getBlockEntity(chain.get(alt)) instanceof PylonBlockEntity altPylon) || altPylon.shape() == null) continue;
+            boolean[] in = new boolean[chain.size()];
+            for (int i = parents.get(alt); i >= 1; i = parents.get(i)) in[i] = true;
+            for (int i = alt; i < chain.size(); i++) if (grewFrom(i, alt)) in[i] = true;
+            List<Identifier> altModifiers = new ArrayList<>();
+            List<Integer> altLevels = new ArrayList<>();
+            collect(altModifiers, altLevels, off, i -> in[i]);
+            alternates.add(new Spell(element, altPylon.shape(), Map.of(), altModifiers, altLevels));
+        }
+        return new Spell(element, shape, Map.of(), modifiers, levels).withAlternates(alternates);
+    }
+
+    // Whether the pylon at index is this one or grew from it
+    private boolean grewFrom(int index, int from)
+    {
+        for (int up = index; up >= 0; up = parents.get(up)) if (up == from) return true;
+        return false;
+    }
+
+    // The modifiers of the pylons that are on and pass the test, in the order placed (a Fused Crystal's fusion first)
+    private void collect(List<Identifier> modifiers, List<Integer> levels, boolean[] off, java.util.function.IntPredicate take)
+    {
         if (fusedStart != null) {
             modifiers.add(fusedStart);
             levels.add(1);
         }
-        int pylons = 2;
         for (int i = 1; i < chain.size(); i++) {
-            if (off[i] || !(level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity pylon)) continue;
-            pylons++;
+            if (off[i] || !take.test(i) || !(level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity pylon)) continue;
             if (pylon.modifier() != null) {
                 modifiers.add(pylon.modifier());
                 levels.add(pylon.levels() * (pylon.legendary() ? 2 : 1));
             }
         }
-        modifiers.addAll(extra);
-        levels.addAll(extraLevels);
-        if (pylonsOut != null && pylonsOut.length > 0) pylonsOut[0] = pylons;
-        return new Spell(element, shape, Map.of(), modifiers, levels);
     }
 
     // The owner's pylons after its link pylon (they count for both spells), each that's on counting from the link pylon
@@ -1111,6 +1271,8 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         int[] pylons = new int[1];
         Spell spell = compile(pylons);
         if (spell == null) return "dust.pylon.cant_record";
+        // A spell with other shapes: its Touch one, if it has one
+        spell = spell.choose(SpellRegistries.TOUCH.getId()).withAlternates(List.of());
         if (!spell.shape().equals(SpellRegistries.TOUCH.getId())) return "dust.pylon.tool_needs_touch";
         tool.set(DustComponentDataRegistry.SPELL.get(), spell);
         tool.set(DustComponentDataRegistry.SPELL_TREE.get(), new SpellTreeLink(tree, pylons[0]));

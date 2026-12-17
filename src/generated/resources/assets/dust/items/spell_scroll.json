@@ -1,15 +1,165 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "dust:item/spell_scroll",
-    "tints": [
+    "type": "minecraft:range_dispatch",
+    "entries": [
       {
-        "type": "minecraft:constant",
-        "value": -1
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_self",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 1.0
       },
       {
-        "type": "dust:spell"
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_touch",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 2.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_projectile",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 3.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_beam",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 4.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_rune",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 5.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_wall",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 6.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_aoe",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 7.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_chaining",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 8.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:item/spell_scroll_piercing",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:spell"
+            }
+          ]
+        },
+        "threshold": 9.0
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "dust:item/spell_scroll",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "dust:spell"
+        }
+      ]
+    },
+    "property": "dust:spell_shape"
   }
 }

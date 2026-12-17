@@ -33,7 +33,8 @@ import java.util.Optional;
 // GrimoirePayload): cast the selected spell, turn to the next / previous spell, or cast a numbered page directly.
 // A spell cast from it works just like casting its scroll (its tree gets the experience). The whole book shares one
 // cooldown.
-public class GrimoireItem extends Item implements IPagedStorageItem
+// The activation key (MowLib's, V by default) swaps the open page's spell to its next shape, as on a scroll.
+public class GrimoireItem extends Item implements IPagedStorageItem, com.mowmaster.mowlib.keys.IActivatable
 {
     public static final int PAGES = 9;
 
@@ -177,6 +178,31 @@ public class GrimoireItem extends Item implements IPagedStorageItem
             changed = true;
         }
         if (changed) setContents(stack, new com.mowmaster.mowlib.paging.PagedContents(contents.pages(), contents.page(), java.util.List.copyOf(pages)));
+    }
+
+    // ---- swapping the open page's spell to its next shape (MowLib's activation key) ----
+
+    @Override
+    public boolean canActivate(ItemStack stack)
+    {
+        Spell spell = selectedSpell(stack);
+        return spell != null && spell.hasAlternates();
+    }
+
+    @Override
+    public void activate(ItemStack stack, ServerPlayer player)
+    {
+        int page = getPage(stack);
+        ItemStack scroll = scrollAt(stack, page);
+        Spell spell = scroll.isEmpty() ? null : scroll.get(DustComponentDataRegistry.SPELL.get());
+        if (spell == null || !spell.hasAlternates()) return;
+        Spell next = spell.next();
+        scroll.set(DustComponentDataRegistry.SPELL.get(), next);
+        com.mowmaster.mowlib.paging.PagedContents contents = contents(stack);
+        java.util.List<ResourceStack<ItemResource>> pages = new java.util.ArrayList<>(contents.stacks());
+        pages.set(page, new ResourceStack<>(ItemResource.of(scroll), pages.get(page).amount()));
+        setContents(stack, new com.mowmaster.mowlib.paging.PagedContents(contents.pages(), contents.page(), java.util.List.copyOf(pages)));
+        SpellScrollItem.announceShape(player, next);
     }
 
     // The spell on a grimoire's open page, if any (for blocks a spell is set on from it: the Crystal Display)

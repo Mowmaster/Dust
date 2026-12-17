@@ -18,7 +18,9 @@ import net.minecraft.world.level.Level;
 // A Spell Scroll: holds one spell (the dust:spell data component), recorded from a spell pylon (step 2; for now
 // /dustmagic spell gives one). Right-click to cast it (SpellCasting). A blank scroll does nothing. Its seal is tinted
 // the spell's element colour (Client/SpellTint); its tooltip says what the spell is (Client/SpellTooltips).
-public class SpellScrollItem extends Item
+// A spell with other shapes (Spell.alternates: a Shape Pylon on a Spell Branch pylon) swaps to the next with MowLib's
+// activation key (V by default), held or hovered in an inventory.
+public class SpellScrollItem extends Item implements com.mowmaster.mowlib.keys.IActivatable
 {
     // Ticks between casts
     private static final int COOLDOWN = 10;
@@ -154,6 +156,34 @@ public class SpellScrollItem extends Item
         int treeLevel = com.mowmaster.dust.Features.Spells.pylons.SpellLevels.levelForXp(trees.experience(tree));
         SpellMastery.note(player, element, treeLevel);
         com.mowmaster.dust.Features.Magic.MagicCredits.get(player.level().getServer()).credit(player, tree, treeLevel - before);
+    }
+
+    // ---- swapping shapes (MowLib's activation key) ----
+
+    @Override
+    public boolean canActivate(ItemStack stack)
+    {
+        Spell spell = stack.get(DustComponentDataRegistry.SPELL.get());
+        return spell != null && spell.hasAlternates();
+    }
+
+    @Override
+    public void activate(ItemStack stack, ServerPlayer player)
+    {
+        Spell spell = stack.get(DustComponentDataRegistry.SPELL.get());
+        if (spell == null || !spell.hasAlternates()) return;
+        Spell next = spell.next();
+        stack.set(DustComponentDataRegistry.SPELL.get(), next);
+        announceShape(player, next);
+    }
+
+    // "Shape: Projectile" over the hotbar, with a page-turn sound
+    public static void announceShape(ServerPlayer player, Spell spell)
+    {
+        player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.2F);
+        player.sendOverlayMessage(Component.translatable("dust.spell.shape_swapped",
+                Component.translatable("spell_shape." + spell.shape().getNamespace() + "." + spell.shape().getPath())));
     }
 
     public static final int CAST_COOLDOWN = COOLDOWN;
