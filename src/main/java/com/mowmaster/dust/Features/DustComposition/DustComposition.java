@@ -21,6 +21,55 @@ public record DustComposition(List<DustElement> elements)
             DustElements.CODEC.listOf().fieldOf("elements").forGetter(DustComposition::elements)
     ).apply(instance, DustComposition::new));
 
+    // Sent over the network compactly: each element once (its id) with how many, not a string per element (a block of
+    // a block of ingots would be thousands of strings: big modpacks' compressed blocks went past the 2 MB a packet's
+    // NBT may hold)
+    public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, DustComposition> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of(
+                    (buf, composition) -> {
+                        Map<DustElement, Integer> counts = composition.counted();
+                        net.minecraft.network.VarInt.write(buf, counts.size());
+                        counts.forEach((element, count) -> {
+                            net.minecraft.resources.Identifier.STREAM_CODEC.encode(buf, element.id());
+                            net.minecraft.network.VarInt.write(buf, count);
+                        });
+                    },
+                    buf -> {
+                        int kinds = net.minecraft.network.VarInt.read(buf);
+                        List<DustElement> elements = new java.util.ArrayList<>();
+                        for (int i = 0; i < kinds; i++) {
+                            DustElement element = DustElements.get(net.minecraft.resources.Identifier.STREAM_CODEC.decode(buf));
+                            int count = net.minecraft.network.VarInt.read(buf);
+                            if (element != null) for (int j = 0; j < Math.min(count, DustComposition.MAX_SIZE); j++) elements.add(element);
+                        }
+                        return new DustComposition(elements);
+                    });
+
+    // The most elements one thing holds: anything bigger (compressed blocks of compressed blocks...) is scaled down to
+    // this, each element keeping its share (and at least one)
+    public static final int MAX_SIZE = 4096;
+
+    // A composition from counts, scaled down to MAX_SIZE if it's bigger
+    public static DustComposition ofCounts(Map<DustElement, Integer> counts)
+    {
+        long total = 0;
+        for (int count : counts.values()) total += Math.max(0, count);
+        double factor = total > MAX_SIZE ? MAX_SIZE / (double) total : 1.0;
+        List<DustElement> elements = new java.util.ArrayList<>();
+        counts.forEach((element, count) -> {
+            if (count <= 0) return;
+            int scaled = factor < 1.0 ? Math.max(1, (int) Math.floor(count * factor)) : count;
+            for (int i = 0; i < scaled; i++) elements.add(element);
+        });
+        return new DustComposition(elements);
+    }
+
+    // This one scaled down to MAX_SIZE, if it's bigger
+    public DustComposition capped()
+    {
+        return elements.size() > MAX_SIZE ? ofCounts(counted()) : this;
+    }
+
     public DustComposition
     {
         // A compact constructor: runs before the fields are set (here, making the list unchangeable)

@@ -262,12 +262,10 @@ public final class CraftedCompositions
                 counts.forEach((element, count) -> total.merge(element, count, Integer::sum));
             }
             int made = Math.max(1, recipe.made());
-            List<DustElement> elements = new ArrayList<>();
-            total.forEach((element, count) -> {
-                int each = Math.max(1, Math.round(count / (float) made));
-                for (int i = 0; i < each; i++) elements.add(element);
-            });
-            return elements.isEmpty() ? null : new DustComposition(elements);
+            Map<DustElement, Integer> each = new LinkedHashMap<>();
+            total.forEach((element, count) -> each.put(element, Math.max(1, Math.round(count / (float) made))));
+            // At most DustComposition.MAX_SIZE elements (compressed blocks of compressed blocks multiply up fast)
+            return each.isEmpty() ? null : DustComposition.ofCounts(each);
         }
 
         // An item's composition: from its own recipe if it has one that works, else its own (data map, crystal...)
@@ -316,7 +314,7 @@ public final class CraftedCompositions
     {
         public static final Type<Sync> TYPE = new Type<>(Identifier.fromNamespaceAndPath(DustReferences.MODID, "crafted_compositions"));
         // An element by its id; a composition as its list of elements
-        private static final StreamCodec<RegistryFriendlyByteBuf, DustComposition> COMPOSITION = ByteBufCodecs.fromCodecWithRegistries(DustComposition.CODEC);
+        private static final StreamCodec<io.netty.buffer.ByteBuf, DustComposition> COMPOSITION = DustComposition.STREAM_CODEC;
         // ByteBufCodecs.map: a count, then each key and value. registry(Registries.ITEM): an item by its network id.
         public static final StreamCodec<RegistryFriendlyByteBuf, Sync> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.map(HashMap::new, ByteBufCodecs.registry(Registries.ITEM), COMPOSITION), Sync::compositions,

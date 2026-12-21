@@ -208,7 +208,7 @@ public final class ElementExtras
             if (has.containsKey(element)) return;
             for (int i = 0; i < count * scale; i++) elements.add(element);
         });
-        return elements.size() == base.elements().size() ? base : new DustComposition(elements);
+        return elements.size() == base.elements().size() ? base.capped() : new DustComposition(elements).capped();
     }
 
     // ---- traits ----

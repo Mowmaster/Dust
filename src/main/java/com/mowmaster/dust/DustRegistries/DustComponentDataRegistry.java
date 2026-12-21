@@ -82,7 +82,7 @@ public class DustComponentDataRegistry
 
     // What an alchemical compound is made of (the elements separated out together): see Features/Machines/Compounds
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<DustComposition>> COMPOUND = register("compound",
-            builder -> builder.persistent(DustComposition.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(DustComposition.CODEC)));
+            builder -> builder.persistent(DustComposition.CODEC).networkSynchronized(DustComposition.STREAM_CODEC));
 
     // Alchemical Dust's element (stable dust of one element, made on the Transformation Table): see
     // Features/Machines/AlchemicalDust
