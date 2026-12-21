@@ -292,6 +292,8 @@ public final class SpellCast
     // The effect on one block, with landingOnBlock set while it lands
     private void landOnBlock(BlockPos at, Direction face)
     {
+        // A player's spell leaves alone blocks they couldn't break there (claims, spawn protection: SpellBlockRules)
+        if (!com.mowmaster.dust.Features.Spells.SpellBlockRules.canEdit(this, at)) return;
         SpellCast outer = landingOnBlock;
         landingOnBlock = this;
         try {

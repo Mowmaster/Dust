@@ -40,7 +40,7 @@ import java.util.Map;
 //   RETURNING  the bowl tips back, and it's OPEN again (what's left over of either element waits for the next batch)
 // A redstone signal stops it: mixing stops (it makes as much as it's mixed so far; the rest of the batch comes out as
 // it went in), it tips out everything it has, and stays tipped (HELD) until the signal goes.
-public class DustMixerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.mowlib.guide.GuideAnimated
+public class DustMixerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.dust.Features.DustStorage.DustDumpable, com.mowmaster.mowlib.guide.GuideAnimated
 {
     public static final int SLOT_CAPACITY = 100;
     public static final int MIX_TICKS_PER_DUST = 2;
@@ -415,5 +415,27 @@ public class DustMixerBlockEntity extends CBSyncedBlockEntity implements IDustHo
             com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity.spawn(server, entry.getKey(), entry.getValue(), net.minecraft.world.phys.Vec3.atCenterOf(pos));
         }
         dumping.clear();
+    }
+
+    // Crouch-right-clicked with an empty hand (DustDumpable): everything in it goes back to the aura
+    @Override
+    public Map<DustElement, Integer> dumpDust()
+    {
+        Map<DustElement, Integer> dumped = new LinkedHashMap<>();
+        if (first != null && firstAmount > 0) dumped.merge(first, firstAmount, Integer::sum);
+        if (second != null && secondAmount > 0) dumped.merge(second, secondAmount, Integer::sum);
+        dumping.forEach((element, amount) -> { if (amount > 0) dumped.merge(element, amount, Integer::sum); });
+        first = null;
+        second = null;
+        firstAmount = 0;
+        secondAmount = 0;
+        dumping.clear();
+        batch = 0;
+        mixed = 0;
+        fillStart = -1;
+        phase = Phase.OPEN;
+        phaseTicks = 0;
+        sync();
+        return dumped;
     }
 }

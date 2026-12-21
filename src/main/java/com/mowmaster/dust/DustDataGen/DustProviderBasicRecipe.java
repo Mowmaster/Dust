@@ -429,16 +429,18 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                     List.of("K", "M", "M"), cost(material.fuel(), 20));
         }
         Item glyphStone = DustBlockRegistry.GLYPH_STONE.asItem();
+        // A Glyph Stone or the Cracked Glyph Stone it breaks into: either does
+        Ingredient glyphStones = Ingredient.of(glyphStone, DustBlockRegistry.CRACKED_GLYPH_STONE.asItem());
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.LEDGER.get(), 1, "golem_ledger", unlock("golems"),
                 List.of(Ingredient.of(Items.BOOK), Ingredient.of(soot)), cost(DustElements.KNOWLEDGE, 20), cost(DustElements.CREATURE, 20));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), 1, "golem_wand", unlock("golems"),
-                List.of(Ingredient.of(Items.STICK), Ingredient.of(glyphStone)), cost(DustElements.CREATURE, 20));
+                List.of(Ingredient.of(Items.STICK), glyphStones), cost(DustElements.CREATURE, 20));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.HARVEST).get(), 1, "harvest_rune",
-                unlock("work_runes"), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
+                unlock("work_runes"), List.of(glyphStones, Ingredient.of(soot)), cost(DustElements.PLANTS, 100), cost(DustElements.TOOL, 100));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.PLANT).get(), 1, "plant_rune",
-                unlock("work_runes"), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
+                unlock("work_runes"), List.of(glyphStones, Ingredient.of(soot)), cost(DustElements.SEEDS, 100));
         elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(com.mowmaster.dust.Features.Golems.RuneType.USE).get(), 1, "use_rune",
-                unlock("work_runes"), List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(DustElements.TOOL, 100), cost(DustElements.MOTION, 100));
+                unlock("work_runes"), List.of(glyphStones, Ingredient.of(soot)), cost(DustElements.TOOL, 100), cost(DustElements.MOTION, 100));
         java.util.Map<com.mowmaster.dust.Features.Golems.RuneType, DustElement> runeElements = java.util.Map.ofEntries(
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.CARRY, DustElements.MOTION),
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.COLLECT, DustElements.VACUUM),
@@ -457,7 +459,7 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 java.util.Map.entry(com.mowmaster.dust.Features.Golems.RuneType.BUILD, DustElements.ORDER));
         for (var entry : runeElements.entrySet()) {
             elementShapeless(com.mowmaster.dust.Features.Golems.Golems.RUNES.get(entry.getKey()).get(), 1, entry.getKey().id + "_rune", unlock("work_runes"),
-                    List.of(Ingredient.of(glyphStone), Ingredient.of(soot)), cost(entry.getValue(), 100));
+                    List.of(glyphStones, Ingredient.of(soot)), cost(entry.getValue(), 100));
         }
         // The accessories: a Resting Charm (a Spirit crystal on a string, Life and Change dust: it turns the aura into
         // fuel); a Satchel (leather round a chest); Swift Bands (a Motion crystal on leather); Plating (iron round an

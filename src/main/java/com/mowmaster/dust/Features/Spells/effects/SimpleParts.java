@@ -51,9 +51,8 @@ public final class SimpleParts
     // An explosion where it stands (hurts what's around it, breaks no blocks), bigger with potency
     public static void explodeAt(SpellCast cast, Entity target)
     {
-        // It breaks blocks like TNT, unless the spell is Silky
-        SpellExplosions.explode(cast.level(), cast.caster(), target.getX(), target.getY() + 0.5, target.getZ(), 1.0F + cast.stats().potency(),
-                com.mowmaster.dust.Features.Spells.SpellRegistries.silky(cast) ? Level.ExplosionInteraction.NONE : Level.ExplosionInteraction.TNT);
+        // Its own blast (SpellExplosions.spellBlast): half a heart a point of potency, blocks broken with no drops
+        SpellExplosions.spellBlast(cast, target.getX(), target.getY() + 0.5, target.getZ(), 1.0F + cast.stats().potency());
     }
 
     // Kills anything under 10% health, bosses too; the undead are healed to full instead
@@ -169,7 +168,8 @@ public final class SimpleParts
         BlockState state = level.getBlockState(pos);
         if (state.isAir() || state.getDestroySpeed(level, pos) < 0) return;
         // Silky: the bang without the damage
-        if (!com.mowmaster.dust.Features.Spells.SpellRegistries.silky(cast)) level.destroyBlock(pos, true, cast.caster());
+        // Broken with nothing dropped (Silky: not broken)
+        if (!com.mowmaster.dust.Features.Spells.SpellRegistries.silky(cast)) level.destroyBlock(pos, false, cast.caster());
         level.sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
         // One bang per cast, however many blocks it blows apart (AOE, Wall), from our quieter explosion sound. Played at
         // 4.0 like a real explosion (heard as far), which sounds.json's 0.1 brings down to 40% loudness.

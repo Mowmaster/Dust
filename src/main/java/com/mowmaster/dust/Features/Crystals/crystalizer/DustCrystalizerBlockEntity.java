@@ -54,7 +54,7 @@ import java.util.List;
 // Comparators read the stage (0-4). It never gives out redstone itself, so a hopper below can be locked by its own
 // redstone without the crystalizer turning it off.
 @EventBusSubscriber(modid = DustReferences.MODID)
-public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, IModelSlots
+public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements IDustHolder, IModelSlots, com.mowmaster.dust.Features.DustStorage.DustDumpable
 {
     public static final int[] STAGE_TICKS = {100, 100, 300, 1200};
     public static final int[] STAGE_COST = {1, 0, 3, 12};
@@ -299,5 +299,18 @@ public class DustCrystalizerBlockEntity extends CBSyncedBlockEntity implements I
         if (stored > 0) ElementOrbEntity.spawn(server, element, stored, Vec3.atCenterOf(pos));
         stored = 0;
         stage = 0;
+    }
+
+    // Crouch-right-clicked with an empty hand (DustDumpable): everything in it goes back to the aura
+    @Override
+    public java.util.Map<DustElement, Integer> dumpDust()
+    {
+        java.util.Map<DustElement, Integer> dumped = new java.util.LinkedHashMap<>();
+        if (element != null && stored > 0) dumped.put(element, stored);
+        stored = 0;
+        progress = -1;
+        if (stage <= 0) element = null;
+        sync();
+        return dumped;
     }
 }

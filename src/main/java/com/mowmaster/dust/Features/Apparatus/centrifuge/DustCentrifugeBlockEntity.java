@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 //              one, two of the other)
 //   DRAINING   it drains out of the Dust Chutes on its sides (DRAIN_RATE a chute every DRAIN_TICKS; a filtered chute only
 //              lets out its element), waiting while there's no chute for one; empty, it fills again
-public class DustCentrifugeBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.mowlib.guide.GuideAnimated
+public class DustCentrifugeBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.dust.Features.DustStorage.DustDumpable, com.mowmaster.mowlib.guide.GuideAnimated
 {
     public static final int CAPACITY = 100;
     public static final int SPIN_UP_TICKS = 30;
@@ -326,5 +326,26 @@ public class DustCentrifugeBlockEntity extends CBSyncedBlockEntity implements ID
         if (second != null && secondLeft > 0) com.mowmaster.dust.Features.EffectScrolls.DustEntities.ElementalOrbs.ElementOrbEntity.spawn(server, second, secondLeft, at);
         input = first = second = null;
         amount = firstLeft = secondLeft = 0;
+    }
+
+    // Crouch-right-clicked with an empty hand (DustDumpable): everything in it goes back to the aura
+    @Override
+    public java.util.Map<DustElement, Integer> dumpDust()
+    {
+        java.util.Map<DustElement, Integer> dumped = new java.util.LinkedHashMap<>();
+        if (input != null && amount > 0) dumped.merge(input, amount, Integer::sum);
+        if (first != null && firstLeft > 0) dumped.merge(first, firstLeft, Integer::sum);
+        if (second != null && secondLeft > 0) dumped.merge(second, secondLeft, Integer::sum);
+        input = null;
+        amount = 0;
+        first = null;
+        second = null;
+        firstLeft = 0;
+        secondLeft = 0;
+        made = 0;
+        phase = Phase.FILLING;
+        phaseTicks = 0;
+        sync();
+        return dumped;
     }
 }

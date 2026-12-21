@@ -53,6 +53,7 @@ public class DustTagProviderBlock extends BlockTagsProvider {
 
 
                 .add(DustBlockRegistry.GLYPH_STONE.key())
+                .add(DustBlockRegistry.CRACKED_GLYPH_STONE.key())
                 .add(DustBlockRegistry.INERT_CRYSTAL_ORE.key())
                 .add(DustBlockRegistry.INERT_CRYSTAL_ORE_DEEPSLATE.key());
         // The primal ores: mined like the inert ores (deepslate ones need iron)

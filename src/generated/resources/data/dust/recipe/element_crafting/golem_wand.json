@@ -8,7 +8,10 @@
   ],
   "ingredients": [
     "minecraft:stick",
-    "dust:glyph_stone"
+    [
+      "dust:glyph_stone",
+      "dust:cracked_glyph_stone"
+    ]
   ],
   "research": {
     "entry": "dust:unlock_golems",

@@ -64,6 +64,7 @@ public final class GravityInversion
 
     public static void liftBlock(SpellCast cast, BlockPos pos, Direction face)
     {
+        if (!com.mowmaster.dust.Features.Spells.SpellBlockRules.canMove(cast.level(), pos)) return;
         double lift = BLOCK_LIFT + BLOCK_LIFT_PER_POTENCY * Math.max(0, cast.stats().potency());
         RisingBlockEntity rising = RisingBlockEntity.lift(cast.level(), pos, lift);
         if (rising == null) return;

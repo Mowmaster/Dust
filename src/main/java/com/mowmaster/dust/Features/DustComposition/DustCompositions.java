@@ -99,20 +99,26 @@ public final class DustCompositions
             net.minecraft.world.item.Item unweathered = ElementExtras.unweathered(stack.getItem());
             if (unweathered != null) {
                 DustComposition fresh = of(new ItemStack(unweathered), true);
-                if (fresh != null) return ElementExtras.withExtras(stack, ElementExtras.weathered(stack.getItem(), fresh));
+                if (fresh != null) return capped(ElementExtras.withExtras(stack, ElementExtras.weathered(stack.getItem(), fresh)));
             }
             // Crafted: what went into it, plus what its data map entry and traits add on top (ElementExtras; the
             // crafted table has them already, so this only matters for a table sent before they changed)
             DustComposition fromRecipe = CraftedCompositions.of(stack.getItem());
-            if (fromRecipe != null) return ElementExtras.withExtras(stack, fromRecipe);
+            if (fromRecipe != null) return capped(ElementExtras.withExtras(stack, fromRecipe));
         }
         // typeHolder(): the item's registry holder, which is what data maps are attached to. getData gives null for
         // items the data map doesn't list. Raw materials and ores count by their units (a nugget 1, an ingot 9...),
         // and traits the entry misses go on top (ElementExtras).
         DustComposition composition = stack.typeHolder().getData(DustDataMaps.ELEMENTS);
         composition = composition == null || composition.isEmpty() ? null : ElementExtras.scaled(stack, composition);
-        composition = ElementExtras.withExtras(stack, composition);
+        composition = capped(ElementExtras.withExtras(stack, composition));
         return composition == null || composition.isEmpty() ? null : composition;
+    }
+
+    // At most DustComposition.MAX_KINDS elements and MAX_SIZE in all (DustComposition.capped)
+    private static @Nullable DustComposition capped(@Nullable DustComposition composition)
+    {
+        return composition == null ? null : composition.capped();
     }
 
     // A fluid's dust (still or flowing), or null

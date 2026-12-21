@@ -18,16 +18,18 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
-// A Still Tower's dust: one element (set by the first that rises into it; it keeps it until it's empty and another
-// element needs a tower), up to CAPACITY. Every PUSH_TICKS it pours what it holds into the Dust Jars on its Glass Dust
-// Tube network (DustNetwork.insert). It isn't a store the network draws on: it only gives.
+// A Still Tower's dust: one element (set by the first that rises into it), up to CAPACITY. Once it's empty and the still
+// has stopped it forgets it (or takes its tubes' element, if they're set to one). Every PUSH_TICKS it pours what it holds
+// along its Glass Dust Tubes (DustNetwork.insertByTube: only through tubes, or into a machine against it, never into a
+// Dust Jar against it). It isn't a store the network draws on: it only gives. Crouch-right-click it with an empty hand to
+// clear it (DustDumpable: what's in it goes to the aura).
 //   blocked   its tubes reach jars set to another element (or, with no element of its own yet, jars of two different
 //             elements): it pours nothing, and the still sends nothing up into it, until they're unhooked. Checked
 //             every PUSH_TICKS.
 //   active    the still below is boiling (the pot keeps it marked: keepActive); it goes quiet ACTIVE_FOR ticks after the
 //             pot stops. Its window shows its element's colour only while active (black otherwise: Client/StillTowerTint)
 // What's saved is also what clients get (CBSyncedBlockEntity): the element and whether it's active, for the window.
-public class StillTowerBlockEntity extends CBSyncedBlockEntity
+public class StillTowerBlockEntity extends CBSyncedBlockEntity implements com.mowmaster.dust.Features.DustStorage.DustDumpable
 {
     public static final int CAPACITY = 100;
     public static final int PUSH_TICKS = 10;
@@ -93,9 +95,19 @@ public class StillTowerBlockEntity extends CBSyncedBlockEntity
             sync();
         }
         if ((level.getGameTime() + worldPosition.asLong()) % PUSH_TICKS != 0) return;
+        // Emptied and the still has stopped: it forgets its element, ready for whatever rises next (unless its tubes
+        // are set to one: then it keeps to theirs)
+        if (amount <= 0 && element != null && !active) {
+            DustElement tubes = DustNetwork.setElement(level, worldPosition);
+            if (!element.equals(tubes)) {
+                element = tubes;
+                sync();
+            }
+        }
         blocked = mixedJars(level);
         if (blocked || element == null || amount <= 0) return;
-        int poured = DustNetwork.insert(level, worldPosition, element, amount);
+        // Only along its tubes (and into machines against it): never straight into a Dust Jar beside it
+        int poured = DustNetwork.insertByTube(level, worldPosition, element, amount);
         if (poured <= 0) return;
         amount -= poured;
         setChanged();
@@ -139,5 +151,17 @@ public class StillTowerBlockEntity extends CBSyncedBlockEntity
         if (level != null && level.isClientSide() && (!Objects.equals(before, element) || wasActive != active)) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
+    }
+
+    // Crouch-right-clicked with an empty hand (DustDumpable): everything in it goes back to the aura
+    @Override
+    public java.util.Map<DustElement, Integer> dumpDust()
+    {
+        java.util.Map<DustElement, Integer> dumped = new java.util.LinkedHashMap<>();
+        if (element != null && amount > 0) dumped.put(element, amount);
+        amount = 0;
+        element = null;
+        sync();
+        return dumped;
     }
 }

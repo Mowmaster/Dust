@@ -52,7 +52,7 @@ import java.util.Map;
 // every CHUTE_TICKS. Its filter: a Jar Label on it (only on a pot holding an element: it's kept to that element, even
 // empty), a filter set by hand (right-click with Research Notes open at an element's page; shears clear it), or a
 // filtered chute on it; then it holds and lets out nothing else.
-public class StillPotBlockEntity extends ApparatusBlockEntity implements ElementFilterable
+public class StillPotBlockEntity extends ApparatusBlockEntity implements ElementFilterable, com.mowmaster.dust.Features.DustStorage.DustDumpable
 {
     public static final int WORK_TICKS = 20;
     public static final int INPUT_LIMIT = 64;
@@ -460,5 +460,17 @@ public class StillPotBlockEntity extends ApparatusBlockEntity implements Element
         drops.add(input);
         drops.add(working);
         return drops;
+    }
+
+    // Crouch-right-clicked with an empty hand (DustDumpable): everything in it goes back to the aura
+    @Override
+    public Map<DustElement, Integer> dumpDust()
+    {
+        Map<DustElement, Integer> dumped = new LinkedHashMap<>();
+        if (stored != null && storedAmount > 0) dumped.put(stored, storedAmount);
+        storedAmount = 0;
+        stored = null;
+        sync();
+        return dumped;
     }
 }

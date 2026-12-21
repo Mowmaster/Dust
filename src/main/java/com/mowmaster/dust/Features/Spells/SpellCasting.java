@@ -187,12 +187,13 @@ public final class SpellCasting
                 PlayerMagicHelper.removeDust(player, need.getKey(), need.getValue(), false);
                 total += need.getValue();
             }
-            // Mana Reduction: percent off (int division rounds the saving down)
+            // Mana Reduction: a flat saving (Spell.manaReduction), never below 1
             int mana = PlayerMagicHelper.manaForDust(total);
             // Permanent (a rune that pays its own way after): 4x the mana to cast
             if (spell.modifiers().contains(SpellRegistries.PERMANENT.getId())) mana *= com.mowmaster.dust.Features.Spells.api.SpellConfig.PERMANENT_MANA;
             mana = mana * (100 - costReduction) / 100;
             mana = Math.max(0, mana + mana * stats.manaPercent() / 100);
+            if (mana > 0) mana = Math.max(1, mana - spell.manaReduction());
             // A spell tool pays in durability instead
             if (tool != null && slot != null) tool.hurtAndBreak(Math.max(1, mana), player, slot);
             else PlayerMagicHelper.spendMana(player, mana);

@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
 // it takes below)
 public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafterBlockEntity, ElementCrafterRenderer.State>
 {
-    private static final float ITEM_SCALE = 0.28F;
+    // A grid item's size (blocks): about 2.2 pixels across, in a 3-pixel cell (NONE draws a model a whole block across)
+    private static final float ITEM_SCALE = 0.14F;
     // entityCutout: an opaque texture (see-through pixels cut out), lit like an entity
     private static final RenderType DUST = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/block/blockofdust_white.png"));
     // Kept just inside the glass, so the two don't flicker where they'd touch
@@ -87,7 +88,9 @@ public class ElementCrafterRenderer implements BlockEntityRenderer<ElementCrafte
     {
         BlockEntityRenderer.super.extractRenderState(crafter, state, partialTick, cameraPos, crumblingOverlay);
         for (int i = 0; i < ElementCrafterLayout.CELLS; i++) {
-            itemModelResolver.updateForTopItem(state.cells[i], crafter.getCell(i), ItemDisplayContext.GROUND, crafter.getLevel(), null, i);
+            // NONE: the model untransformed, centred on its middle. GROUND (as the other stations use) nudges every model
+            // up its own y axis (2 or 3 model pixels), which lying flat becomes a shift towards one edge of the cell.
+            itemModelResolver.updateForTopItem(state.cells[i], crafter.getCell(i), ItemDisplayContext.NONE, crafter.getLevel(), null, i);
         }
         for (int jar = 0; jar < ElementCrafterLayout.JARS; jar++) {
             DustElement element = crafter.jarElement(jar);

@@ -108,12 +108,15 @@ public final class SpellRegistries
     public static final DeferredHolder<SpellModifier, SpellModifier> CAST_SPEED = modifier("cast_speed",
             () -> new LeveledModifier((stats, levels) -> stats.withCooldown(stats.cooldown() - levels)));
 
-    // Thrifty
-    // Mana Reduction / Dust Reduction: 1% less a level (rounded down)
+    // Thrifty: flat savings, never taking a cost below 1 (Spell.dustReduction / manaReduction)
+    // Mana Reduction: a level when placed and one a node (5-8 nodes, 2 fewer each reroll at the spot, down to 1-2);
+    // every 10 levels is 1 less mana
     public static final DeferredHolder<SpellModifier, SpellModifier> MANA_REDUCTION = modifier("mana_reduction",
-            () -> new LeveledModifier((stats, levels) -> stats.withManaPercent(stats.manaPercent() - levels)).categories(ModifierCategory.THRIFTY));
+            () -> new LeveledModifier((stats, levels) -> stats).categories(ModifierCategory.THRIFTY).nodes(5, 8, 2, 1, 2));
+    // Dust Reduction: costs no dust of its own (where every other pylon costs 1), and every 4 of its nodes is 1 less
+    // dust (4-10 nodes, 2 fewer each reroll, down to 1-2)
     public static final DeferredHolder<SpellModifier, SpellModifier> DUST_REDUCTION = modifier("dust_reduction",
-            () -> new LeveledModifier((stats, levels) -> stats).categories(ModifierCategory.THRIFTY).costPerLevel(-1));
+            () -> new LeveledModifier((stats, levels) -> stats).categories(ModifierCategory.THRIFTY).extraCost(0).nodes(4, 10, 2, 1, 2));
     // Transmutation: short of the element's dust, one of each of its parent elements pays for each missing dust instead
     // (SpellCasting). From level 50; one level only; once on a spell, it's knocked out of the deck and pool (onlyOne).
     // It has a card (DustItemRegistry.CARD_TRANSMUTATION), dropped when the spell is broken.

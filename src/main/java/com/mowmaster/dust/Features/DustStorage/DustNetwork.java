@@ -94,6 +94,26 @@ public final class DustNetwork
         return insert(level, origin, element, amount, except, null);
     }
 
+    // The same, but never straight into a Dust Jar right against the origin (no tube between): a Still Tower gives only
+    // to its tubes (and to machines against it)
+    public static int insertByTube(ServerLevel level, BlockPos origin, DustElement element, int amount)
+    {
+        return insert(level, origin, element, amount, null, null, true);
+    }
+
+    // The element the stores on origin's networks are set to, if they all agree on one (null: none set, or mixed)
+    public static @org.jspecify.annotations.Nullable DustElement setElement(ServerLevel level, BlockPos origin)
+    {
+        DustElement found = null;
+        for (Holds part : partHolds(endpoints(level, origin)).values()) {
+            if (part.mixed()) return null;
+            if (part.element() == null) continue;
+            if (found != null && !found.equals(part.element())) return null;
+            found = part.element();
+        }
+        return found;
+    }
+
     // The same, but only along the tubes (or into the store) on this side of the origin: a machine with an output side
     // (the Dust Cyclone)
     public static int insertFrom(ServerLevel level, BlockPos origin, Direction side, DustElement element, int amount)
@@ -104,10 +124,17 @@ public final class DustNetwork
     private static int insert(ServerLevel level, BlockPos origin, DustElement element, int amount, @org.jspecify.annotations.Nullable BlockPos except,
                               @org.jspecify.annotations.Nullable Direction onlySide)
     {
+        return insert(level, origin, element, amount, except, onlySide, false);
+    }
+
+    private static int insert(ServerLevel level, BlockPos origin, DustElement element, int amount, @org.jspecify.annotations.Nullable BlockPos except,
+                              @org.jspecify.annotations.Nullable Direction onlySide, boolean noJarsAgainst)
+    {
         if (amount <= 0) return 0;
         int left = amount;
         Found found = network(level, origin);
         List<Endpoint> endpoints = found.endpoints();
+        if (noJarsAgainst) endpoints = endpoints.stream().filter(end -> end.distance() > 0 || !(end.holder() instanceof DustJarBlockEntity)).toList();
         if (except != null) endpoints = endpoints.stream().filter(end -> !end.pos().equals(except)).toList();
         BlockPos sideStart = onlySide == null ? null : origin.relative(onlySide);
         if (sideStart != null) endpoints = endpoints.stream().filter(end -> end.path().size() >= 2 && end.path().get(1).equals(sideStart)).toList();

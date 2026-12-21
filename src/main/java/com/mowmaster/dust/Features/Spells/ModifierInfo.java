@@ -16,7 +16,7 @@ public final class ModifierInfo
 
     // How much one level adds, in the units its per_level line uses
     private static final Map<String, Double> PER_LEVEL = Map.ofEntries(
-            Map.entry("cast_speed", 1.0), Map.entry("mana_reduction", 1.0), Map.entry("dust_reduction", 1.0),
+            Map.entry("cast_speed", 1.0), Map.entry("mana_reduction", 0.1), Map.entry("dust_reduction", 0.25),
             Map.entry("spell_xp", 10.0), Map.entry("fragment_progress", 1.0), Map.entry("damage", 0.5),
             Map.entry("crit_chance", 1.0), Map.entry("luck", 1.0), Map.entry("duration", 1.0), Map.entry("potency", 0.25),
             Map.entry("falloff", 1.0), Map.entry("velocity", 0.1), Map.entry("range", 1.0), Map.entry("impact_damage", 1.0),

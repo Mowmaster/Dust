@@ -16,7 +16,8 @@ import net.minecraft.world.phys.BlockHitResult;
 // words out of rows of these. Parchment on a stone gives a Transcription of a word containing its glyph, once per
 // player; the stone then looks worn blank to that player (Client/GlyphStoneTint).
 // Creative players can change the glyph by right-clicking with an empty hand (sneak to go backwards), for building
-// your own glyph walls. Breaking one gives cobblestone (see the loot table), so glyphs can't be collected.
+// your own glyph walls. Breaking one gives a Cracked Glyph Stone (see the loot table): no glyph left on it, so glyphs can't be collected
+// without Silk Touch, but it does in any recipe that takes a Glyph Stone.
 public class GlyphStoneBlock extends HorizontalDirectionalBlock
 {
     public static final IntegerProperty GLYPH = IntegerProperty.create("glyph", 0, AncientLanguage.GLYPH_COUNT - 1);

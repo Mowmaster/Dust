@@ -39,14 +39,23 @@ public final class ManaHud
     private static final Identifier BAR = Identifier.fromNamespaceAndPath(DustReferences.MODID, "aura_iconh");
     private static final Identifier FRAME = Identifier.fromNamespaceAndPath(DustReferences.MODID, "magicmeter_overlay");
 
-    // Top-left corner of the panel, and whether the dust row goes below the frame (pinned to the top of the screen)
-    private record Panel(int x, int y, boolean rowBelow) {}
+    // Top-left corner of the panel, and whether the dust row goes below the frame (pinned to the top of the screen):
+    // worked out by panel() into these (no object made each frame)
+    private static int panelX, panelY;
+    private static boolean rowBelow;
 
-    private static Panel panel(GuiGraphicsExtractor graphics, LocalPlayer player)
+    // A full mana bar left alone fades away: FADE_DELAY ms after it was last below full (or changed), over FADE_TIME ms.
+    // It comes straight back the moment mana is used. The dust row stays.
+    private static final long FADE_DELAY = 5000;
+    private static final long FADE_TIME = 1000;
+    private static int lastMana = -1;
+    private static long fullSince;
+
+    private static void panel(GuiGraphicsExtractor graphics, LocalPlayer player)
     {
         int screenW = graphics.guiWidth(), screenH = graphics.guiHeight();
         int x, y;
-        boolean rowBelow = false;
+        rowBelow = false;
         if (DustClientConfig.MANA_FOLLOW_HOTBAR.get()) {
             int left = screenW / 2 - HOTBAR_HALF;
             // The offhand slot shows on the left when the main arm is the right one and the offhand holds something
@@ -60,25 +69,53 @@ public final class ManaHud
             y = anchor.y(screenH, HEIGHT);
             rowBelow = anchor.ordinal() / 3 == 0;
         }
-        x = HudAnchor.keepOnScreen(x + DustClientConfig.MANA_X.get(), WIDTH, screenW);
-        y = HudAnchor.keepOnScreen(y + DustClientConfig.MANA_Y.get(), HEIGHT, screenH);
-        return new Panel(x, y, rowBelow);
+        panelX = HudAnchor.keepOnScreen(x + DustClientConfig.MANA_X.get(), WIDTH, screenW);
+        panelY = HudAnchor.keepOnScreen(y + DustClientConfig.MANA_Y.get(), HEIGHT, screenH);
     }
 
-    // The mana bar: 100 one-pixel steps of the empty bar, as many full ones as the percent of mana left, then the frame
+    // The mana bar: the empty bar stretched 100 pixels across, the full bar stretched over the percent of mana left
+    // (both sprites are one pixel wide, so a stretch looks exactly like a pixel-by-pixel row), then the frame and the
+    // level: four GUI elements a frame whatever the mana (vanilla checks each new element against the others, so a
+    // blit per pixel added up)
     public static void renderMana(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
     {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isCreative() || player.isSpectator() || !DustMagicAttachmentHelper.hasUnlockedMana(player)) return;
-        Panel panel = panel(graphics, player);
-        int frameY = panel.rowBelow() ? panel.y() : panel.y() + ROW_HEIGHT;
-        int barX = panel.x() + 8, barY = frameY + 8;
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || hudHidden(minecraft) || player.isCreative() || player.isSpectator()
+                || !DustMagicAttachmentHelper.hasUnlockedMana(player)) return;
         int max = DustMagicAttachmentHelper.getManaMaximum(player);
-        int percent = max <= 0 ? 0 : Math.round(100F * DustMagicAttachmentHelper.getManaLevel(player) / max);
-        for (int i = 0; i < 100; i++) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BACK, 1, 4, 0, 0, barX + i, barY, 1, 4);
-        for (int i = 0; i < percent; i++) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR, 1, 4, 0, 0, barX + i, barY, 1, 4);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FRAME, WIDTH, FRAME_HEIGHT, 0, 0, panel.x(), frameY, WIDTH, FRAME_HEIGHT);
-        drawLevel(graphics, Minecraft.getInstance().font, PlayerMagicHelper.magicLevel(player), panel.x() + LEVEL_CENTRE_X, frameY + LEVEL_TOP);
+        int mana = DustMagicAttachmentHelper.getManaLevel(player);
+        float alpha = fade(mana, max);
+        if (alpha <= 0.05F) return;
+        int tint = (Math.round(alpha * 255) << 24) | 0xFFFFFF;
+        panel(graphics, player);
+        int frameY = rowBelow ? panelY : panelY + ROW_HEIGHT;
+        int barX = panelX + 8, barY = frameY + 8;
+        int percent = max <= 0 ? 0 : Math.min(100, Math.round(100F * mana / max));
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BACK, barX, barY, 100, 4, tint);
+        if (percent > 0) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR, barX, barY, percent, 4, tint);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FRAME, panelX, frameY, WIDTH, FRAME_HEIGHT, tint);
+        drawLevel(graphics, minecraft.font, PlayerMagicHelper.magicLevel(player), panelX + LEVEL_CENTRE_X, frameY + LEVEL_TOP, tint & 0xFF000000);
+    }
+    // The HUD hidden (F1): 26.3 keeps it on the Gui's Hud, 26.1.2 in the options
+    private static boolean hudHidden(Minecraft minecraft)
+    {
+        //? if >=26.3 {
+        return minecraft.gui.hud.isHidden();
+        //?} else {
+        /*return minecraft.options.hideGui;
+         *///?}
+    }
+
+    // How see-through the bar is (1 solid, 0 gone): solid while mana is below full or just changed; once it has sat
+    // full for FADE_DELAY, fading out over FADE_TIME
+    private static float fade(int mana, int max)
+    {
+        long now = net.minecraft.util.Util.getMillis();
+        if (mana != lastMana || mana < max) fullSince = now;
+        lastMana = mana;
+        long still = now - fullSince - FADE_DELAY;
+        return still <= 0 ? 1F : Math.max(0F, 1F - still / (float) FADE_TIME);
     }
 
     // The Magic Level in the bump under the bar (frame pixels 52-63 across, from 16 down): black, centred, shrunk to fit
@@ -87,7 +124,7 @@ public final class ManaHud
     private static final int LEVEL_TOP = 14;
     private static final int LEVEL_ROOM = 6;
 
-    private static void drawLevel(GuiGraphicsExtractor graphics, Font font, int level, int centreX, int top)
+    private static void drawLevel(GuiGraphicsExtractor graphics, Font font, int level, int centreX, int top, int color)
     {
         String text = String.valueOf(level);
         int width = font.width(text);
@@ -95,7 +132,7 @@ public final class ManaHud
         graphics.pose().pushMatrix();
         graphics.pose().translate(centreX, top);
         graphics.pose().scale(scale, scale);
-        graphics.text(font, text, -width / 2, 0, 0xFF000000, false);
+        graphics.text(font, text, -width / 2, 0, color, false);
         graphics.pose().popMatrix();
     }
 
@@ -104,12 +141,14 @@ public final class ManaHud
     public static void renderDust(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
     {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isSpectator() || !PlayerMagicHelper.isAwakened(player)) return;
-        Panel panel = panel(graphics, player);
+        if (player == null || hudHidden(Minecraft.getInstance()) || player.isSpectator() || !PlayerMagicHelper.isAwakened(player)) return;
+        var dust = PlayerMagicHelper.get(player).dust();
+        if (dust.isEmpty()) return;
+        panel(graphics, player);
         Font font = Minecraft.getInstance().font;
-        int x = panel.x();
-        int y = panel.rowBelow() ? panel.y() + FRAME_HEIGHT + 2 : panel.y();
-        for (var carried : PlayerMagicHelper.get(player).dust().entrySet()) {
+        int x = panelX;
+        int y = rowBelow ? panelY + FRAME_HEIGHT + 2 : panelY;
+        for (var carried : dust.entrySet()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, carried.getKey().icon(), x, y, 9, 9, 0xFFFFFFFF);
             String amount = String.valueOf(carried.getValue());
             graphics.text(font, amount, x + 10, y + 1, 0xFFFFFFFF, true);

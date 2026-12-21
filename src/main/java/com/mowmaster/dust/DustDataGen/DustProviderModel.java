@@ -71,6 +71,7 @@ public class DustProviderModel extends ModelProvider {
         itemModels.generateFlatItem(DustItemRegistry.SHARED_RESEARCH_GUIDE.get(), ModelTemplates.FLAT_ITEM);
 
         createGlyphStone(blockModels);
+        blockModels.createTrivialCube(DustBlockRegistry.CRACKED_GLYPH_STONE.get());
 
         // Dust composition
         itemModels.generateFlatItem(DustItemRegistry.MAGICAL_FLINT_AND_STEEL.get(), ModelTemplates.FLAT_ITEM);

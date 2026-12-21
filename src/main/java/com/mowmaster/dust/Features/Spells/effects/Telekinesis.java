@@ -100,7 +100,7 @@ public final class Telekinesis
 
     public static void grabBlock(SpellCast cast, BlockPos pos, Direction face)
     {
-        if (full(cast)) return;
+        if (full(cast) || !com.mowmaster.dust.Features.Spells.SpellBlockRules.canMove(cast.level(), pos)) return;
         TelekinesisCubeEntity cube = TelekinesisCubeEntity.lift(cast.level(), pos, cast.caster());
         if (cube != null) take(cast, cube);
     }

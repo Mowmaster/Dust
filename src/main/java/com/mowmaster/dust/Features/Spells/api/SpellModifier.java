@@ -34,6 +34,9 @@ public interface SpellModifier
     // Which spells it suits: instant ones, lingering ones, or any (ModifierFit)
     default ModifierFit fit() { return ModifierFit.ANY; }
 
+    // Its own upgrade node range after this many rerolls at the spot ({min, max}), or null for the pylon kind's
+    default int @Nullable [] nodeRange(int rerolls) { return null; }
+
     // How likely it is to be drawn from the pool into the deck, against the others
     default int weight() { return 10; }
 

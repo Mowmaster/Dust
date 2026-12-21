@@ -16,7 +16,7 @@
               "condition": {
                 "type": "minecraft:survives_explosion"
               },
-              "name": "minecraft:cobblestone"
+              "name": "dust:cracked_glyph_stone"
             }
           ]
         }

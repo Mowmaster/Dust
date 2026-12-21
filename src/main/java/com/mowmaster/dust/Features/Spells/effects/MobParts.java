@@ -257,7 +257,8 @@ public final class MobParts
     {
         ServerLevel level = cast.level();
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || state.getDestroySpeed(level, pos) < 0 || level.getBlockEntity(pos) != null) return;
+        if (state.isAir() || state.getDestroySpeed(level, pos) < 0 || level.getBlockEntity(pos) != null
+                || !com.mowmaster.dust.Features.Spells.SpellBlockRules.canMove(level, pos)) return;
         if (FallingBlock.isFree(level.getBlockState(pos.below()))) FallingBlockEntity.fall(level, pos, state);
     }
 

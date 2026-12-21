@@ -93,6 +93,10 @@ public class DustBlockRegistry {
     // Ruin walls: a stone with one ancient glyph carved on its front (see Features/AncientLanguage)
     public static final DeferredBlock<Block> GLYPH_STONE = registerBlock("glyph_stone", properties -> new GlyphStoneBlock(
             properties.mapColor(MapColor.STONE).sound(SoundType.STONE).strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
+    // What a Glyph Stone breaks into without Silk Touch: its glyph is gone (nothing to transcribe), but it serves in
+    // every recipe a Glyph Stone does
+    public static final DeferredBlock<Block> CRACKED_GLYPH_STONE = registerBlock("cracked_glyph_stone", properties -> new Block(
+            properties.mapColor(MapColor.STONE).sound(SoundType.STONE).strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
 
     // Dust composition (see Features/DustComposition).
     // The fire a Magical Flint and Steel lights, in the colour of what it burned. No item, nothing drops; like soul fire

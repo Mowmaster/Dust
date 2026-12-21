@@ -107,7 +107,7 @@ public final class Radiance
         caster.setData(DustAttachmentTypeRegistry.RADIANCE_RELATIONS,
                 caster.getData(DustAttachmentTypeRegistry.RADIANCE_RELATIONS).withMarked(friend.getUUID(), now + ticks, now));
         // No particles on players (the icon still shows): ambient false, visible false, showIcon true
-        friend.addEffect(new MobEffectInstance(DustEffectsRegistry.FRIENDLY, ticks, 0, false, false, true), caster);
+        friend.addEffect(new MobEffectInstance(DustEffectsRegistry.FRIENDLY, ticks, 0, false, false, false), caster);
     }
 
     // ---- hostile ----
@@ -128,7 +128,7 @@ public final class Radiance
         player.setData(DustAttachmentTypeRegistry.RADIANCE_RELATIONS,
                 player.getData(DustAttachmentTypeRegistry.RADIANCE_RELATIONS).withHostile(other.getUUID(), now + HOSTILE_TICKS, now));
         // No particles on players (the icon still shows): ambient false, visible false, showIcon true
-        player.addEffect(new MobEffectInstance(DustEffectsRegistry.HOSTILE, HOSTILE_TICKS, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(DustEffectsRegistry.HOSTILE, HOSTILE_TICKS, 0, false, false, false));
     }
 
     // Milk, cleansing and anything else that removes effects can't take Hostile away while the fight is fresh. Removal
@@ -148,6 +148,6 @@ public final class Radiance
     {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         long left = player.getData(DustAttachmentTypeRegistry.RADIANCE_RELATIONS).hostileUntil() - player.level().getGameTime();
-        if (left > 0) player.addEffect(new MobEffectInstance(DustEffectsRegistry.HOSTILE, (int) left, 0, false, false, true));
+        if (left > 0) player.addEffect(new MobEffectInstance(DustEffectsRegistry.HOSTILE, (int) left, 0, false, false, false));
     }
 }

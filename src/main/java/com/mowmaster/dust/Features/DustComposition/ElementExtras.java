@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static com.mowmaster.dust.Features.DustComposition.DustElements.*;
 
 // What goes on top of an item's dust (DustCompositions, CraftedCompositions):
-//   Units     raw materials count by how much they hold: a metal nugget is 1 of its elements, an ingot (or raw metal,
+//   Units     raw materials count by how much they hold: glass 3 (a pane about 1), a log 4 (a plank 1); a metal nugget is 1 of its elements, an ingot (or raw metal,
 //             a diamond, an emerald) 9, so a block of 9 is 81; coal, redstone and lapis 1 (their blocks 9); a quartz
 //             or amethyst shard (4 to a block) 2, so its block is 8.
 //   Ores      the most it can drop when mined without Fortune or Silk Touch, as that drop's own dust, plus the rock
@@ -64,7 +64,11 @@ public final class ElementExtras
             vanilla("netherite_ingot", INGOT), vanilla("netherite_scrap", INGOT),
             vanilla("raw_iron", INGOT), vanilla("raw_gold", INGOT), vanilla("raw_copper", INGOT),
             vanilla("diamond", INGOT), vanilla("emerald", INGOT),
-            vanilla("quartz", 2), vanilla("amethyst_shard", 2));
+            vanilla("quartz", 2), vanilla("amethyst_shard", 2),
+            // Glass: 3, so a pane (16 from 6 glass) is about 1
+            vanilla("glass", 3));
+    // Logs (and stems, wood): 4, a plank's worth each (4 planks to a log)
+    private static final int LOG = 4;
 
     // An ore's drop (mined without Fortune or Silk Touch) and the most of it one ore gives. Deepslate ores drop the
     // same as their stone ones. Ancient debris drops itself, but is only worth the scrap it smelts into.
@@ -143,6 +147,7 @@ public final class ElementExtras
             return new DustComposition(elements);
         }
         Integer units = UNITS.get(id);
+        if (units == null && stack.is(ItemTags.LOGS)) units = LOG;
         if (units == null) {
             if (stack.is(NUGGETS)) units = NUGGET;
             else if (stack.is(INGOTS) || stack.is(RAW_MATERIALS)) units = INGOT;

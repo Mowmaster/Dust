@@ -37,7 +37,7 @@ import java.util.Map;
 //   the heavier  spirals down the Dust Cyclone Hopper under it and drops out of its spout as a Dust Pile
 // Each waits up to OUT_CAPACITY while there's nowhere for it; it stops while either is full, or with no hopper under it.
 // While it works, dust spins round inside it in a cyclone, and spirals down the hopper (clientTick).
-public class DustCycloneBlockEntity extends CBSyncedBlockEntity implements IDustHolder
+public class DustCycloneBlockEntity extends CBSyncedBlockEntity implements IDustHolder, com.mowmaster.dust.Features.DustStorage.DustDumpable
 {
     public static final int CAPACITY = 100;
     private static final int OUT_CAPACITY = 100;
@@ -282,5 +282,21 @@ public class DustCycloneBlockEntity extends CBSyncedBlockEntity implements IDust
         inputAmount = 0;
         light.clear();
         heavy.clear();
+    }
+
+    // Crouch-right-clicked with an empty hand (DustDumpable): everything in it goes back to the aura
+    @Override
+    public Map<DustElement, Integer> dumpDust()
+    {
+        Map<DustElement, Integer> dumped = new LinkedHashMap<>();
+        if (input != null && inputAmount > 0) dumped.merge(input, inputAmount, Integer::sum);
+        light.forEach((element, amount) -> { if (amount > 0) dumped.merge(element, amount, Integer::sum); });
+        heavy.forEach((element, amount) -> { if (amount > 0) dumped.merge(element, amount, Integer::sum); });
+        input = null;
+        inputAmount = 0;
+        light.clear();
+        heavy.clear();
+        sync();
+        return dumped;
     }
 }

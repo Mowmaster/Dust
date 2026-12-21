@@ -76,6 +76,23 @@ public class LeveledModifier implements SpellModifier
     public LeveledModifier weight(int weight) { this.weight = weight; return this; }
     public LeveledModifier unlock(int level) { this.unlockLevel = level; return this; }
     public LeveledModifier perNode(int min, int max) { this.minPerNode = min; this.maxPerNode = max; return this; }
+    // Its own upgrade node range on a pylon, in place of the pylon kind's: min-max, step fewer each reroll at the spot,
+    // never below floorMin-floorMax
+    public LeveledModifier nodes(int min, int max, int step, int floorMin, int floorMax)
+    {
+        this.nodeRange = new int[] {min, max, step, floorMin, floorMax};
+        return this;
+    }
+    private int @org.jspecify.annotations.Nullable [] nodeRange;
+
+    @Override
+    public int @org.jspecify.annotations.Nullable [] nodeRange(int rerolls)
+    {
+        if (nodeRange == null) return null;
+        int min = Math.max(nodeRange[3], nodeRange[0] - nodeRange[2] * rerolls);
+        int max = Math.max(Math.max(nodeRange[4], min), nodeRange[1] - nodeRange[2] * rerolls);
+        return new int[] {min, max};
+    }
     public LeveledModifier uses(int uses) { this.uses = uses; return this; }
     public LeveledModifier costPerLevel(int percent) { this.costPerLevel = percent; return this; }
     public LeveledModifier extraCost(int dust) { this.extraCost = dust; return this; }

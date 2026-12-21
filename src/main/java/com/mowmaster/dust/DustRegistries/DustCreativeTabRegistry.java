@@ -204,5 +204,6 @@ public class DustCreativeTabRegistry {
                         DustBlockRegistry.PRIMAL_ORES_DEEPSLATE.values().forEach(ore -> output.accept(ore.asItem()));
 
                         output.accept(DustBlockRegistry.GLYPH_STONE.asItem());
+                        output.accept(DustBlockRegistry.CRACKED_GLYPH_STONE.asItem());
                     }).build());
 }

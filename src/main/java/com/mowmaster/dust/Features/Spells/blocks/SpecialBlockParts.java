@@ -55,6 +55,7 @@ public final class SpecialBlockParts
     // Flight: the block floats free for a while
     public static void floatBlock(SpellCast cast, BlockPos pos, Direction face)
     {
+        if (!com.mowmaster.dust.Features.Spells.SpellBlockRules.canMove(cast.level(), pos)) return;
         int ticks = cast.stats().duration() * TIME_SCALE;
         FloatingBlockEntity.lift(cast.level(), pos, com.mowmaster.dust.Features.Spells.SpellRegistries.silky(cast) ? Integer.MAX_VALUE : ticks);
     }

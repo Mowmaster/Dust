@@ -11,7 +11,10 @@
     }
   ],
   "ingredients": [
-    "dust:glyph_stone",
+    [
+      "dust:glyph_stone",
+      "dust:cracked_glyph_stone"
+    ],
     "dust:alchemical_soot"
   ],
   "research": {

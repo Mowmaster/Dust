@@ -52,6 +52,9 @@ public final class RelationArrows
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer self = minecraft.player;
         if (self == null || minecraft.level == null) return;
+        // Cleared first every frame: the render state is kept from one frame to the next, so arrows left in it from a
+        // frame that had some would stay frozen where they were once there are none (a Hostile running out)
+        event.getRenderState().setRenderData(MARKERS, List.of());
         RadianceRelations relations = self.getData(DustAttachmentTypeRegistry.RADIANCE_RELATIONS);
         if (relations.hostile().isEmpty() && relations.marked().isEmpty() && relations.friends().isEmpty()
                 && relations.allies().isEmpty() && relations.enemies().isEmpty()) return;
@@ -80,7 +83,7 @@ public final class RelationArrows
     public static void onSubmit(SubmitCustomGeometryEvent event)
     {
         List<Marker> markers = event.getLevelRenderState().getRenderData(MARKERS);
-        if (markers == null) return;
+        if (markers == null || markers.isEmpty()) return;
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         PoseStack poseStack = event.getPoseStack();
         for (Marker marker : markers) {

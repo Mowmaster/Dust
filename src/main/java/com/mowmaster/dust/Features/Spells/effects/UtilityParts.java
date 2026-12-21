@@ -322,6 +322,8 @@ public final class UtilityParts
         BlockPos landing = BlockPos.containing(to.position());
         BlockState state = level.getBlockState(pos);
         boolean movable = !state.isAir() && state.getDestroySpeed(level, pos) >= 0 && level.getBlockEntity(pos) == null
+                && com.mowmaster.dust.Features.Spells.SpellBlockRules.canMove(level, pos)
+                && com.mowmaster.dust.Features.Spells.SpellBlockRules.canEdit(there, landing, player)
                 && there.getBlockState(landing).canBeReplaced() && state.canSurvive(there, landing);
         if (movable) {
             level.removeBlock(pos, false);

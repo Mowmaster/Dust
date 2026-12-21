@@ -57,8 +57,10 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
             add(com.mowmaster.dust.Features.Crystals.ElementCrystals.BUDDING.get(element).get(), noDrop());
         }
 
-        // Glyphs crumble when broken: glyph stones give cobblestone (so players can't collect glyphs from ruins)
-        add(DustBlockRegistry.GLYPH_STONE.get(), block -> createSingleItemTableWithSilkTouch(block, Items.COBBLESTONE));
+        // Glyphs crumble when broken: a glyph stone gives a Cracked Glyph Stone (no glyph left to read, but good for the
+        // recipes), so glyphs can't be collected from ruins without Silk Touch
+        add(DustBlockRegistry.GLYPH_STONE.get(), block -> createSingleItemTableWithSilkTouch(block, DustBlockRegistry.CRACKED_GLYPH_STONE.get()));
+        dropSelf(DustBlockRegistry.CRACKED_GLYPH_STONE.get());
 
         dropSelf(DustBlockRegistry.ELEMENT_TESTER.get());
         // The Element Crafter and Element Replicator keep their dye colour (copy_components: the block entity's dyed_color

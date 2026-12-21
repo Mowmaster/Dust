@@ -100,6 +100,20 @@ public record Spell(DustElement element, Identifier shape, Map<Identifier, Integ
         return index < levels.size() ? levels.get(index) : 1;
     }
 
+    // Dust Reduction's saving: 1 dust for every 4 of its upgrade nodes (its levels past the one each pylon starts with)
+    public int dustReduction()
+    {
+        Identifier id = SpellRegistries.DUST_REDUCTION.getId();
+        long pylons = modifiers.stream().filter(id::equals).count();
+        return (int) Math.max(0, (levelsOf(id) - pylons) / 4);
+    }
+
+    // Mana Reduction's saving: 1 mana for every 10 of its levels (one when placed, one a node)
+    public int manaReduction()
+    {
+        return levelsOf(SpellRegistries.MANA_REDUCTION.getId()) / 10;
+    }
+
     // All the levels of one modifier the spell has (it can be on several pylons)
     public int levelsOf(Identifier modifier)
     {
@@ -164,9 +178,12 @@ public record Spell(DustElement element, Identifier shape, Map<Identifier, Integ
             });
             percent += modifier.costPercent(level(i));
         }
-        // The percentages together, then nothing below 1 of the spell's own element (other elements can drop to 0)
+        // The percentages together, then Dust Reduction's flat saving off the spell's own element, then nothing below 1 of
+        // the spell's own element (other elements can drop to 0)
         int finalPercent = percent;
         cost.replaceAll((type, amount) -> Math.round(amount * Math.max(0, 100 + finalPercent) / 100F));
+        int saved = dustReduction();
+        if (saved > 0) cost.computeIfPresent(element, (type, amount) -> amount - saved);
         cost.replaceAll((type, amount) -> type == element ? Math.max(1, amount) : Math.max(0, amount));
         cost.values().removeIf(amount -> amount <= 0);
         return cost;

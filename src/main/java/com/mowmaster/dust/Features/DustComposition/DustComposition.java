@@ -49,9 +49,22 @@ public record DustComposition(List<DustElement> elements)
     // this, each element keeping its share (and at least one)
     public static final int MAX_SIZE = 4096;
 
-    // A composition from counts, scaled down to MAX_SIZE if it's bigger
-    public static DustComposition ofCounts(Map<DustElement, Integer> counts)
+    // The most different elements one thing holds: the Still separates at most five, so anything more couldn't be got
+    // back out. The biggest amounts are kept; between equal amounts, the rarer element (rarity).
+    public static final int MAX_KINDS = 5;
+
+    // A composition from counts: its MAX_KINDS biggest elements, scaled down to MAX_SIZE if it's bigger
+    public static DustComposition ofCounts(Map<DustElement, Integer> given)
     {
+        Map<DustElement, Integer> counts = new LinkedHashMap<>();
+        given.forEach((element, count) -> { if (count > 0) counts.merge(element, count, Integer::sum); });
+        if (counts.size() > MAX_KINDS) {
+            List<DustElement> kept = counts.keySet().stream()
+                    .sorted(java.util.Comparator.comparingInt((DustElement element) -> counts.get(element)).reversed()
+                            .thenComparing(java.util.Comparator.<DustElement>comparingInt(DustComposition::rarity).reversed()))
+                    .limit(MAX_KINDS).toList();
+            counts.keySet().retainAll(kept);
+        }
         long total = 0;
         for (int count : counts.values()) total += Math.max(0, count);
         double factor = total > MAX_SIZE ? MAX_SIZE / (double) total : 1.0;
@@ -64,10 +77,18 @@ public record DustComposition(List<DustElement> elements)
         return new DustComposition(elements);
     }
 
-    // This one scaled down to MAX_SIZE, if it's bigger
+    // This one kept to MAX_KINDS elements and scaled down to MAX_SIZE, if it's over either
     public DustComposition capped()
     {
-        return elements.size() > MAX_SIZE ? ofCounts(counted()) : this;
+        return elements.size() > MAX_SIZE || counted().size() > MAX_KINDS ? ofCounts(counted()) : this;
+    }
+
+    // How rare an element is: how many mixes it is from the primals (0 for a primal, 1 for energy, 2 for light...)
+    public static int rarity(DustElement element)
+    {
+        int deepest = -1;
+        for (DustElement part : element.parts()) deepest = Math.max(deepest, rarity(part));
+        return deepest + 1;
     }
 
     public DustComposition

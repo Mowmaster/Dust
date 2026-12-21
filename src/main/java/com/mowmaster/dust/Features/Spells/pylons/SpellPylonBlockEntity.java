@@ -836,11 +836,12 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     // (the Fragment slot) resolved into what it becomes
     private Draw normalDraw(Identifier card, PylonType type, BlockPos pos, ModifierContext line)
     {
-        int[] range = type.nodeRange(deck.rerolls(pos));
-        int nodes = Math.min(PylonConfig.MAX_NODES, range[0] + level.getRandom().nextInt(range[1] - range[0] + 1));
         Identifier modifier = resolve(card, line);
-        // A single-level modifier (Transmutation, or Potency on a Harvest spell) can't be levelled: no upgrade nodes
         SpellModifier drawn = modifier == null ? null : SpellRegistries.MODIFIER_REGISTRY.getValue(modifier);
+        // The modifier's own node range if it has one (Dust / Mana Reduction), otherwise the pylon kind's
+        int[] range = drawn != null && drawn.nodeRange(deck.rerolls(pos)) != null ? drawn.nodeRange(deck.rerolls(pos)) : type.nodeRange(deck.rerolls(pos));
+        int nodes = Math.min(PylonConfig.MAX_NODES, range[0] + level.getRandom().nextInt(range[1] - range[0] + 1));
+        // A single-level modifier (Transmutation, or Potency on a Harvest spell) can't be levelled: no upgrade nodes
         if (drawn != null && drawn.singleLevel(line)) nodes = 0;
         return modifier == null ? Draw.NOTHING : new Draw(card, modifier, ModifierTier.NORMAL, false, false, false, nodes);
     }
