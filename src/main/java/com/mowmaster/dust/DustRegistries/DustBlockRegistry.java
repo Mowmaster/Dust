@@ -229,6 +229,7 @@ public class DustBlockRegistry {
     public static final DeferredBlock<Block> GIANT_PYLON = pylon("giant_pylon", PylonType.GIANT);
     public static final DeferredBlock<Block> EXPERIENCED_PYLON = pylon("experienced_pylon", PylonType.EXPERIENCED);
     public static final DeferredBlock<Block> DAMAGE_PYLON = pylon("damage_pylon", PylonType.DAMAGE);
+    public static final DeferredBlock<Block> PREVENTION_PYLON = pylon("prevention_pylon", PylonType.PREVENTION);
 
     // Blocks spells leave behind (Features/Spells/blocks). No items: they only come from spells.
     // The Rune modifier's glyph on the ground (RuneBlock)

@@ -22,6 +22,7 @@ public class DustCreativeTabRegistry {
                         output.accept(DustItemRegistry.PARCHMENT.asItem());
                         output.accept(DustItemRegistry.ANCIENT_TABLET.asItem());
                         output.accept(DustItemRegistry.RESEARCH_NOTES.asItem());
+                        output.accept(DustItemRegistry.ENCHANTMENT_RESEARCH_TOME.asItem());
                         output.accept(DustItemRegistry.MAGICAL_FLINT_AND_STEEL.asItem());
                         output.accept(DustBlockRegistry.ELEMENT_TESTER.asItem());
                         output.accept(DustBlockRegistry.ELEMENT_CRAFTER.asItem());
@@ -73,6 +74,7 @@ public class DustCreativeTabRegistry {
                         output.accept(DustBlockRegistry.THRIFTY_PYLON.asItem());
                         output.accept(DustBlockRegistry.GIANT_PYLON.asItem());
                         output.accept(DustBlockRegistry.DAMAGE_PYLON.asItem());
+                        output.accept(DustBlockRegistry.PREVENTION_PYLON.asItem());
                         output.accept(DustBlockRegistry.EXPERIENCED_PYLON.asItem());
                         output.accept(DustItemRegistry.ALCHEMICAL_SOOT.asItem());
                     }).build());

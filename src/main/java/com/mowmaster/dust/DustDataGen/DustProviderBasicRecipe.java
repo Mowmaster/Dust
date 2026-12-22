@@ -75,6 +75,14 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 .unlockedBy(getHasName(DustItemRegistry.RESEARCH_NOTES.get()), has(DustItemRegistry.RESEARCH_NOTES.get()))
                 .save(output);
 
+        // Enchantment Research Tome: a book, lapis and Ancient Ink
+        shapeless(RecipeCategory.MISC, DustItemRegistry.ENCHANTMENT_RESEARCH_TOME.get())
+                .requires(Items.BOOK)
+                .requires(Items.LAPIS_LAZULI)
+                .requires(DustItemRegistry.ANCIENT_INK.get())
+                .unlockedBy(getHasName(DustItemRegistry.ANCIENT_INK.get()), has(DustItemRegistry.ANCIENT_INK.get()))
+                .save(output);
+
         // ---- survival recipes ----
         survivalTableRecipes();
         crystalRecipes();
@@ -361,6 +369,8 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         elementShaped(DustBlockRegistry.EXPERIENCED_PYLON.asItem(), "experienced_pylon", unlock("experienced_pylon"), pylonKey, pylon, cost(DustElements.KNOWLEDGE, 100));
         elementShaped(DustBlockRegistry.THRIFTY_PYLON.asItem(), "thrifty_pylon", unlock("thrifty_pylon"), pylonKey, pylon, cost(DustElements.TOOL, 100));
         elementShaped(DustBlockRegistry.GIANT_PYLON.asItem(), "giant_pylon", unlock("giant_pylon"), pylonKey, pylon, cost(DustElements.GROWTH, 100));
+        elementShaped(DustBlockRegistry.PREVENTION_PYLON.asItem(), "prevention_pylon", unlock("prevention_pylon"), pylonKey, pylon,
+                cost(DustElements.STONE, 10), cost(DustElements.DAMAGE, 10));
         elementShaped(DustBlockRegistry.SPELL_CASTER.asItem(), "spell_caster", Optional.empty(),
                 java.util.Map.of('S', stone, 'A', Ingredient.of(soot), 'C', Ingredient.of(DustItemRegistry.CRYSTALS.get(DustElements.ENERGY).get())),
                 List.of("SSS", "SAC", "SSS"), cost(DustElements.ENERGY, 100));

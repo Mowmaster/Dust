@@ -22,6 +22,10 @@ public class DustTagProviderItem extends ItemTagsProvider {
         super(output, lookupProvider, DustReferences.MODID);
     }
 
+    private static net.minecraft.tags.TagKey<Item> curios(String slot) {
+        return net.minecraft.tags.TagKey.create(Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("curios", slot));
+    }
+
     private static ResourceKey<Item> blockItem(DeferredBlock<? extends Block> block) {
         return ResourceKey.create(Registries.ITEM, block.getId());
     }
@@ -38,6 +42,14 @@ public class DustTagProviderItem extends ItemTagsProvider {
         tag(DustTags.Items.SPELL_TOOLS).add(DustItemRegistry.CRYSTAL_PICKAXE.key()).add(DustItemRegistry.CRYSTAL_AXE.key())
                 .add(DustItemRegistry.CRYSTAL_SHOVEL.key()).add(DustItemRegistry.CRYSTAL_HOE.key())
                 .add(DustItemRegistry.CRYSTAL_MATTOCK.key()).add(DustItemRegistry.CRYSTAL_HAMMER.key());
+
+        // Curios slots (an optional dependency: Compat/Curios): the Archon trinkets as charms, the Void Locket as a
+        // necklace, Grimoires and the Void Sack on a belt. The slots themselves: data/dust/curios/entities/dust.json
+        var charms = tag(curios("charm"));
+        com.mowmaster.dust.Features.Bosses.Archons.SIGILS.values().forEach(sigil -> charms.add(sigil.key()));
+        charms.add(com.mowmaster.dust.Features.Bosses.Archons.PRISM.key()).add(com.mowmaster.dust.Features.Bosses.Archons.MANA_HEART.key());
+        tag(curios("necklace")).add(com.mowmaster.dust.Features.Bosses.Archons.VOID_LOCKET.key());
+        tag(curios("belt")).add(DustItemRegistry.GRIMOIRE.key()).add(DustItemRegistry.VOID_SACK.key());
 
         // Every element's dust (the five primals' and the rest: DustItemRegistry.DUSTS)
         var dusts = tag(DustTags.Items.MAGICAL_DUST_ITEMS);

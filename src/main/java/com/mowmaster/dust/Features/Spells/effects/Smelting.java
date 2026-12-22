@@ -54,7 +54,7 @@ public final class Smelting
         ItemStack result = output(cast, recipe.get(), held, count);
         held.shrink(count);
         if (target instanceof Player player) {
-            if (!player.getInventory().add(result)) player.drop(result, false);
+            com.mowmaster.mowlib.storage.StorageInteractions.giveToPlayer(player, result);
         } else {
             target.spawnAtLocation(level, result);
         }

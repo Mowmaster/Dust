@@ -106,6 +106,7 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
         dropSelf(DustBlockRegistry.GIANT_PYLON.get());
         dropSelf(DustBlockRegistry.DAMAGE_PYLON.get());
         dropSelf(DustBlockRegistry.EXPERIENCED_PYLON.get());
+        dropSelf(DustBlockRegistry.PREVENTION_PYLON.get());
 
         // The elemental flowers (the Windwheel Aster among them): themselves, however they're broken; their pots give the
         // pot and the flower

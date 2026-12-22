@@ -126,6 +126,10 @@ public class DustItemRegistry
     // Research (Features/Research): your own notes, and a read-only copy of someone's notes
     public static final DeferredItem<Item> RESEARCH_NOTES = DUSTITEMS.registerItem("research_notes",
             properties -> new ResearchBookItem(properties.stacksTo(1), false));
+    // Enchantment Research Tome: takes one enchantment off an item in an anvil; read with Research Notes it researches
+    // that enchantment (Features/Research/EnchantmentTomeItem)
+    public static final DeferredItem<Item> ENCHANTMENT_RESEARCH_TOME = DUSTITEMS.registerItem("enchantment_research_tome",
+            com.mowmaster.dust.Features.Research.EnchantmentTomeItem::new, properties -> properties.stacksTo(16));
     public static final DeferredItem<Item> SHARED_RESEARCH_GUIDE = DUSTITEMS.registerItem("shared_research_guide",
             properties -> new ResearchBookItem(properties.stacksTo(1), true));
 

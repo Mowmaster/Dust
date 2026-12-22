@@ -52,6 +52,7 @@ public class DustProviderModel extends ModelProvider {
         itemModels.generateFlatItem(DustItemRegistry.SPELL_WAND_FIRE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(DustItemRegistry.SPELL_WAND_ICE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(DustItemRegistry.JAR_LABEL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(DustItemRegistry.ENCHANTMENT_RESEARCH_TOME.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(DustItemRegistry.SPELL_WAND_EARTH.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(DustItemRegistry.ANCIENT_INK.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(DustItemRegistry.ANCIENT_TABLET.get(), ModelTemplates.FLAT_ITEM);
@@ -457,8 +458,16 @@ public class DustProviderModel extends ModelProvider {
     {
         Identifier jar = Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/station/dust_jar");
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.DUST_JAR.get(), BlockModelGenerators.plainVariant(jar)));
-        blockModels.itemModelOutput.accept(DustBlockRegistry.DUST_JAR.asItem(), ItemModelUtils.tintedModel(jar,
-                new Constant(-1), new com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint()));
+        // The item shows how full it is: block/element_jar/element_jar_<tenths> (hand-made; 0 is empty), picked by
+        // dust:jar_fill (Client/DustJarFillProperty), the dust and lid in its element's colour
+        List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> fills = new java.util.ArrayList<>();
+        for (int tenths = 1; tenths <= 10; tenths++) {
+            fills.add(ItemModelUtils.override(ItemModelUtils.tintedModel(Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/element_jar/element_jar_" + tenths),
+                    new Constant(-1), new com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint()), tenths));
+        }
+        blockModels.itemModelOutput.accept(DustBlockRegistry.DUST_JAR.asItem(), ItemModelUtils.rangeSelect(new com.mowmaster.dust.Features.DustStorage.Client.DustJarFillProperty(),
+                ItemModelUtils.tintedModel(Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/element_jar/element_jar_0"),
+                        new Constant(-1), new com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint()), fills));
 
         // The Void Pot and Abyssal Pot: 1.12 Dust's pot (block/void_pot.json; abyssal_pot.json swaps its texture)
         for (var pot : List.of(DustBlockRegistry.VOID_POT, DustBlockRegistry.ABYSSAL_POT)) {
@@ -645,7 +654,8 @@ public class DustProviderModel extends ModelProvider {
         blockModels.itemModelOutput.accept(shapePylon.asItem(), ItemModelUtils.plainModel(pylonModel("shape_pylon")));
 
         for (Block block : List.of(DustBlockRegistry.NEUTRAL_PYLON.get(), DustBlockRegistry.THRIFTY_PYLON.get(),
-                DustBlockRegistry.GIANT_PYLON.get(), DustBlockRegistry.DAMAGE_PYLON.get(), DustBlockRegistry.EXPERIENCED_PYLON.get())) {
+                DustBlockRegistry.GIANT_PYLON.get(), DustBlockRegistry.DAMAGE_PYLON.get(), DustBlockRegistry.EXPERIENCED_PYLON.get(),
+                DustBlockRegistry.PREVENTION_PYLON.get())) {
             // A spell break has its own two models (unpowered: broken, powered: connected) whatever its links and nodes
             blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
                     PropertyDispatch.initial(PylonBlock.PARENT, PylonBlock.LINKS, PylonBlock.NODES, PylonBlock.BREAK).generate((parent, links, nodes, spellBreak) ->
