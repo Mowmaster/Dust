@@ -1,15 +1,181 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "dust:block/station/dust_jar",
-    "tints": [
+    "type": "minecraft:range_dispatch",
+    "entries": [
       {
-        "type": "minecraft:constant",
-        "value": -1
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_1",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 1.0
       },
       {
-        "type": "dust:dust_jar"
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_2",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 2.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_3",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 3.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_4",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 4.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_5",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 5.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_6",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 6.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_7",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 7.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_8",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 8.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_9",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 9.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dust:block/element_jar/element_jar_10",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "dust:dust_jar"
+            }
+          ]
+        },
+        "threshold": 10.0
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "dust:block/element_jar/element_jar_0",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "dust:dust_jar"
+        }
+      ]
+    },
+    "property": "dust:jar_fill"
   }
 }

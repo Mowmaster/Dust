@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "dust:ancient_ink"
+  ],
+  "result": {
+    "id": "dust:enchantment_research_tome"
+  }
+}

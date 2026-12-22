@@ -1,0 +1,31 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 10,
+      "element": "dust:stone"
+    },
+    {
+      "amount": 10,
+      "element": "dust:damage"
+    }
+  ],
+  "research": {
+    "entry": "dust:unlock_prevention_pylon",
+    "tab": "dust:research"
+  },
+  "result": {
+    "id": "dust:prevention_pylon"
+  },
+  "shaped": {
+    "key": {
+      "A": "dust:alchemical_soot",
+      "S": "minecraft:stone"
+    },
+    "pattern": [
+      "SAS",
+      " S ",
+      "SSS"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-Minecraft 26.3 (NeoForge 26.3.0.94, the main version) and 26.1.2 (NeoForge 26.1.2.122), built from one set of sources with Stonecutter; Java 25.
+Minecraft 26.3 (NeoForge 26.3.0.119, the main version) and 26.1.2 (NeoForge 26.1.2.122), built from one set of sources with Stonecutter; Java 25.
 
 ## MowLib (shared library)
 - This mod depends on MowLib (mod id `mowlib`, package `com.mowmaster.mowlib`), bundled with Jar-in-Jar from
