@@ -242,6 +242,7 @@ public class DustClient {
         event.register(com.mowmaster.dust.Features.Golems.GolemContentsPayload.Contents.TYPE, com.mowmaster.dust.Features.Golems.Client.GolemHud::onContents);
         event.register(ObservationPayloads.Discovered.TYPE, ObservationClient::onDiscovered);
         event.register(ObservationPayloads.Noted.TYPE, ObservationClient::onNoted);
+        event.register(com.mowmaster.dust.Features.VoidPots.TrashSlot.Trashed.TYPE, com.mowmaster.dust.Features.VoidPots.Client.TrashSlotClient::onTrashed);
         event.register(com.mowmaster.dust.Features.DustStorage.DustStream.TYPE, com.mowmaster.dust.Features.DustStorage.Client.DustStreams::onStream);
         event.register(com.mowmaster.dust.Features.DustStorage.DustTubeFlow.TYPE, com.mowmaster.dust.Features.DustStorage.Client.DustTubeFlows::onFlow);
         event.register(com.mowmaster.dust.Features.Machines.LeftClickSync.StopMining.TYPE, com.mowmaster.dust.Features.Machines.Client.LeftClickSyncClient::onStopMining);
