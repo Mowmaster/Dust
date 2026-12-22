@@ -31,8 +31,11 @@ public class ResearchBookScreen extends Screen
     private int top;
     private @Nullable MultiLineEditBox notesBox;
     private @Nullable EditBox searchBox;
-    private static final int SEARCH_W = 120;
+    // The search box's height; its width fits the hint text in the player's language (an edit box keeps 4 pixels of
+    // padding each side and a 1-pixel border), never narrower than SEARCH_MIN_W or wider than the book
     private static final int SEARCH_H = 14;
+    private static final int SEARCH_MIN_W = 80;
+    private static final int SEARCH_PADDING = 12;
     // Show the character count once this close to the limit
     private static final int COUNT_FROM = 20;
 
@@ -61,9 +64,10 @@ public class ResearchBookScreen extends Screen
         left = (this.width - ResearchBook.WIDTH) / 2;
         top = (this.height - ResearchBook.TOTAL_HEIGHT) / 2;
         // Centred over the tabs (kept on the screen if the book reaches its top)
-        searchBox = new EditBox(this.font, left + (ResearchBook.WIDTH - SEARCH_W) / 2, Math.max(2, top - SEARCH_H - 2), SEARCH_W, SEARCH_H,
-                Component.translatable("research.dust.search.hint"));
-        searchBox.setHint(Component.translatable("research.dust.search.hint"));
+        Component hint = Component.translatable("research.dust.search.hint");
+        int searchWidth = Math.clamp(this.font.width(hint) + SEARCH_PADDING, SEARCH_MIN_W, ResearchBook.WIDTH);
+        searchBox = new EditBox(this.font, left + (ResearchBook.WIDTH - searchWidth) / 2, Math.max(2, top - SEARCH_H - 2), searchWidth, SEARCH_H, hint);
+        searchBox.setHint(hint);
         searchBox.setMaxLength(50);
         searchBox.setValue(ResearchBook.search);
         searchBox.setResponder(text -> {

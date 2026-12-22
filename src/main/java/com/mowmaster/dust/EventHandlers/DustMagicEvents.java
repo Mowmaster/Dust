@@ -58,6 +58,7 @@ public class DustMagicEvents {
         // The Void Sack's trash slot (Features/VoidPots/TrashSlot)
         registrar.playToServer(com.mowmaster.dust.Features.VoidPots.TrashSlot.Use.TYPE, com.mowmaster.dust.Features.VoidPots.TrashSlot.Use.STREAM_CODEC,
                 com.mowmaster.dust.Features.VoidPots.TrashSlot.Use::handle);
+        registrar.playToClient(com.mowmaster.dust.Features.VoidPots.TrashSlot.Trashed.TYPE, com.mowmaster.dust.Features.VoidPots.TrashSlot.Trashed.STREAM_CODEC);
         // Work Golems: the golem panel's question (its answer's handler is client-only: DustClient)
         registrar.playToServer(com.mowmaster.dust.Features.Golems.GolemContentsPayload.Request.TYPE,
                 com.mowmaster.dust.Features.Golems.GolemContentsPayload.Request.STREAM_CODEC, com.mowmaster.dust.Features.Golems.GolemContentsPayload.Request::handle);
