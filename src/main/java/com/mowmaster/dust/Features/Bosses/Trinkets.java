@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.function.Predicate;
 
-// What the Archon trinkets (TrinketItem) do while carried anywhere in a player's inventory. PlayerMagicHelper asks for
+// What the Archon trinkets (TrinketItem) do while carried anywhere in a player's inventory (or worn in a Curios slot). PlayerMagicHelper asks for
 // the power, cost and regeneration; SpellCasting for a free cast.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class Trinkets
@@ -25,7 +25,9 @@ public final class Trinkets
 
     private static boolean carries(Player player, Predicate<TrinketItem> which)
     {
-        return player.getInventory().contains(stack -> stack.getItem() instanceof TrinketItem trinket && which.test(trinket));
+        Predicate<net.minecraft.world.item.ItemStack> test = stack -> stack.getItem() instanceof TrinketItem trinket && which.test(trinket);
+        // In the inventory, or worn in a Curios slot (Compat/Curios)
+        return player.getInventory().contains(test) || com.mowmaster.dust.Compat.Curios.CuriosCompat.wears(player, test);
     }
 
     public static boolean has(Player player, TrinketItem.Kind kind)

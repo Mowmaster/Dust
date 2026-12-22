@@ -17,11 +17,18 @@ import java.util.List;
 import java.util.Map;
 
 // The row of element icons under an item's name, once the player has worked out everything it's made of: each
-// element's icon in its colour and how many times it's listed ("Water 1, Creature 1, Protection 1" for blue wool).
+// element's icon in its colour and how many times it's listed. Compact: just the icons and counts on one line;
+// detailed (Shift held): a line each, with the element's name too.
 // A TooltipComponent is the data; Client/ClientElementTooltip draws it (registered in DustClient).
-public record ElementTooltip(List<Entry> entries) implements TooltipComponent
+public record ElementTooltip(List<Entry> entries, boolean detailed) implements TooltipComponent
 {
     public record Entry(DustElement element, int count) {}
+
+    // The same, drawn the other way
+    public ElementTooltip withDetail(boolean detail)
+    {
+        return new ElementTooltip(entries, detail);
+    }
 
     // The tooltip for this item, or null if this player hasn't fully worked it out: they've researched it, found every
     // element it's made of (on the Elemental Examiner, or in compounds a machine broke out of it), and discovered each
@@ -43,6 +50,6 @@ public record ElementTooltip(List<Entry> entries) implements TooltipComponent
             if (!Research.get(player).has(new ResearchEntry(ResearchTabs.ELEMENTS, element.getKey().id()))) return null;
             entries.add(new Entry(element.getKey(), element.getValue()));
         }
-        return new ElementTooltip(entries);
+        return new ElementTooltip(entries, false);
     }
 }

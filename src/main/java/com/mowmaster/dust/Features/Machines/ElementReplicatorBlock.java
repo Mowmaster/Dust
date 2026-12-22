@@ -114,6 +114,19 @@ public class ElementReplicatorBlock extends StationBlock implements IColorableBl
         return tryDyeBlock(stack, state, level, pos, player, hit);
     }
 
+    // A comparator against it: 15 while the jars nearby are short of dust for the batch asked for, otherwise 0
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state)
+    {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction direction)
+    {
+        return level.getBlockEntity(pos) instanceof ElementReplicatorBlockEntity replicator && replicator.isShort() ? 15 : 0;
+    }
+
     // An empty hand: what a copy takes. (Holding something it didn't take, the click is left to that item: a block is
     // placed against it as usual.)
     @Override

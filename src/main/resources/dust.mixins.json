@@ -17,7 +17,8 @@
   ],
   "client": [
     "client.CachedFontProviderMixin",
-    "client.LivingEntityRendererGhostMixin"
+    "client.LivingEntityRendererGhostMixin",
+    "client.AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

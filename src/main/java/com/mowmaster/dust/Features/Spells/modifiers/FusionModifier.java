@@ -47,6 +47,20 @@ public class FusionModifier implements SpellModifier
         return this;
     }
 
+    // Numbers this fusion never reads (Smelt: Duration): their cards don't come up for it
+    private final java.util.Set<com.mowmaster.dust.Features.Spells.api.SpellStat> ignored = java.util.EnumSet.noneOf(com.mowmaster.dust.Features.Spells.api.SpellStat.class);
+
+    public FusionModifier ignores(com.mowmaster.dust.Features.Spells.api.SpellStat... stats)
+    {
+        ignored.addAll(java.util.List.of(stats));
+        return this;
+    }
+
+    public java.util.Set<com.mowmaster.dust.Features.Spells.api.SpellStat> ignored()
+    {
+        return ignored;
+    }
+
     public FusionModifier self(BasicEffect.SelfPart part) { this.self = part; return this; }
     public FusionModifier block(BasicEffect.BlockPart part) { this.block = part; return this; }
     public FusionModifier entity(BasicEffect.EntityPart part) { this.entity = part; return this; }

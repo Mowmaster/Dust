@@ -369,7 +369,8 @@ public final class SpellRegistries
     // Tool fusion's harvest (both use it as Fortune)
     public static boolean luckMatters(com.mowmaster.dust.Features.Spells.api.ModifierContext context)
     {
-        return context.countInTree(id("fusion_fracture_earth")) > 0 || context.countInTree(id("fusion_plants_tool")) > 0;
+        return context.countInTree(id("fusion_fracture_earth")) > 0 || context.countInTree(id("fusion_plants_tool")) > 0
+                || context.countInTree(id("fusion_fire_energy")) > 0;
     }
 
     // Prevent Block Action / Prevent Attack Action (Touch, Projectile; from level 10; one use, and only one of the two
@@ -381,12 +382,23 @@ public final class SpellRegistries
     // PylonConfig.BRANCH_EVERY levels (SpellDeck.addDueBranches).
     public static final DeferredHolder<SpellModifier, SpellModifier> SPELL_BRANCH = modifier("spell_branch",
             () -> LeveledModifier.marker().oneLevel());
+    // The Prevent cards only come on a Prevention Pylon (PylonType.PREVENTION), never from the deck or pool (SpellDeck
+    // leaves them out), and cost no dust
     public static final DeferredHolder<SpellModifier, SpellModifier> PREVENT_BLOCK = modifier("prevent_block",
-            () -> LeveledModifier.marker().shapes(id("touch"), id("projectile")).unlock(10).oneLevel().onlyOne()
+            () -> LeveledModifier.marker().shapes(id("touch"), id("projectile")).oneLevel().onlyOne().extraCost(0)
                     .requires(context -> context.countInTree(id("prevent_block")) == 0 && context.countInTree(id("prevent_attack")) == 0));
     public static final DeferredHolder<SpellModifier, SpellModifier> PREVENT_ATTACK = modifier("prevent_attack",
-            () -> LeveledModifier.marker().shapes(id("touch"), id("projectile")).unlock(10).oneLevel().onlyOne()
+            () -> LeveledModifier.marker().shapes(id("touch"), id("projectile")).oneLevel().onlyOne().extraCost(0)
                     .requires(context -> context.countInTree(id("prevent_block")) == 0 && context.countInTree(id("prevent_attack")) == 0));
+
+    // The Prevent card a Prevention Pylon takes on a line of this shape: Touch spares creatures (it works blocks),
+    // anything else spares blocks (a bolt is for creatures); null for a shape that takes neither (Self)
+    public static @org.jspecify.annotations.Nullable Identifier preventFor(@org.jspecify.annotations.Nullable Identifier shape)
+    {
+        if (TOUCH.getId().equals(shape)) return PREVENT_ATTACK.getId();
+        if (PROJECTILE.getId().equals(shape)) return PREVENT_BLOCK.getId();
+        return null;
+    }
 
     // Whether a modifier is one of the two Prevent cards
     public static boolean isPrevent(@org.jspecify.annotations.Nullable Identifier modifier)
@@ -480,6 +492,17 @@ public final class SpellRegistries
                     .block(com.mowmaster.dust.Features.Spells.effects.TimeWarpBlocks::block)
                     .entity(com.mowmaster.dust.Features.Spells.effects.TimeWarp::entity)
                     .types(EffectType.DOT, EffectType.DOT, EffectType.DOT));
+
+    // Fire + Energy: Smelt (effects/Smelting). Self: the held stack; a block: the block itself, or if it doesn't smelt the
+    // dropped items there; a dropped item it hits. 1 item a cast, 4 more a Potency level; Area reaches further for
+    // dropped items; Luck: extra results and experience. Duration does nothing on it (not drawn).
+    public static final DeferredHolder<SpellModifier, SpellModifier> FUSION_FIRE_ENERGY = MODIFIERS.register("fusion_fire_energy",
+            () -> new FusionModifier(DustElements.FIRE, DustElements.ENERGY)
+                    .self(com.mowmaster.dust.Features.Spells.effects.Smelting::self)
+                    .block(com.mowmaster.dust.Features.Spells.effects.Smelting::block)
+                    .entity(com.mowmaster.dust.Features.Spells.effects.Smelting::entity)
+                    .types(EffectType.INSTANT, EffectType.INSTANT, EffectType.INSTANT)
+                    .ignores(SpellStat.DURATION));
 
     // ---- the elements' effects (the rest come in later steps; until then an element does nothing) ----
     public static final DeferredHolder<ElementEffect, ElementEffect> FIRE = ELEMENT_EFFECTS.register(DustElements.FIRE.id().getPath(), FireEffect::new);

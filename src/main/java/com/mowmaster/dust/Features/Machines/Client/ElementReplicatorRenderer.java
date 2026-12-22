@@ -43,10 +43,15 @@ public class ElementReplicatorRenderer implements BlockEntityRenderer<ElementRep
     private static final AABB FLAT_ITEM = new AABB(-0.25, -0.125, -0.03125, 0.25, 0.375, 0.03125);
 
     private final ItemModelResolver itemModelResolver;
+    // For the floating label (MowLib's ghost labels: text facing the camera)
+    private final com.mowmaster.mowlib.client.GhostItemRenderer labels;
+    // Where the label floats: over the top sigil, clear of a copy standing there (blocks, from the block's corner)
+    private static final Vec3 LABEL_AT = new Vec3(0.5, (TOP_SIGIL.y + ITEM_HEIGHT) / 16 + 0.35, 0.5);
 
     public ElementReplicatorRenderer(BlockEntityRendererProvider.Context context)
     {
         this.itemModelResolver = context.itemModelResolver();
+        this.labels = new com.mowmaster.mowlib.client.GhostItemRenderer(context.itemModelResolver(), context.font());
     }
 
     public static class State extends BlockEntityRenderState
@@ -61,6 +66,9 @@ public class ElementReplicatorRenderer implements BlockEntityRenderer<ElementRep
         float scanLift;
         float printed;
         boolean printing;
+        // While the jars nearby are short of dust for the batch asked for (and it isn't running): the batch's cost,
+        // [icon]amount each, red where they're short
+        net.minecraft.network.chat.@Nullable Component shortLabel;
     }
 
     @Override
@@ -83,11 +91,31 @@ public class ElementReplicatorRenderer implements BlockEntityRenderer<ElementRep
         ItemStack copy = state.printing ? replicator.getCopy() : replicator.getOutput();
         itemModelResolver.updateForTopItem(state.template, replicator.getTemplate(), ItemDisplayContext.GROUND, replicator.getLevel(), null, 0);
         itemModelResolver.updateForTopItem(state.copy, copy, ItemDisplayContext.GROUND, replicator.getLevel(), null, 1);
+        state.shortLabel = null;
+        if (replicator.isShort() && state.progress < 0) {
+            int batch = replicator.shownBatch();
+            net.minecraft.network.chat.MutableComponent label = net.minecraft.network.chat.Component.empty();
+            if (batch > 1) label.append("x" + batch + "  ");
+            boolean first = true;
+            for (var need : ElementReplicatorBlockEntity.cost(replicator.getTemplate(), batch).entrySet()) {
+                if (!first) label.append("  ");
+                first = false;
+                label.append(com.mowmaster.dust.Features.DustComposition.ElementNames.compact(need.getKey(), need.getValue())
+                        .withStyle(replicator.lacking().contains(need.getKey()) ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.WHITE));
+            }
+            state.shortLabel = label;
+        }
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera)
     {
+        if (state.shortLabel != null) {
+            poseStack.pushPose();
+            poseStack.translate(LABEL_AT.x, LABEL_AT.y, LABEL_AT.z);
+            labels.submitLabel(state.shortLabel, 0F, poseStack, submitNodeCollector, camera);
+            poseStack.popPose();
+        }
         float turn = (state.time * TURN_SPEED) % 360F;
         standing(state.template, BOTTOM_SIGIL, state.facing, turn, 1F, state.lightCoords, poseStack, submitNodeCollector);
         if (state.progress >= 0 && !state.printing) {

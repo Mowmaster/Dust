@@ -36,6 +36,12 @@ public final class ElementNames
         return Component.object(new AtlasSprite(AtlasIds.GUI, element.icon())).withColor(0xFFFFFF);
     }
 
+    // [icon]40: an element and an amount, compact (tooltips, the Element Crafter, the Replicator)
+    public static MutableComponent compact(DustElement element, int amount)
+    {
+        return Component.empty().append(icon(element)).append(String.valueOf(amount));
+    }
+
     // [icon] Name, or the ancient name
     public static MutableComponent named(DustElement element, boolean known)
     {

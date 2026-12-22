@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 //                 2 fewer (down to 1-3) each time one is broken and replaced at the same spot
 //   DAMAGE / GIANT / THRIFTY / EXPERIENCED   a modifier of their category if the deck has one, otherwise any; locking
 //                 adds another of the category to the deck. 3-5 nodes (Experienced 1-3), 1 fewer each reroll (down to 1)
+//   PREVENTION    nothing from the deck: the Prevent card for the spell's shape (no nodes)
 // minNodes / maxNodes: the range; step: how much a reroll at the spot takes off; floorMin / floorMax: how low they go.
 public enum PylonType
 {
@@ -17,7 +18,11 @@ public enum PylonType
     DAMAGE("damage", ModifierCategory.DAMAGE, 3, 5, 1, 1, 1),
     GIANT("giant", ModifierCategory.GIANT, 3, 5, 1, 1, 1),
     THRIFTY("thrifty", ModifierCategory.THRIFTY, 3, 5, 1, 1, 1),
-    EXPERIENCED("experienced", ModifierCategory.EXPERIENCED, 1, 3, 1, 1, 1);
+    EXPERIENCED("experienced", ModifierCategory.EXPERIENCED, 1, 3, 1, 1, 1),
+    // The Prevention Pylon (orange): always the Prevent card the spell's shape calls for (Projectile: Prevent Block
+    // Action; Touch: Prevent Attack Action; right-click it to swap while it's unlocked). It takes a level like any
+    // pylon, but no upgrade nodes, and the card costs no dust.
+    PREVENTION("prevention", null, 0, 0, 0, 0, 0);
 
     private final String name;
     private final @Nullable ModifierCategory category;

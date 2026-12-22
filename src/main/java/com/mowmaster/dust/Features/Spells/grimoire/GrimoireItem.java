@@ -270,6 +270,8 @@ public class GrimoireItem extends Item implements IPagedStorageItem, com.mowmast
         for (ItemStack stack : player.getInventory()) {
             if (stack.getItem() instanceof GrimoireItem) return stack;
         }
+        // Worn on a Curios belt
+        for (ItemStack stack : com.mowmaster.dust.Compat.Curios.CuriosCompat.equipped(player, stack -> stack.getItem() instanceof GrimoireItem)) return stack;
         return ItemStack.EMPTY;
     }
 }

@@ -160,6 +160,11 @@ public final class StationRendering
             corner(buffer, pose, bx, ay, bz, 0, h, color, light, 1, 0, 0);
             corner(buffer, pose, bx, ay, az, d, h, color, light, 1, 0, 0);
             corner(buffer, pose, bx, by, az, d, 0, color, light, 1, 0, 0);
+            // bottom (down): seen from below through glass (a jar's dust)
+            corner(buffer, pose, ax, ay, az, 0, 0, color, light, 0, -1, 0);
+            corner(buffer, pose, bx, ay, az, w, 0, color, light, 0, -1, 0);
+            corner(buffer, pose, bx, ay, bz, w, d, color, light, 0, -1, 0);
+            corner(buffer, pose, ax, ay, bz, 0, d, color, light, 0, -1, 0);
         });
         poseStack.popPose();
     }

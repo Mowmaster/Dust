@@ -262,12 +262,12 @@ public class DustCentrifugeBlockEntity extends CBSyncedBlockEntity implements ID
         switch (phase) {
             case FILLING -> {
                 if (input == null) line.append(Component.translatable("dust.centrifuge.empty"));
-                else line.append(Component.translatable("dust.centrifuge.filling", amount, CAPACITY)).append(" ").append(ElementNames.forViewer(input, player));
+                else line.append(Component.translatable("dust.centrifuge.filling", amount, CAPACITY, ElementNames.icon(input)));
             }
             case DRAINING -> {
                 line.append(Component.translatable("dust.centrifuge.draining"));
-                if (first != null) line.append(" " + firstLeft + " ").append(ElementNames.forViewer(first, player));
-                if (second != null) line.append(", " + secondLeft + " ").append(ElementNames.forViewer(second, player));
+                if (first != null) line.append(" ").append(ElementNames.compact(first, firstLeft));
+                if (second != null) line.append("  ").append(ElementNames.compact(second, secondLeft));
                 if (level instanceof ServerLevel server && ((first != null && firstLeft > 0 && !DustChutes.anyFor(server, worldPosition, first))
                         || (second != null && secondLeft > 0 && !DustChutes.anyFor(server, worldPosition, second)))) {
                     line.append(" | ").append(Component.translatable("dust.centrifuge.needs_chute"));

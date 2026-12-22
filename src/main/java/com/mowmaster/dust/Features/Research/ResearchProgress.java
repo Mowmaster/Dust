@@ -56,6 +56,7 @@ public final class ResearchProgress
     public static final ResearchUnlocks.Unlock EXPERIENCED_PYLON = machine("experienced_pylon", DustBlockRegistry.EXPERIENCED_PYLON);
     public static final ResearchUnlocks.Unlock THRIFTY_PYLON = machine("thrifty_pylon", DustBlockRegistry.THRIFTY_PYLON);
     public static final ResearchUnlocks.Unlock GIANT_PYLON = machine("giant_pylon", DustBlockRegistry.GIANT_PYLON);
+    public static final ResearchUnlocks.Unlock PREVENTION_PYLON = machine("prevention_pylon", DustBlockRegistry.PREVENTION_PYLON);
     public static final ResearchUnlocks.Unlock GOLEM_CORE = machine("golem_core", () -> com.mowmaster.dust.Features.Golems.Golems.CORE.get());
     public static final ResearchUnlocks.Unlock GOLEMS = machine("golems",
             () -> com.mowmaster.dust.Features.Golems.Golems.ITEMS.get(com.mowmaster.dust.Features.Golems.GolemMaterial.WOOD).get());
@@ -94,7 +95,7 @@ public final class ResearchProgress
         } else if (item instanceof com.mowmaster.dust.Features.Golems.GolemItem) {
             grant(serverPlayer, GOLEM_ACCESSORIES);
         } else if (item == DustBlockRegistry.NEUTRAL_PYLON.get().asItem()) {
-            for (ResearchUnlocks.Unlock unlock : List.of(DAMAGE_PYLON, EXPERIENCED_PYLON, THRIFTY_PYLON, GIANT_PYLON)) grant(serverPlayer, unlock);
+            for (ResearchUnlocks.Unlock unlock : List.of(DAMAGE_PYLON, EXPERIENCED_PYLON, THRIFTY_PYLON, GIANT_PYLON, PREVENTION_PYLON)) grant(serverPlayer, unlock);
         }
     }
 

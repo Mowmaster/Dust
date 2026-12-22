@@ -355,8 +355,8 @@ public class DustMixerBlockEntity extends CBSyncedBlockEntity implements IDustHo
             case DUMPING -> Component.translatable("dust.mixer.dumping");
             default -> Component.translatable("dust.mixer.moving");
         });
-        if (first != null) line.append(" | " + firstAmount + " ").append(ElementNames.forViewer(first, player));
-        if (second != null) line.append(", " + secondAmount + " ").append(ElementNames.forViewer(second, player));
+        if (first != null) line.append(" | ").append(ElementNames.compact(first, firstAmount));
+        if (second != null) line.append("  ").append(ElementNames.compact(second, secondAmount));
         return line;
     }
 

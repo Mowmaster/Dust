@@ -212,7 +212,7 @@ public final class ResearchBook
         if (research.biomes().size() >= 2) pages.add(new NotesPage(Kind.WHERE_FOUND, List.of(), List.of()));
         if (entry.group().size() > 1) pages.add(new NotesPage(Kind.FAMILY, List.of(), List.of()));
         addRecipePages(pages, Kind.CRAFTED_FROM, craftedFrom(entry, research));
-        addRecipePages(pages, Kind.CRAFTED_INTO, research.usedIn());
+        addRecipePages(pages, Kind.CRAFTED_INTO, withTags(research.usedIn()));
         if (research.maxHealth() > 0 || !research.breeding().isEmpty() || !research.madeFrom().isEmpty()
                 || !research.makes().isEmpty() || !research.modifiers().isEmpty()
                 || research.saturation() >= 0 || !research.foodEffects().isEmpty()
@@ -238,9 +238,11 @@ public final class ResearchBook
 
     // "Crafted from": the recipes seen making it, then every crafting table / Element Crafter recipe for it
     // (RecipeCatalog) not already among them. Blocks, items and the Research tab's discoveries (their item's recipe).
+    // A recipe seen made with particular items (oak planks) that a recipe taking a tag (any planks) covers is shown as
+    // that one recipe, once.
     private static List<RecipeRecord> craftedFrom(ResearchEntry entry, EntryResearch research)
     {
-        List<RecipeRecord> all = new ArrayList<>(research.madeBy());
+        List<RecipeRecord> all = withTags(research.madeBy());
         if (entry.tab() == ResearchTabs.BLOCKS || entry.tab() == ResearchTabs.ITEMS || entry.tab() == ResearchTabs.RESEARCH) {
             ItemStack icon = entry.icon();
             if (!icon.isEmpty()) {
@@ -250,6 +252,25 @@ public final class ResearchBook
             }
         }
         return all;
+    }
+
+    // Recipes seen being made, each swapped for the tagged recipe that covers it (RecipeRecord.covers: the catalog's
+    // recipe for the same result), and listed once
+    private static List<RecipeRecord> withTags(List<RecipeRecord> seen)
+    {
+        List<RecipeRecord> out = new ArrayList<>();
+        for (RecipeRecord recipe : seen) {
+            RecipeRecord shown = recipe;
+            for (RecipeRecord known : com.mowmaster.dust.Features.Research.RecipeCatalog.recipesFor(recipe.output())) {
+                if (known.hasTags() && known.covers(recipe)) {
+                    shown = known;
+                    break;
+                }
+            }
+            RecipeRecord adding = shown;
+            if (out.stream().noneMatch(listed -> listed.sameAs(adding))) out.add(adding);
+        }
+        return out;
     }
 
     // Splits recipes over as many pages as it takes: each recipe is as tall as its ingredient grid
@@ -360,6 +381,10 @@ public final class ResearchBook
 
     private static void drawList(GuiGraphicsExtractor graphics, Font font, ResearchData data)
     {
+        if (searching()) {
+            drawSearch(graphics, font, data);
+            return;
+        }
         ResearchTab tab = tab();
         if (tab == ResearchTabs.CODEX) {
             drawCodex(graphics, font);
@@ -387,6 +412,75 @@ public final class ResearchBook
         Paper.inkCentred(graphics, font, count, WIDTH / 2, FOOTER_Y + 2, INK);
         if (listPage > 0) Paper.ink(graphics, font, Component.literal("<"), LEFT_X + 2, FOOTER_Y + 2, INK);
         if (listPage < pages - 1) Paper.ink(graphics, font, Component.literal(">"), RIGHT_X + PAGE_W - 8, FOOTER_Y + 2, INK);
+    }
+
+    // ---- search ----
+    // What's typed in the book screen's search box (ResearchBookScreen). While there's something, the list view shows
+    // every researched entry of every tab whose name holds it (blocks, items, creatures, effects, enchantments,
+    // elements, spell cards...), over both pages; clicking one opens it, and Back comes back to the results. Picking a
+    // tab clears it.
+    static String search = "";
+    private static @Nullable String searchedFor;
+    private static @Nullable ResearchData searchedIn;
+    private static List<ResearchEntry> results = List.of();
+
+    static boolean searching()
+    {
+        return !search.isBlank();
+    }
+
+    // The results, worked out again only when the search or the research changes
+    private static List<ResearchEntry> searchResults(ResearchData data)
+    {
+        String query = search.trim().toLowerCase(java.util.Locale.ROOT);
+        if (query.equals(searchedFor) && data == searchedIn) return results;
+        List<ResearchEntry> found = new ArrayList<>();
+        for (ResearchTab each : ResearchTabs.all()) {
+            if (each == ResearchTabs.CODEX || hidden(each)) continue;
+            for (Identifier id : each.entries()) {
+                ResearchEntry entry = new ResearchEntry(each, id);
+                if (data.has(entry) && entry.name().getString().toLowerCase(java.util.Locale.ROOT).contains(query)) found.add(entry);
+            }
+        }
+        searchedFor = query;
+        searchedIn = data;
+        results = List.copyOf(found);
+        return results;
+    }
+
+    private static void drawSearch(GuiGraphicsExtractor graphics, Font font, ResearchData data)
+    {
+        List<ResearchEntry> found = searchResults(data);
+        int pages = Math.max(1, (found.size() + PER_SPREAD - 1) / PER_SPREAD);
+        listPage = Math.clamp(listPage, 0, pages - 1);
+        drawCentredClipped(graphics, font, Component.translatable("research.dust.search.title", search.trim()), LEFT_X + PAGE_W / 2, PAGE_TOP + 2, PAGE_W - 4, INK);
+        Paper.inkCentred(graphics, font, Component.translatable("research.dust.page", listPage + 1, pages), RIGHT_X + PAGE_W / 2, PAGE_TOP + 2, FADED);
+        if (found.isEmpty()) {
+            drawLines(graphics, font, font.split(Component.translatable("research.dust.search.none"), PAGE_W - 8), LEFT_X + 4, GRID_TOP, FOOTER_Y - 2, FADED);
+        }
+        int start = listPage * PER_SPREAD;
+        for (int i = 0; i < PER_SPREAD && start + i < found.size(); i++) {
+            ResearchEntry entry = found.get(start + i);
+            int[] cell = cellPosition(i);
+            Paper.slot(graphics, cell[0], cell[1]);
+            listIcon(graphics, entry.tab(), entry.id(), cell[0], cell[1], true);
+        }
+        Paper.inkCentred(graphics, font, Component.translatable("research.dust.search.found", found.size()), WIDTH / 2, FOOTER_Y + 2, INK);
+        if (listPage > 0) Paper.ink(graphics, font, Component.literal("<"), LEFT_X + 2, FOOTER_Y + 2, INK);
+        if (listPage < pages - 1) Paper.ink(graphics, font, Component.literal(">"), RIGHT_X + PAGE_W - 8, FOOTER_Y + 2, INK);
+    }
+
+    // The search result under the mouse, or null
+    private static @Nullable ResearchEntry resultAt(ResearchData data, int x, int y)
+    {
+        if (selected != null || !searching()) return null;
+        List<ResearchEntry> found = searchResults(data);
+        int start = listPage * PER_SPREAD;
+        for (int i = 0; i < PER_SPREAD && start + i < found.size(); i++) {
+            int[] cell = cellPosition(i);
+            if (x >= cell[0] && x < cell[0] + CELL && y >= cell[1] && y < cell[1] + CELL) return found.get(start + i);
+        }
+        return null;
     }
 
     // ---- the Codex ----
@@ -609,6 +703,17 @@ public final class ResearchBook
         LINKS.add(new Link(x, y, entry, researched, stack.getHoverName(), false));
     }
 
+    // A slot that takes any of an item tag: a "!" in its top-left corner, and the tag as its tooltip
+    // ("Any of #minecraft:planks") in place of the item's name
+    private static void tagMark(GuiGraphicsExtractor graphics, Font font, Identifier tag, int x, int y)
+    {
+        graphics.text(font, Component.literal("!"), x + 2, y + 1, 0xFFC02020, false);
+        if (LINKS.isEmpty()) return;
+        Link last = LINKS.getLast();
+        LINKS.set(LINKS.size() - 1, new Link(last.x(), last.y(), last.entry(), last.researched(),
+                Component.translatable("research.dust.recipe.any_tag", "#" + tag), last.family()));
+    }
+
     private static void linkedEntry(GuiGraphicsExtractor graphics, ResearchData data, ResearchEntry entry, int x, int y, boolean family)
     {
         boolean researched = data.has(entry);
@@ -640,13 +745,21 @@ public final class ResearchBook
     // Each different ingredient once, with how many times the recipe uses it, in the order they first appear.
     // LinkedHashMap is a HashMap that remembers insertion order; merge(key, 1, Integer::sum) puts 1 for a new key and
     // adds 1 to an existing one. Integer::sum is a method reference: shorthand for the lambda (a, b) -> a + b.
-    private static List<Map.Entry<Identifier, Integer>> ingredients(RecipeRecord recipe)
+    // A slot taking a tag counts with the other slots taking that tag (shown as the item the recipe shows for it).
+    private record Shown(Identifier item, @Nullable Identifier tag, int count) {}
+
+    private static List<Shown> ingredients(RecipeRecord recipe)
     {
-        Map<Identifier, Integer> counts = new LinkedHashMap<>();
-        for (Identifier slot : recipe.slots()) {
-            if (!slot.equals(RecipeRecord.EMPTY)) counts.merge(slot, 1, Integer::sum);
+        Map<String, Shown> counts = new LinkedHashMap<>();
+        for (int i = 0; i < recipe.slots().size(); i++) {
+            Identifier slot = recipe.slots().get(i);
+            if (slot.equals(RecipeRecord.EMPTY)) continue;
+            Identifier tag = recipe.tagAt(i);
+            String key = tag != null ? "#" + tag : slot.toString();
+            Shown before = counts.get(key);
+            counts.put(key, before == null ? new Shown(slot, tag, 1) : new Shown(before.item(), tag, before.count() + 1));
         }
-        return List.copyOf(counts.entrySet());
+        return List.copyOf(counts.values());
     }
 
     private static int recipeHeight(RecipeRecord recipe)
@@ -674,12 +787,13 @@ public final class ResearchBook
     // more than once (4 planks -> crafting table is a single planks icon marked 4). Returns its height.
     private static int drawRecipe(GuiGraphicsExtractor graphics, Font font, ResearchData data, RecipeRecord recipe, int x, int y)
     {
-        List<Map.Entry<Identifier, Integer>> ingredients = ingredients(recipe);
+        List<Shown> ingredients = ingredients(recipe);
         for (int i = 0; i < ingredients.size(); i++) {
             int cx = x + (i % INGREDIENT_COLS) * CELL;
             int cy = y + (i / INGREDIENT_COLS) * CELL;
-            Map.Entry<Identifier, Integer> ingredient = ingredients.get(i);
-            linkedItem(graphics, font, data, ingredient.getKey(), ingredient.getValue(), cx, cy);
+            Shown ingredient = ingredients.get(i);
+            linkedItem(graphics, font, data, ingredient.item(), ingredient.count(), cx, cy);
+            if (ingredient.tag() != null) tagMark(graphics, font, ingredient.tag(), cx, cy);
         }
         List<FormattedCharSequence> costs = costLines(recipe);
         int height = recipeHeight(recipe);
@@ -1045,10 +1159,28 @@ public final class ResearchBook
     // Only the material's own elements are listed (readings of anything deeper, noted by older versions, are skipped).
     private static void drawDust(GuiGraphicsExtractor graphics, Font font, ResearchData data, ResearchEntry entry, EntryResearch.Dust dust)
     {
-        DustComposition madeOf = DustCompositions.of(entry.icon());
         int x = RIGHT_X + 4;
         int y = NOTES_TOP;
         int bottom = FOOTER_Y - 2;
+        // An enchantment: what one level of it holds, once read from an Enchantment Research Tome
+        if (entry.tab() == ResearchTabs.EFFECTS && EffectResearchTab.isEnchantment(entry.id())) {
+            if (!dust.anyMeasured()) {
+                drawLines(graphics, font, font.split(Component.translatable("research.dust.research.enchantment_unknown"), PAGE_W - 8), x, y, bottom, INK);
+                return;
+            }
+            Paper.ink(graphics, font, Component.translatable("research.dust.research.per_level"), x, y, INK);
+            y += font.lineHeight + 2;
+            for (Map.Entry<DustElement, Integer> held : dust.measured().entrySet()) {
+                if (y + 10 > bottom) break;
+                DustElement element = held.getKey();
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, element.icon(), x + 1, y - 1, 10, 10, 0xFFFFFFFF);
+                Paper.ink(graphics, font, Component.translatable("research.dust.research.amount",
+                        com.mowmaster.dust.Features.DustComposition.ElementNames.forClient(element), held.getValue()), x + 14, y, INK);
+                y += 11;
+            }
+            return;
+        }
+        DustComposition madeOf = DustCompositions.of(entry.icon());
         // Only elements that are there (0% isn't noted; older notes may still have some, so they're skipped too) and
         // that the player has discovered
         List<Map.Entry<DustElement, Integer>> shown = dust.measured().entrySet().stream()
@@ -1221,7 +1353,7 @@ public final class ResearchBook
     // The list group under the mouse, or null
     private static @Nullable List<Identifier> groupAt(int x, int y)
     {
-        if (selected != null) return null;
+        if (selected != null || searching()) return null;
         List<List<Identifier>> groups = tab().groups();
         int start = listPage * PER_SPREAD;
         for (int i = 0; i < PER_SPREAD && start + i < groups.size(); i++) {
@@ -1236,6 +1368,8 @@ public final class ResearchBook
     {
         ResearchTab hoveredTab = tabAt(x, y);
         if (hoveredTab != null) return hoveredTab.title();
+        ResearchEntry result = resultAt(data, x, y);
+        if (result != null) return result.name();
         List<Identifier> group = groupAt(x, y);
         if (group != null) {
             Identifier shown = data.firstResearched(tab(), group);
@@ -1283,6 +1417,7 @@ public final class ResearchBook
             tab = clickedTab;
             listPage = 0;
             selected = null;
+            search = "";
             return true;
         }
 
@@ -1290,6 +1425,13 @@ public final class ResearchBook
         if (selected == null) {
             if (footer && x >= LEFT_X && x < LEFT_X + 16) { listPage--; return true; }
             if (footer && x >= RIGHT_X + PAGE_W - 16 && x < RIGHT_X + PAGE_W) { listPage++; return true; }
+            ResearchEntry result = resultAt(data, x, y);
+            if (result != null) {
+                tab = result.tab();
+                selected = result;
+                notesPage = 0;
+                return true;
+            }
             List<Identifier> group = groupAt(x, y);
             Identifier open = group == null ? null : data.firstResearched(tab(), group);
             // Not researched: open it to its recipes if it has some anyone can make

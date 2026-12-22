@@ -23,7 +23,8 @@ import java.util.function.Consumer;
 
 // Research Notes (shared = false): your own research, recorded while it's anywhere in your inventory.
 // Shared Research Guide (shared = true): a read-only copy of someone's research (dust:research_snapshot), made by
-// crafting Research Notes + a Book and Quill + Ancient Ink.
+// crafting Research Notes + a Book and Quill + Ancient Ink. Whoever opens it learns everything in it (their own research
+// gains it all: Research.learnShared).
 //
 // Held in either hand the book shows at the side of the screen (Client/ResearchBookHud), and MowLib's page keys turn
 // its pages (IPageable#turnHeld). Opening it for clicking (Client/ResearchBookScreen):
@@ -70,12 +71,17 @@ public class ResearchBookItem extends Item implements IPageable
         return InteractionResult.SUCCESS;
     }
 
-    // The screen is client-only; these branches only ever run on the client
+    // The screen is client-only; those branches only ever run on the client. On the server, opening a Shared Research
+    // Guide teaches its reader everything in it (Research.learnShared): their own tooltips, Research Notes and the
+    // Element Replicator go by what they've learned, not by the guide.
     private static void open(Level level, Player player, ItemStack stack)
     {
         if (level.isClientSide()) {
             if (player.isShiftKeyDown()) ResearchClient.openAtLookedAt(stack);
             else ResearchClient.openBook(stack, null);
+        } else if (stack.getItem() instanceof ResearchBookItem book && book.shared && player instanceof net.minecraft.server.level.ServerPlayer reader) {
+            ResearchData shared = stack.get(com.mowmaster.dust.DustRegistries.DustComponentDataRegistry.RESEARCH_SNAPSHOT.get());
+            if (shared != null) Research.learnShared(reader, shared, stack.get(com.mowmaster.dust.DustRegistries.DustComponentDataRegistry.RESEARCH_AUTHOR.get()));
         }
     }
 

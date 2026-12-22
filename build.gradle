@@ -96,6 +96,14 @@ repositories {
             includeGroup 'net.mezzdev.config'   // JEI's own config library (mezz_config), which it needs at runtime
         }
     }
+    // Curios (optional): its API to compile against, and the mod itself for dev runs
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content {
+            includeGroup 'top.theillusivec4.curios'
+        }
+    }
 }
 
 base {
@@ -208,6 +216,11 @@ dependencies {
     // minecraft_version (gradle.properties). Double quotes so Groovy fills in ${minecraft_version}.
     // JEI, optional: compiled against its API, and run in the dev client so its recipe view can be tried. Only for
     // versions whose gradle.properties give a jei_version (26.3); the plugin (Integration/jei) is left out of the rest.
+    // Curios, optional: compiles against its API jar only (compileOnly: not bundled, not required), and
+    // runs with the full mod in dev (localRuntime: not published as a dependency). curios_version is in each version's
+    // versions/<v>/gradle.properties (Curios builds per Minecraft version). Compat/Curios/CuriosSlots uses it.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     if (project.hasProperty('jei_version')) {
         compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
         compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"

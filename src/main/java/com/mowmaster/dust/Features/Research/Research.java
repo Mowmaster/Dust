@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -147,6 +148,21 @@ public final class Research
         EntryResearch before = get(player).get(entry);
         if (before == null || !before.processes().contains(process)) return;
         set(player, get(player).update(entry, old -> old.withoutProcess(process)));
+    }
+
+    // A Shared Research Guide read by someone: everything in it is added to their own research (their tooltips, their
+    // own Research Notes and the Element Replicator all go by it). Tells them how much they learned (author: who wrote
+    // the guide). Nothing happens when it teaches nothing new.
+    public static void learnShared(ServerPlayer player, ResearchData shared, @Nullable String author)
+    {
+        ResearchData mine = get(player);
+        ResearchData merged = mine.mergedWith(shared);
+        if (merged == mine) return;
+        int added = merged.countNotIn(mine);
+        set(player, merged);
+        Component who = Component.literal(author == null || author.isEmpty() ? "?" : author);
+        player.sendSystemMessage(Component.translatable("dust.research.learned_shared", added, who));
+        PacketDistributor.sendToPlayer(player, new ObservationPayloads.Noted(false));
     }
 
     private static void set(Player player, ResearchData data)

@@ -96,7 +96,8 @@ public class SpellDeck
             // Nothing in the spell uses it yet (Silky, Luck): it joins the pool later (addInPlay)
             if (!modifier.inPlay(tree)) continue;
             // Spell Branch: none to draw by chance (addDueBranches puts them in)
-            pool.put(id, id.equals(SpellRegistries.SPELL_BRANCH.getId()) ? 0 : modifier.uses() > 0 ? modifier.uses() : -1);
+            // The Prevent cards: never (a Prevention Pylon gives them)
+            pool.put(id, id.equals(SpellRegistries.SPELL_BRANCH.getId()) || SpellRegistries.isPrevent(id) ? 0 : modifier.uses() > 0 ? modifier.uses() : -1);
         }
         for (int i = 0; i < START_CARDS; i++) drawNormal(tree, random, categoryBonus, doubleDraw, modifier -> true);
     }
@@ -142,7 +143,7 @@ public class SpellDeck
             SpellModifier modifier = entry.getValue();
             if (pool.containsKey(id) || broughtIn.contains(id) || modifier instanceof SpellFragment) continue;
             // Only those held back for this reason (anything else missing from the pool is missing on purpose)
-            if (id.equals(SpellRegistries.SPELL_BRANCH.getId()) || !modifier.inPlay(tree)) continue;
+            if (id.equals(SpellRegistries.SPELL_BRANCH.getId()) || SpellRegistries.isPrevent(id) || !modifier.inPlay(tree)) continue;
             if (modifier.tier() != ModifierTier.NORMAL || modifier instanceof com.mowmaster.dust.Features.Spells.modifiers.FusionModifier) continue;
             pool.put(id, modifier.uses() > 0 ? modifier.uses() : -1);
         }

@@ -521,7 +521,12 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         if (level == null || element == null || chain.contains(pos)) return false;
         if (chain.isEmpty()) return type == PylonType.SHAPE && pos.equals(worldPosition.relative(connection()));
         if (type == PylonType.SHAPE) return altShapeParentFor(pos) != NO_PARENT && nextFreeShape(placer, null) != null;
-        return availableLevels() > 0 && parentFor(pos) != NO_PARENT;
+        if (availableLevels() <= 0) return false;
+        int parent = parentFor(pos);
+        if (parent == NO_PARENT) return false;
+        // A Prevention Pylon: only on a line whose shape takes a Prevent card, and only one per spell
+        if (type == PylonType.PREVENTION) return SpellRegistries.preventFor(shapeAt(parent)) != null && !hasPrevent();
+        return true;
     }
 
     private static final int NO_PARENT = -2;
@@ -661,7 +666,9 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         deck.addDueBreaks(level());
         deck.addDueBranches(level());
 
-        Draw draw = drawFor(type, pylon.getBlockPos(), context(parent, placer), placer);
+        Draw draw = type == PylonType.PREVENTION
+                ? new Draw(null, SpellRegistries.preventFor(shapeAt(parent)), ModifierTier.NORMAL, false, false, false, 0)
+                : drawFor(type, pylon.getBlockPos(), context(parent, placer), placer);
         pylon.link(worldPosition, draw.card(), draw.modifier(), draw.tier(), draw.spellBreak(), null, draw.nodes(), draw.legendary(), draw.stop());
         // The player who placed it has now had this modifier in a spell: its Spell Cards entry unlocks
         if (placer != null && draw.modifier() != null) com.mowmaster.dust.Features.Research.Tabs.SpellCardResearchTab.unlock(placer, draw.modifier());
@@ -922,10 +929,13 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     {
         java.util.Set<com.mowmaster.dust.Features.Spells.api.SpellStat> used = java.util.EnumSet.noneOf(com.mowmaster.dust.Features.Spells.api.SpellStat.class);
         var effect = element == null ? null : SpellRegistries.ELEMENT_EFFECT_REGISTRY.getValue(element.id());
-        boolean fused = treeModifiers().stream().map(SpellRegistries.MODIFIER_REGISTRY::getValue)
-                .anyMatch(modifier -> modifier instanceof com.mowmaster.dust.Features.Spells.modifiers.FusionModifier);
-        if (effect == null || fused) {
+        List<com.mowmaster.dust.Features.Spells.modifiers.FusionModifier> fusions = treeModifiers().stream().map(SpellRegistries.MODIFIER_REGISTRY::getValue)
+                .filter(modifier -> modifier instanceof com.mowmaster.dust.Features.Spells.modifiers.FusionModifier)
+                .map(modifier -> (com.mowmaster.dust.Features.Spells.modifiers.FusionModifier) modifier).toList();
+        if (effect == null || !fusions.isEmpty()) {
             used.addAll(List.of(com.mowmaster.dust.Features.Spells.api.SpellStat.values()));
+            // ...but what the fusion never reads (Smelt: Duration)
+            for (var fusion : fusions) used.removeAll(fusion.ignored());
             return used;
         }
         List<com.mowmaster.dust.Features.Spells.api.SpellTarget> targets = shape.equals(SpellRegistries.SELF.getId())
@@ -1057,6 +1067,28 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         sync();
     }
 
+    // Whether the spell has a Prevent card on any of its pylons
+    private boolean hasPrevent()
+    {
+        for (int i = 1; i < chain.size(); i++) {
+            if (level.getBlockEntity(chain.get(i)) instanceof PylonBlockEntity pylon && SpellRegistries.isPrevent(pylon.modifier())) return true;
+        }
+        return false;
+    }
+
+    // A Prevention Pylon right-clicked: the other Prevent card, while it's still unlocked (nothing placed after it)
+    public void swapPrevention(PylonBlockEntity pylon, ServerPlayer player)
+    {
+        if (!SpellRegistries.isPrevent(pylon.modifier())) return;
+        if (pylon.locked()) {
+            player.sendOverlayMessage(Component.translatable("dust.pylon.prevention_locked"));
+            return;
+        }
+        pylon.setModifier(SpellRegistries.otherPrevent(pylon.modifier()));
+        player.sendOverlayMessage(describe(pylon));
+        sync();
+    }
+
     // ---- a pylon broken ----
 
     // A modifier pylon broken: a reroll (its modifier won't come up at that spot again; corruption), and everything
@@ -1076,9 +1108,8 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
         var random = level.getRandom();
         if (index >= 1 && pylon.type() == PylonType.SHAPE) {
             // Another shape (on a Spell Branch pylon): no corruption; the branch it used is free again
-        } else if (index >= 1 && SpellRegistries.isPrevent(pylon.modifier())) {
-            // A Prevent card: no corruption; it's gone for good, and the other comes back for the next Neutral pylon
-            deck.breakPrevent(pylon.modifier());
+        } else if (index >= 1 && (pylon.type() == PylonType.PREVENTION || SpellRegistries.isPrevent(pylon.modifier()))) {
+            // A Prevention Pylon: no corruption, nothing back in the deck (another can be placed)
             deck.rerolled(pylon.getBlockPos());
         } else if (index >= 1) {
             // A reroll: corruption, its card back in the deck (a spell break's isn't), fewer nodes at this spot next time

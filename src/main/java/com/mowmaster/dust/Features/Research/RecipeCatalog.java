@@ -23,6 +23,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -189,16 +191,43 @@ public final class RecipeCatalog
         if (record == null || dustSlots.isEmpty()) return record;
         List<Identifier> all = new ArrayList<>(record.slots());
         all.addAll(dustSlots);
-        return new RecipeRecord(station, 3, all, record.output(), costs);
+        List<Identifier> tags = record.tags();
+        if (!tags.isEmpty()) {
+            List<Identifier> padded = new ArrayList<>(tags);
+            for (int i = 0; i < dustSlots.size(); i++) padded.add(RecipeRecord.EMPTY);
+            tags = List.copyOf(padded);
+        }
+        return new RecipeRecord(station, 3, all, record.output(), costs, tags);
     }
 
-    // The grid as item ids (each ingredient as the item it shows), or null for a recipe that makes nothing
+    // The grid as item ids (each ingredient as the item it shows), and the item tag each slot takes, or null for a
+    // recipe that makes nothing
     private static RecipeRecord record(Optional<Identifier> station, int width, List<Optional<Ingredient>> grid, ItemStack result, List<RecipeRecord.Cost> costs)
     {
         if (result.isEmpty()) return null;
         List<Identifier> slots = new ArrayList<>();
-        for (Optional<Ingredient> slot : grid) slots.add(slot.map(RecipeCatalog::shown).orElse(RecipeRecord.EMPTY));
-        return new RecipeRecord(station, Math.max(1, width), slots, BuiltInRegistries.ITEM.getKey(result.getItem()), costs);
+        List<Identifier> tags = new ArrayList<>();
+        boolean tagged = false;
+        for (Optional<Ingredient> slot : grid) {
+            slots.add(slot.map(RecipeCatalog::shown).orElse(RecipeRecord.EMPTY));
+            Identifier tag = slot.flatMap(RecipeCatalog::tagOf).orElse(RecipeRecord.EMPTY);
+            tagged |= !tag.equals(RecipeRecord.EMPTY);
+            tags.add(tag);
+        }
+        return new RecipeRecord(station, Math.max(1, width), slots, BuiltInRegistries.ITEM.getKey(result.getItem()), costs,
+                tagged ? List.copyOf(tags) : List.of());
+    }
+
+    // The item tag an ingredient takes (#minecraft:planks), if it's written as one. An ingredient's display is a
+    // TagSlotDisplay over its item set; unwrapKey() is the tag's key when the set is a tag (empty for a plain list).
+    private static Optional<Identifier> tagOf(Ingredient ingredient)
+    {
+        if (!(ingredient.display() instanceof SlotDisplay.TagSlotDisplay display)) return Optional.empty();
+        //? if >=26.3 {
+        return display.tag().unwrapKey().map(TagKey::location);
+        //?} else {
+        /*return Optional.of(display.tag().location());
+        *///?}
     }
 
     // Which of an ingredient's items it shows

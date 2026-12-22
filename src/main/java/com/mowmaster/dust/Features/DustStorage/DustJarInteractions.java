@@ -72,9 +72,9 @@ public final class DustJarInteractions
     {
         DustElement element = jar.element();
         if (element == null) element = PlayerMagicHelper.get(player).dust().keySet().stream().findFirst().orElse(null);
+        // Carrying none of it: what the jar holds instead ([icon]512 / 1000)
         if (element == null || PlayerMagicHelper.dust(player, element) <= 0) {
-            player.sendOverlayMessage(element == null ? Component.translatable("dust.dust_jar.nothing_carried")
-                    : Component.translatable("dust.dust_jar.none_carried", elementName(element, player)));
+            showContents(jar, player);
             return;
         }
         int fits = jar.insertDust(element, PlayerMagicHelper.dust(player, element), true);
@@ -98,7 +98,7 @@ public final class DustJarInteractions
     public static Component describe(@org.jspecify.annotations.Nullable DustElement element, int amount, Player viewer)
     {
         return element == null ? Component.translatable("dust.dust_jar.empty")
-                : Component.translatable("dust.dust_jar.contents", elementName(element, viewer), amount, DustJarContents.CAPACITY);
+                : Component.translatable("dust.dust_jar.contents", com.mowmaster.dust.Features.DustComposition.ElementNames.icon(element), amount, DustJarContents.CAPACITY);
     }
 
     // An element's name as this player knows it (ElementNames: icon and name once discovered, else the ancient script)

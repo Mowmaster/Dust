@@ -41,19 +41,26 @@ import java.util.Map;
 // What a Spell Caster holds, and its casting:
 //   scroll   the Spell Scroll whose spell it casts
 //   dust     dust of each element, fed in as element dust items (one dust each), up to DUST_CAPACITY of each
-//   energy   what powers a cast in place of mana: an energy crystal is ENERGY_PER_CRYSTAL energy, and a cast takes as
-//            much energy as a player would pay in mana (PlayerMagicHelper.manaForDust, at least 1)
-// A cast costs the spell's dust (no attunement discount: a block isn't attuned to anything) and its energy, and only if
-// it lands on something. Blocks don't give the spell's tree experience: only players practising do.
+//   energy   uses: each cast takes one, up to ENERGY_CAPACITY. An energy crystal is ENERGY_PER_CRYSTAL uses; Energy dust
+//            drawn from a jar is the config's uses_per_energy_dust (10) each
+// A cast costs the spell's dust (no attunement discount: a block isn't attuned to anything) and a use, and only if it
+// lands on something. Blocks don't give the spell's tree experience: only players practising do.
 // Hoppers and pipes reach it through `inputs` (one slot for dust, one for energy crystals), which it empties into its
-// stores every tick. Glass Dust Tubes: every second it tops up the dust its scroll's spell costs from the Dust Jars on
-// their network (DustNetwork), up to DUST_CAPACITY of each.
+// stores every tick. Every second it refills from the Dust Jars on its Glass Dust Tubes (DustNetwork), then from any
+// within JAR_RANGE blocks:
+//   energy   once under REFILL_USES uses, back up to full (as much Energy dust as that takes)
+//   dust     for each element the scroll's spell costs, once it holds less than two casts' worth, back up to
+//            DUST_CAPACITY
 @EventBusSubscriber(modid = DustReferences.MODID)
 public class SpellCasterBlockEntity extends CBSyncedBlockEntity
 {
-    public static final int DUST_CAPACITY = 256;
+    public static final int DUST_CAPACITY = 100;
     public static final int ENERGY_PER_CRYSTAL = 20;
-    public static final int ENERGY_CAPACITY = 640;
+    public static final int ENERGY_CAPACITY = 100;
+    // Refills its energy once it's down to fewer uses than this
+    public static final int REFILL_USES = 10;
+    // How far it reaches for jars without tubes (blocks)
+    public static final int JAR_RANGE = 8;
 
     private ItemStack scroll = ItemStack.EMPTY;
     private final Map<DustElement, Integer> dust = new LinkedHashMap<>();
@@ -128,25 +135,48 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
     {
         caster.absorbInputs();
         // Once a second, spread over the second by position so casters placed together don't all draw on the same tick
-        if (level instanceof ServerLevel server && (level.getGameTime() + pos.asLong()) % 20 == 0) caster.topUpFromTubes(server);
+        if (level instanceof ServerLevel server && (level.getGameTime() + pos.asLong()) % 20 == 0) caster.refill(server);
     }
 
-    // The dust its scroll's spell costs, drawn from the jars on its tube network (or right against it) until it holds
-    // DUST_CAPACITY of each
-    private void topUpFromTubes(ServerLevel level)
+    // Energy once it's low, and the dust its scroll's spell costs once there's less than two casts' worth, from the
+    // jars on its tubes and then the jars nearby
+    private void refill(ServerLevel level)
     {
-        Spell spell = scroll.get(DustComponentDataRegistry.SPELL.get());
-        if (spell == null) return;
         boolean changed = false;
-        for (DustElement element : spell.dustCost().keySet()) {
-            int room = DUST_CAPACITY - dust.getOrDefault(element, 0);
-            if (room <= 0) continue;
-            int taken = com.mowmaster.dust.Features.DustStorage.DustNetwork.extract(level, worldPosition, element, room);
-            if (taken <= 0) continue;
-            dust.merge(element, taken, Integer::sum);
-            changed = true;
+        if (energy < REFILL_USES) {
+            int perDust = com.mowmaster.dust.DustConfig.CASTER_USES_PER_ENERGY.get();
+            int wanted = (ENERGY_CAPACITY - energy) / perDust;
+            int got = draw(level, DustElements.ENERGY, wanted);
+            if (got > 0) {
+                energy = Math.min(ENERGY_CAPACITY, energy + got * perDust);
+                changed = true;
+            }
+        }
+        Spell spell = scroll.get(DustComponentDataRegistry.SPELL.get());
+        if (spell != null) {
+            for (Map.Entry<DustElement, Integer> need : spell.dustCost().entrySet()) {
+                int have = dust.getOrDefault(need.getKey(), 0);
+                if (have >= Math.min(DUST_CAPACITY, need.getValue() * 2)) continue;
+                int got = draw(level, need.getKey(), DUST_CAPACITY - have);
+                if (got <= 0) continue;
+                dust.merge(need.getKey(), got, Integer::sum);
+                changed = true;
+            }
         }
         if (changed) setChanged();
+    }
+
+    // Up to amount of this element: from the jars on its tubes (or against it), then from Dust Jars within JAR_RANGE
+    private int draw(ServerLevel level, DustElement element, int amount)
+    {
+        if (amount <= 0) return 0;
+        int got = com.mowmaster.dust.Features.DustStorage.DustNetwork.extract(level, worldPosition, element, amount);
+        for (com.mowmaster.dust.Features.DustStorage.DustJarBlockEntity jar : com.mowmaster.dust.Features.DustStorage.DustJars.nearby(level, worldPosition, JAR_RANGE)) {
+            if (got >= amount) break;
+            if (!element.equals(jar.element())) continue;
+            got += jar.extract(amount - got);
+        }
+        return got;
     }
 
     // Whatever hoppers put in goes into the stores (what doesn't fit stays in the input slot, and hoppers stop)
@@ -195,7 +225,8 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
             }
             total += need.getValue();
         }
-        int energyCost = Math.max(1, PlayerMagicHelper.manaForDust(total));
+        // One use a cast
+        int energyCost = 1;
         if (energy < energyCost) {
             fizzle(level, facing);
             return;
@@ -231,10 +262,10 @@ public class SpellCasterBlockEntity extends CBSyncedBlockEntity
         Component spell = scroll.isEmpty() ? Component.translatable("dust.caster.no_scroll") : GrimoireItem.spellName(scroll);
         net.minecraft.network.chat.MutableComponent dusts = Component.empty();
         dust.forEach((element, amount) -> {
-            if (!dusts.getSiblings().isEmpty()) dusts.append(", ");
-            dusts.append(amount + " ").append(com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player));
+            if (!dusts.getSiblings().isEmpty()) dusts.append("  ");
+            dusts.append(com.mowmaster.dust.Features.DustComposition.ElementNames.compact(element, amount));
         });
-        player.sendSystemMessage(Component.translatable("dust.caster.report", spell, dusts.getSiblings().isEmpty() ? Component.literal("-") : dusts, energy));
+        player.sendSystemMessage(Component.translatable("dust.caster.report", spell, dusts.getSiblings().isEmpty() ? Component.literal("-") : dusts, energy, ENERGY_CAPACITY));
     }
 
     // Broken: the scroll and anything still in the input slots drop (the stored dust and energy are lost)

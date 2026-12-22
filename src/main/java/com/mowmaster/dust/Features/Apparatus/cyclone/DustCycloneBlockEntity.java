@@ -232,12 +232,12 @@ public class DustCycloneBlockEntity extends CBSyncedBlockEntity implements IDust
         MutableComponent line = Component.empty().append(getBlockState().getBlock().getName()).append(": ");
         if (level != null && !hasHopper(level)) return line.append(Component.translatable("dust.cyclone.no_hopper"));
         if (input == null) line.append(Component.translatable("dust.cyclone.idle"));
-        else line.append(Component.translatable("dust.cyclone.spinning", inputAmount)).append(" ").append(ElementNames.forViewer(input, player));
+        else line.append(Component.translatable("dust.cyclone.spinning", ElementNames.compact(input, inputAmount)));
         for (Map.Entry<DustElement, Integer> entry : light.entrySet()) {
-            line.append(" | ").append(Component.translatable("dust.cyclone.out_front", entry.getValue(), ElementNames.forViewer(entry.getKey(), player)));
+            line.append(" | ").append(Component.translatable("dust.cyclone.out_front", entry.getValue(), ElementNames.icon(entry.getKey())));
         }
         for (Map.Entry<DustElement, Integer> entry : heavy.entrySet()) {
-            line.append(" | ").append(Component.translatable("dust.cyclone.down", entry.getValue(), ElementNames.forViewer(entry.getKey(), player)));
+            line.append(" | ").append(Component.translatable("dust.cyclone.down", entry.getValue(), ElementNames.icon(entry.getKey())));
         }
         return line;
     }

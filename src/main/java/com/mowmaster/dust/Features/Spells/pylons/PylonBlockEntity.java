@@ -168,6 +168,13 @@ public class PylonBlockEntity extends CBSyncedBlockEntity implements com.mowmast
         sync();
     }
 
+    // The Prevention Pylon swapped to the other Prevent card (SpellPylonBlockEntity.swapPrevention)
+    void setModifier(Identifier modifier)
+    {
+        this.modifier = modifier;
+        sync();
+    }
+
     void setShape(Identifier shape)
     {
         this.shape = shape;

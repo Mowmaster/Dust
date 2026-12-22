@@ -19,6 +19,11 @@ public final class DustClientConfig
     public static final ModConfigSpec.EnumValue<HudAnchor> MANA_ANCHOR;
     public static final ModConfigSpec.IntValue MANA_X;
     public static final ModConfigSpec.IntValue MANA_Y;
+    public static final ModConfigSpec.EnumValue<TrashEdge> TRASH_EDGE;
+    public static final ModConfigSpec.IntValue TRASH_OFFSET;
+
+    // The edge of the inventory panel the Void Sack's trash slot sits against (Features/VoidPots/Client/TrashSlotClient)
+    public enum TrashEdge { BOTTOM, LEFT, RIGHT }
 
     static {
         BUILDER.comment("The Research Notes / Shared Research Guide, shown at the side of the screen while held in either hand").push("research_book");
@@ -34,6 +39,11 @@ public final class DustClientConfig
         MANA_ANCHOR = BUILDER.comment("Which part of the screen it's pinned to (when follow_hotbar is false)").defineEnum("anchor", HudAnchor.BOTTOM_LEFT);
         MANA_X = BUILDER.comment("Move right (+) or left (-)").defineInRange("x", 0, -2000, 2000);
         MANA_Y = BUILDER.comment("Move down (+) or up (-)").defineInRange("y", 0, -2000, 2000);
+        BUILDER.pop();
+
+        BUILDER.comment("The Void Sack's trash slot on the inventory screen (drag it with the right mouse button to move it)").push("trash_slot");
+        TRASH_EDGE = BUILDER.comment("Which edge of the inventory it sits against").defineEnum("edge", TrashEdge.BOTTOM);
+        TRASH_OFFSET = BUILDER.comment("How far along that edge (pixels from its left or top end)").defineInRange("offset", 151, 0, 400);
         BUILDER.pop();
     }
 

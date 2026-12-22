@@ -180,6 +180,8 @@ public class DustClient {
     public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event)
     {
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "spell_shape"), com.mowmaster.dust.Features.Spells.Client.SpellShapeProperty.MAP_CODEC);
+        // "dust:jar_fill": how full a Dust Jar item is, in tenths (its fill model)
+        event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "jar_fill"), com.mowmaster.dust.Features.DustStorage.Client.DustJarFillProperty.MAP_CODEC);
     }
 
     // The element row in item tooltips (ElementTooltip -> ClientElementTooltip)
@@ -227,7 +229,8 @@ public class DustClient {
         // The Blessed and Corrupted Pylons' nodes (their tree's blessing / corruption)
         event.register(com.mowmaster.dust.Features.Spells.Client.CounterPylonTint.all(), DustBlockRegistry.PYLON_BLESSED.get(), DustBlockRegistry.PYLON_CORRUPTED.get());
         event.register(com.mowmaster.dust.Features.Spells.Client.PylonTint.all(), DustBlockRegistry.SHAPE_PYLON.get(), DustBlockRegistry.NEUTRAL_PYLON.get(),
-                DustBlockRegistry.THRIFTY_PYLON.get(), DustBlockRegistry.GIANT_PYLON.get(), DustBlockRegistry.DAMAGE_PYLON.get(), DustBlockRegistry.EXPERIENCED_PYLON.get());
+                DustBlockRegistry.THRIFTY_PYLON.get(), DustBlockRegistry.GIANT_PYLON.get(), DustBlockRegistry.DAMAGE_PYLON.get(), DustBlockRegistry.EXPERIENCED_PYLON.get(),
+                DustBlockRegistry.PREVENTION_PYLON.get());
     }
 
     // Client-side handlers for server -> client packets that touch client-only code (the packets are registered in

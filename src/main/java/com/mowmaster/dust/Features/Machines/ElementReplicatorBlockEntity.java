@@ -63,13 +63,20 @@ import static com.mowmaster.dust.Features.Machines.ReplicatorLayout.*;
 //   the copy           on the top sigil when it's done: left-click takes it, as does a hopper underneath (out the
 //                      bottom, like every station's output). It won't start again until the copy has been taken.
 //                      A copy is the plain item, keeping only what makes it the kind of thing it is (KEPT: a potion's
-//                      effect, a goat horn's tune, a dye colour, banner patterns...), never what's in it or has been
-//                      added to it (contents, enchantments, damage, a name, a jar's dust), so the elements pay for all
-//                      of it.
+//                      effect, a goat horn's tune, a dye colour, banner patterns...) and its enchantments, never
+//                      what's in it or has been added to it (contents, damage, a name, a jar's dust), so the elements
+//                      pay for all of it. Enchantments cost their own dust on top (EnchantmentElements: 100 of each of
+//                      an enchantment's elements per level, by default), and each must have been researched (an
+//                      Enchantment Research Tome).
 //   colours            dyed with MowLib's dyes, like the Element Crafter (one colour: the slabs, rails and sigils are
 //                      tint index 0, the posts 1; both region 0)
-// What's saved is also what clients get (CBSyncedBlockEntity): the item to copy, the copy, how far into a run it is and
-// the colours. Clients count the run on by themselves between syncs (start, draw, print, done).
+//   batches            a redstone signal into it copies more at a time: signal 0 makes 1, 15 makes 16 (never more than
+//                      the copy stacks to), for that many times the cost. Short of dust for the whole batch, it won't
+//                      start.
+//   short of dust      checked once a second: a comparator against it gives 15 while the jars nearby can't pay for the
+//                      batch asked for, and the elements they're short of float over it in red (Client/ElementReplicatorRenderer)
+// What's saved is also what clients get (CBSyncedBlockEntity): the item to copy, the copy, how far into a run it is, the
+// batch and what's short, and the colours. Clients count the run on by themselves between syncs (start, draw, print, done).
 public class ElementReplicatorBlockEntity extends StationBlockEntity implements ITintHolder
 {
     public static final int JAR_RANGE = 8;
@@ -83,6 +90,11 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
     // What a run makes from the template (copyOf; worked out when first asked for, forgotten when the template changes)
     private @Nullable ItemStack copy;
     private int progress = -1;
+    // How many this run is making (the batch when its dust was drawn)
+    private int runBatch = 1;
+    // Synced: the batch the redstone asks for now, and the elements the jars nearby hold too little of for it
+    private int shownBatch = 1;
+    private List<DustElement> lacking = List.of();
 
     public ElementReplicatorBlockEntity(BlockPos pos, BlockState state)
     {
@@ -92,6 +104,30 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
     public ItemStack getTemplate() { return template; }
     public ItemStack getOutput() { return output; }
     public boolean isRunning() { return progress >= 0; }
+    public int shownBatch() { return shownBatch; }
+    public List<DustElement> lacking() { return lacking; }
+
+    // Short of dust for the batch asked for (a comparator reads 15)
+    public boolean isShort()
+    {
+        return !template.isEmpty() && !lacking.isEmpty();
+    }
+
+    // How many a run makes now: 1 + the redstone signal into it (1-16), never more than the copy stacks to
+    public int batch()
+    {
+        if (level == null) return 1;
+        int wanted = Math.min(16, level.getBestNeighborSignal(worldPosition) + 1);
+        return Math.max(1, Math.min(wanted, getCopy().isEmpty() ? 1 : getCopy().getMaxStackSize()));
+    }
+
+    // The dust for a batch of copies: the cost of one, that many times over
+    public static Map<DustElement, Integer> cost(ItemStack template, int batch)
+    {
+        Map<DustElement, Integer> cost = new LinkedHashMap<>(cost(template));
+        cost.replaceAll((element, amount) -> amount * batch);
+        return cost;
+    }
 
     // What the run is making (the renderer draws it being printed)
     public ItemStack getCopy()
@@ -115,7 +151,9 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
                 DataComponents.OMINOUS_BOTTLE_AMPLIFIER, DataComponents.INSTRUMENT, DataComponents.PAINTING_VARIANT, DataComponents.DYED_COLOR,
                 DataComponents.BASE_COLOR, DataComponents.BANNER_PATTERNS, DataComponents.FIREWORKS, DataComponents.FIREWORK_EXPLOSION,
                 // A Fused Crystal's fusion, a process product's source (crushed stone knows it was stone)
-                DustComponentDataRegistry.FUSION.get(), DustComponentDataRegistry.SOURCE.get());
+                DustComponentDataRegistry.FUSION.get(), DustComponentDataRegistry.SOURCE.get(),
+                // Enchantments (on the item, or stored in an enchanted book): paid for on top (EnchantmentElements)
+                DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS);
     }
 
     // A copy of the item: the plain item with the kept components. copyFrom sets one component to whatever the other
@@ -138,6 +176,9 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         DustComposition composition = DustCompositions.of(template);
         if (composition == null) return cost;
         composition.counted().forEach((element, count) -> cost.put(element, count * DUST_PER_ELEMENT));
+        // Its enchantments: per_level of each of their elements for each level, added on (several jars of one dust can
+        // pay for it together)
+        com.mowmaster.dust.Features.DustComposition.EnchantmentElements.cost(template).forEach((element, amount) -> cost.merge(element, amount, Integer::sum));
         return cost;
     }
 
@@ -164,6 +205,13 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         if (ElementTooltip.forPlayer(stack, player) == null) {
             player.sendOverlayMessage(Component.translatable("dust.replicator.not_researched"));
             return 0;
+        }
+        // Every enchantment on it researched too (an Enchantment Research Tome read with Research Notes)
+        for (var enchantment : com.mowmaster.dust.Features.DustComposition.EnchantmentElements.on(stack).keySet()) {
+            if (!com.mowmaster.dust.Features.Research.EnchantmentTomeItem.studied(player, enchantment)) {
+                player.sendOverlayMessage(Component.translatable("dust.replicator.enchantment_not_researched", enchantment.value().description()));
+                return 0;
+            }
         }
         setTemplate(stack.copyWithCount(1));
         return 1;
@@ -201,7 +249,7 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
     {
         String problem = cannotStart();
         if (problem != null) return problem;
-        return DustJars.hold(DustJars.nearby(level, worldPosition, JAR_RANGE), cost(template)) ? null : "no_dust";
+        return DustJars.hold(DustJars.nearby(level, worldPosition, JAR_RANGE), cost(template, batch())) ? null : "no_dust";
     }
 
     public void start(ServerLevel level)
@@ -224,7 +272,9 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ElementReplicatorBlockEntity replicator)
     {
-        if (replicator.progress < 0 || !(level instanceof ServerLevel server)) return;
+        if (!(level instanceof ServerLevel server)) return;
+        if ((level.getGameTime() + pos.asLong()) % 20 == 0) replicator.checkDust(server);
+        if (replicator.progress < 0) return;
         replicator.progress++;
         if (replicator.progress == DRAW_START) {
             if (!replicator.drawDust(server)) {
@@ -269,11 +319,32 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         return Vec3.atLowerCornerOf(pos).add(TOP_SIGIL.x / 16, TOP_SIGIL.y / 16, TOP_SIGIL.z / 16);
     }
 
-    // The dust for the copy, from the nearest jars: false (and nothing taken) if they no longer hold enough. Each jar
+    // Once a second: the batch asked for and what the jars nearby are short of for it. Synced when it changes; the
+    // comparator signal follows (updateNeighbourForOutputSignal tells comparators to read it again).
+    private void checkDust(ServerLevel level)
+    {
+        int batch = batch();
+        List<DustElement> now = new java.util.ArrayList<>();
+        if (!template.isEmpty()) {
+            Map<DustElement, Integer> held = DustJars.totals(DustJars.nearby(level, worldPosition, JAR_RANGE));
+            cost(template, batch).forEach((element, amount) -> {
+                if (held.getOrDefault(element, 0) < amount) now.add(element);
+            });
+        }
+        if (batch == shownBatch && now.equals(lacking)) return;
+        boolean wasShort = isShort();
+        shownBatch = batch;
+        lacking = List.copyOf(now);
+        sync();
+        if (wasShort != isShort()) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+    }
+
+    // The dust for the copies, from the nearest jars: false (and nothing taken) if they no longer hold enough. Each jar
     // drawn on streams its dust into the top sigil until the bottom glyph is back down.
     private boolean drawDust(ServerLevel level)
     {
-        Map<DustElement, Integer> cost = cost(template);
+        runBatch = batch();
+        Map<DustElement, Integer> cost = cost(template, runBatch);
         List<DustJarBlockEntity> jars = DustJars.nearby(level, worldPosition, JAR_RANGE);
         if (cost.isEmpty() || !DustJars.hold(jars, cost)) return false;
         Vec3 to = topSigil(worldPosition).add(0, 0.1, 0);
@@ -306,7 +377,7 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
     private void finish(ServerLevel level)
     {
         progress = -1;
-        output = getCopy().copy();
+        output = getCopy().copyWithCount(Math.max(1, Math.min(runBatch, getCopy().getMaxStackSize())));
         Vec3 at = topSigil(worldPosition).add(0, ITEM_HEIGHT / 32, 0);
         for (DustElement element : cost(template).keySet()) {
             level.sendParticles(new DustParticleOptions(element.color(), 0.8F), at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.02);
@@ -327,16 +398,17 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
             return;
         }
         Map<DustElement, Integer> held = DustJars.totals(DustJars.nearby(level, worldPosition, JAR_RANGE));
+        int batch = batch();
         MutableComponent list = Component.empty();
         boolean first = true;
-        for (Map.Entry<DustElement, Integer> need : cost(template).entrySet()) {
-            if (!first) list.append(", ");
+        for (Map.Entry<DustElement, Integer> need : cost(template, batch).entrySet()) {
+            if (!first) list.append("  ");
             first = false;
             boolean enough = held.getOrDefault(need.getKey(), 0) >= need.getValue();
-            list.append(Component.literal(need.getValue() + " ").withStyle(enough ? ChatFormatting.WHITE : ChatFormatting.RED))
-                    .append(ElementNames.forViewer(need.getKey(), player));
+            list.append(ElementNames.compact(need.getKey(), need.getValue()).withStyle(enough ? ChatFormatting.WHITE : ChatFormatting.RED));
         }
-        player.sendOverlayMessage(Component.translatable("dust.replicator.cost", template.getHoverName(), list));
+        Component what = batch > 1 ? Component.literal(batch + " x ").append(template.getHoverName()) : template.getHoverName();
+        player.sendOverlayMessage(Component.translatable("dust.replicator.cost", what, list));
     }
 
     // ---- colours (ITintHolder) ----
@@ -369,6 +441,9 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         StationSaving.store(out, "template", template);
         StationSaving.store(out, "output", output);
         out.putInt("progress", progress);
+        out.putInt("run_batch", runBatch);
+        out.putInt("batch", shownBatch);
+        out.store("lacking", com.mowmaster.dust.Features.DustComposition.DustElements.CODEC.listOf(), lacking);
         tints.save(out);
     }
 
@@ -380,6 +455,9 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         copy = null;
         output = StationSaving.read(in, "output");
         progress = in.getIntOr("progress", -1);
+        runBatch = in.getIntOr("run_batch", 1);
+        shownBatch = in.getIntOr("batch", 1);
+        lacking = in.read("lacking", com.mowmaster.dust.Features.DustComposition.DustElements.CODEC.listOf()).orElse(List.of());
         // The colours: on the client this also asks for the block to be drawn again, so the dye shows
         tints.load(in);
     }

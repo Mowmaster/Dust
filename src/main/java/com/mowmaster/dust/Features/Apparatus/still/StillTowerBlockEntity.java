@@ -123,7 +123,7 @@ public class StillTowerBlockEntity extends CBSyncedBlockEntity implements com.mo
     public Component status(Player player)
     {
         Component held = element == null ? Component.translatable("dust.still.tower_empty")
-                : Component.translatable("dust.lamp.fuel", getBlockState().getBlock().getName(), amount, CAPACITY, ElementNames.forViewer(element, player));
+                : Component.translatable("dust.still.tower_holds", getBlockState().getBlock().getName(), ElementNames.icon(element), amount, CAPACITY);
         return blocked ? Component.empty().append(held).append(" | ").append(Component.translatable("dust.still.tower_blocked")) : held;
     }
 

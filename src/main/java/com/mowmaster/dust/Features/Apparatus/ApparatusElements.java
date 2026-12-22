@@ -3,6 +3,7 @@ package com.mowmaster.dust.Features.Apparatus;
 import com.mowmaster.dust.Features.DustComposition.DustComposition;
 import com.mowmaster.dust.Features.DustComposition.DustCompositions;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustComposition.EnchantmentElements;
 import com.mowmaster.dust.Features.Machines.Separation;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,7 +21,13 @@ public final class ApparatusElements
     public static List<DustElement> elementsOf(ItemStack stack)
     {
         DustComposition composition = DustCompositions.of(stack);
-        return composition == null ? List.of() : composition.elements();
+        if (composition == null) return List.of();
+        // An enchanted item also gives up a share of its enchantments' elements (EnchantmentElements)
+        List<DustElement> enchanted = EnchantmentElements.yield(stack);
+        if (enchanted.isEmpty()) return composition.elements();
+        List<DustElement> all = new java.util.ArrayList<>(composition.elements());
+        all.addAll(enchanted);
+        return all;
     }
 
     public static List<DustElement> solids(List<DustElement> elements)

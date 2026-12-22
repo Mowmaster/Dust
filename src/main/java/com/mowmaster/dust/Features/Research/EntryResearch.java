@@ -327,6 +327,34 @@ public record EntryResearch(long day, int time, List<Identifier> biomes, List<Id
         return new EntryResearch(day, time, biomes, drops, creature, madeFrom, makes, modifiers, madeBy, usedIn, food, levels, dust, processes, clipped);
     }
 
+    // Everything another player found out about this entry added to this one (a Shared Research Guide read:
+    // ResearchBookItem). Kept: the earlier first sighting, this player's own notes (theirs if this one has none), and
+    // what this one already knows when both know something (a burn colour, a saturation); lists are joined.
+    public EntryResearch mergedWith(EntryResearch other)
+    {
+        boolean theirsFirst = other.day < day || (other.day == day && other.time < time);
+        Creature mergedCreature = creature;
+        for (float health : other.healths()) mergedCreature = mergedCreature.withHealth(health);
+        Hits mergedHits = mergedCreature.hits();
+        if (other.hits().known()) mergedHits = mergedHits.with(other.hits().min()).with(other.hits().max());
+        mergedCreature = new Creature(mergedCreature.maxHealth(), mergedCreature.healths(), add(mergedCreature.breeding(), other.breeding()), mergedHits);
+        Food mergedFood = new Food(food.saturation() >= 0 ? food.saturation() : other.food.saturation(), add(food.effects(), other.food.effects()));
+        EntryResearch out = new EntryResearch(theirsFirst ? other.day : day, theirsFirst ? other.time : time, add(biomes, other.biomes),
+                add(drops, other.drops), mergedCreature, add(madeFrom, other.madeFrom), add(makes, other.makes), add(modifiers, other.modifiers),
+                madeBy, usedIn, mergedFood, levels, dust, processes, notes.isEmpty() ? other.notes : notes);
+        for (RecipeRecord recipe : other.madeBy) out = out.withMadeBy(recipe);
+        for (RecipeRecord recipe : other.usedIn) out = out.withUsedIn(recipe);
+        for (EffectLevel level : other.levels) out = out.withLevel(level.amplifier(), level.health());
+        if (!out.dust.burned() && other.dust.burned()) out = out.withFireColor(other.dust.fireColor());
+        Map<DustElement, Integer> missing = new LinkedHashMap<>();
+        other.dust.measured().forEach((element, percent) -> {
+            if (!dust.measured().containsKey(element)) missing.put(element, percent);
+        });
+        if (!missing.isEmpty()) out = out.withMeasured(missing);
+        for (ProcessRecord process : other.processes) out = out.withProcess(process);
+        return out.equals(this) ? this : out;
+    }
+
     // ---- helpers ----
 
     // A copy with one group replaced (the same entry if nothing changed: records compare by their fields)

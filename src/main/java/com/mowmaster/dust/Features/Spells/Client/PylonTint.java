@@ -59,6 +59,7 @@ public class PylonTint implements BlockTintSource
             case GIANT -> 0xFF4080E8;
             case THRIFTY -> 0xFFE8D040;
             case EXPERIENCED -> 0xFF40B858;
+            case PREVENTION -> 0xFFF08A20;
             case NEUTRAL, SHAPE -> WHITE;
         };
     }

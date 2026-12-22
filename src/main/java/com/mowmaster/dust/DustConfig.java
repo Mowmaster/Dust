@@ -39,6 +39,8 @@ public final class DustConfig
     public static final ModConfigSpec.BooleanValue ALL_RESEARCH_UNLOCKED;
     public static final ModConfigSpec.IntValue GOLEM_MAX_RADIUS;
     public static final ModConfigSpec.IntValue GOLEM_FUEL_PER_JOB;
+    public static final ModConfigSpec.IntValue CASTER_USES_PER_ENERGY;
+    public static final ModConfigSpec.IntValue ENCHANTMENT_YIELD_PERCENT;
     public static final ModConfigSpec.IntValue GOLEM_ANCHOR_RADIUS;
     public static final ModConfigSpec.IntValue GOLEM_HEAVY_JOB_FUEL;
     public static final ModConfigSpec.IntValue GOLEM_RECRUIT_RADIUS;
@@ -131,6 +133,18 @@ public final class DustConfig
                 .defineInRange("fish_seconds", 15, 2, 120);
         GOLEM_EXPERIENCE_SCALE = BUILDER.comment("How much experience golem levels need, against the default (20, 60, 150, 300, 500)")
                 .defineInRange("experience_scale", 1.0, 0.1, 10.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Spell Casters (Features/Spells/caster)").push("spell_caster");
+        CASTER_USES_PER_ENERGY = BUILDER.comment("How many casts one Energy dust drawn from a jar powers in a Spell Caster")
+                .defineInRange("uses_per_energy_dust", 10, 1, 100);
+        BUILDER.pop();
+
+        BUILDER.comment("Enchantments' elements (Features/DustComposition/EnchantmentElements; per enchantment in the",
+                "dust:elements enchantment data map)").push("enchantments");
+        ENCHANTMENT_YIELD_PERCENT = BUILDER.comment("How much of an enchantment's dust (what replicating it costs) the Still and the Dust Separator",
+                        "get back out of an enchanted item, in percent")
+                .defineInRange("yield_percent", 10, 0, 100);
         BUILDER.pop();
 
         BUILDER.comment("Trees (Features/Trees)").push("trees");

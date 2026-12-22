@@ -122,6 +122,43 @@ public record ResearchData(Map<Identifier, Map<Identifier, EntryResearch>> tabs)
         return sources;
     }
 
+    // This research with everything in another's added (a Shared Research Guide read: ResearchBookItem): entries this
+    // one doesn't have are copied (without the other player's own notes), ones both have are merged
+    // (EntryResearch.mergedWith). The same research back if it taught nothing.
+    public ResearchData mergedWith(ResearchData other)
+    {
+        Map<Identifier, Map<Identifier, EntryResearch>> copy = new HashMap<>(tabs);
+        boolean changed = false;
+        for (Map.Entry<Identifier, Map<Identifier, EntryResearch>> tab : other.tabs().entrySet()) {
+            Map<Identifier, EntryResearch> entries = new HashMap<>(copy.getOrDefault(tab.getKey(), Map.of()));
+            boolean tabChanged = false;
+            for (Map.Entry<Identifier, EntryResearch> entry : tab.getValue().entrySet()) {
+                EntryResearch mine = entries.get(entry.getKey());
+                EntryResearch merged = mine == null ? entry.getValue().withNotes("") : mine.mergedWith(entry.getValue());
+                if (merged != mine) {
+                    entries.put(entry.getKey(), merged);
+                    tabChanged = true;
+                }
+            }
+            if (tabChanged) {
+                copy.put(tab.getKey(), Map.copyOf(entries));
+                changed = true;
+            }
+        }
+        return changed ? new ResearchData(Map.copyOf(copy)) : this;
+    }
+
+    // How many entries (any tab) this research has that the other doesn't
+    public int countNotIn(ResearchData other)
+    {
+        int count = 0;
+        for (Map.Entry<Identifier, Map<Identifier, EntryResearch>> tab : tabs.entrySet()) {
+            Map<Identifier, EntryResearch> theirs = other.tabs().getOrDefault(tab.getKey(), Map.of());
+            for (Identifier id : tab.getValue().keySet()) if (!theirs.containsKey(id)) count++;
+        }
+        return count;
+    }
+
     // A copy with one entry changed (or added). The function gets null when the entry is new.
     public ResearchData update(ResearchEntry entry, UnaryOperator<@Nullable EntryResearch> change)
     {

@@ -8,6 +8,7 @@ import com.mowmaster.dust.Features.Research.ResearchData;
 import com.mowmaster.dust.Features.Research.ResearchEntry;
 import com.mowmaster.dust.Features.Research.ResearchNotesPayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 // Overview page a text box to rewrite its notes (Research Notes only; a Shared Research Guide is read-only). The box
 // starts with the built-in notes; the last few characters before the limit are counted down above the page footer.
 // The game keeps running behind it (isPauseScreen false).
+// Above the book, a search box: what's typed finds researched entries in every tab (ResearchBook's search).
 public class ResearchBookScreen extends Screen
 {
     private final ItemStack book;
@@ -28,6 +30,9 @@ public class ResearchBookScreen extends Screen
     private int left;
     private int top;
     private @Nullable MultiLineEditBox notesBox;
+    private @Nullable EditBox searchBox;
+    private static final int SEARCH_W = 120;
+    private static final int SEARCH_H = 14;
     // Show the character count once this close to the limit
     private static final int COUNT_FROM = 20;
 
@@ -55,6 +60,21 @@ public class ResearchBookScreen extends Screen
     {
         left = (this.width - ResearchBook.WIDTH) / 2;
         top = (this.height - ResearchBook.TOTAL_HEIGHT) / 2;
+        // Centred over the tabs (kept on the screen if the book reaches its top)
+        searchBox = new EditBox(this.font, left + (ResearchBook.WIDTH - SEARCH_W) / 2, Math.max(2, top - SEARCH_H - 2), SEARCH_W, SEARCH_H,
+                Component.translatable("research.dust.search.hint"));
+        searchBox.setHint(Component.translatable("research.dust.search.hint"));
+        searchBox.setMaxLength(50);
+        searchBox.setValue(ResearchBook.search);
+        searchBox.setResponder(text -> {
+            if (text.equals(ResearchBook.search)) return;
+            ResearchBook.search = text;
+            ResearchBook.listPage = 0;
+            // Typing shows the results, wherever the book was
+            if (!text.isBlank()) ResearchBook.selected = null;
+            updateNotesBox();
+        });
+        this.addRenderableWidget(searchBox);
         if (!readOnly) {
             notesBox = MultiLineEditBox.builder()
                     .setX(left + ResearchBook.RIGHT_X + 2)
@@ -156,7 +176,8 @@ public class ResearchBookScreen extends Screen
     @Override
     public boolean keyPressed(KeyEvent event)
     {
-        if (notesBox == null || getFocused() != notesBox) {
+        boolean typing = (notesBox != null && getFocused() == notesBox) || (searchBox != null && getFocused() == searchBox);
+        if (!typing) {
             InputConstants.Key key = InputConstants.getKey(event);
             int direction = MowLibKeyMappings.PAGE_NEXT.isActiveAndMatches(key) ? 1
                     : MowLibKeyMappings.PAGE_PREVIOUS.isActiveAndMatches(key) ? -1 : 0;
@@ -173,12 +194,16 @@ public class ResearchBookScreen extends Screen
     public void tick()
     {
         super.tick();
+        // Picking a tab clears the search (ResearchBook.click)
+        if (searchBox != null && !searchBox.getValue().equals(ResearchBook.search)) searchBox.setValue(ResearchBook.search);
         updateNotesBox();
     }
 
     @Override
     public void removed()
     {
+        // The side view shows the book as it was left: not a list of search results
+        ResearchBook.search = "";
         saveNotes();
         super.removed();
     }

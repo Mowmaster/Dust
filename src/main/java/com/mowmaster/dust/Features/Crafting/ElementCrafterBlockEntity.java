@@ -421,7 +421,8 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
                 ElementCraftingRecipe.ElementCost cost = recipe.elements().get(i);
                 if (i > 0) costs.append(Component.literal("  "));
                 boolean enough = dustOf(cost.element()) >= cost.amount();
-                costs.append(Component.literal(cost.amount() + " ").append(com.mowmaster.dust.Features.DustComposition.ElementNames.forClient(cost.element()))
+                // [icon]100, red while the jars hold less
+                costs.append(com.mowmaster.dust.Features.DustComposition.ElementNames.compact(cost.element(), cost.amount())
                         .withStyle(enough ? ChatFormatting.WHITE : ChatFormatting.RED));
             }
             below = Optional.of(costs);

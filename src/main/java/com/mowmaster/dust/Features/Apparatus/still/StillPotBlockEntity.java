@@ -402,7 +402,7 @@ public class StillPotBlockEntity extends ApparatusBlockEntity implements Element
     protected Component activity()
     {
         Component held = stored == null ? null : Component.translatable(labels.isEmpty() ? "dust.still.pot_holds" : "dust.still.pot_holds_labelled",
-                storedAmount, POT_CAPACITY, stored.name());
+                storedAmount, POT_CAPACITY, com.mowmaster.dust.Features.DustComposition.ElementNames.icon(stored));
         Component doing = doing();
         net.minecraft.network.chat.MutableComponent line = Component.empty().append(doing);
         if (held != null) line.append(" | ").append(held);

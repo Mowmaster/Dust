@@ -32,6 +32,14 @@ public final class DustDataMaps
             .synced(DustComposition.CODEC, false)
             .build();
 
+    // dust:elements for enchantments, in data/<namespace>/data_maps/enchantment/elements.json: an enchantment's elements
+    // and the dust each level holds (EnchantmentElements). Enchantments are a synced datapack registry, so the map can
+    // be synced too (the book shows them).
+    public static final DataMapType<net.minecraft.world.item.enchantment.Enchantment, EnchantmentElements> ENCHANTMENT_ELEMENTS = DataMapType.builder(
+                    Identifier.fromNamespaceAndPath(DustReferences.MODID, "elements"), Registries.ENCHANTMENT, EnchantmentElements.CODEC)
+            .synced(EnchantmentElements.CODEC, false)
+            .build();
+
     private DustDataMaps() {}
 
     @SubscribeEvent
@@ -39,5 +47,6 @@ public final class DustDataMaps
     {
         event.register(ELEMENTS);
         event.register(ENTITY_ELEMENTS);
+        event.register(ENCHANTMENT_ELEMENTS);
     }
 }
