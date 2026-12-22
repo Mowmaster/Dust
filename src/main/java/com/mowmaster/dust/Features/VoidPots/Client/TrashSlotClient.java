@@ -106,7 +106,7 @@ public final class TrashSlotClient
         }
     }
 
-    // Each item going in: spinning faster as it shrinks to nothing at the slot's middle, over a darkening hole
+    // Each item going in: spinning faster as it shrinks to nothing at the slot's middle
     private static void drawSucked(GuiGraphicsExtractor graphics, float cx, float cy)
     {
         long now = Util.getMillis();
@@ -114,8 +114,6 @@ public final class TrashSlotClient
         for (Sucked sucked : SUCKED) {
             float t = (now - sucked.start()) / (float) SUCK_MS;
             float scale = (1F - t) * (1F - t);
-            int hole = Math.round(8 * (1F - Math.abs(2F * t - 1F)));
-            if (hole > 0) graphics.fill((int) cx - hole, (int) cy - hole, (int) cx + hole, (int) cy + hole, 0xC0100018);
             graphics.pose().pushMatrix();
             graphics.pose().translate(cx, cy);
             graphics.pose().rotate(t * t * (float) Math.PI * 6F);
@@ -151,11 +149,16 @@ public final class TrashSlotClient
         event.setCanceled(true);
     }
 
-    // Let go: it snaps to the nearest edge (left, right or bottom) and remembers where
+    // Let go: it snaps to the nearest edge (left, right or bottom) and remembers where.
+    // Not dragging, a release over the slot is still ours: the container screen also acts on a release, and one outside
+    // its panel would throw whatever is on the cursor (the emptied bucket just handed back) out into the world.
     @SubscribeEvent
     public static void onRelease(ScreenEvent.MouseButtonReleased.Pre event)
     {
-        if (dragging == null) return;
+        if (dragging == null) {
+            if (over(place(event.getScreen()), event.getMouseX(), event.getMouseY())) event.setCanceled(true);
+            return;
+        }
         double x = event.getMouseButtonEvent().x(), y = event.getMouseButtonEvent().y();
         dragging = null;
         event.setCanceled(true);
