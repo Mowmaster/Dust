@@ -10,8 +10,8 @@ import java.util.function.Predicate;
 // Curios, if it's installed (an optional dependency): what an entity wears in its Curios slots. Safe to call without
 // Curios: CuriosSlots, the class that touches Curios' API, is only loaded when Curios is there.
 // Dust gives players a charm, a necklace and a belt slot (data/dust/curios/entities/dust.json); what fits where is the
-// item tags data/curios/tags/item/<slot>.json (DustTagProviderItem): the Archon Sigils, Prism and Heart of Mana
-// and Grimoires (charm), the Void Locket (necklace), the Void Sack, dust containers and their belts (belt).
+// item tags data/curios/tags/item/<slot>.json (DustTagProviderItem): the Archon Sigils, Prism, Heart of Mana,
+// Grimoires and the Void Sack (charm), the Void Locket (necklace), dust containers and their belts (belt).
 public final class CuriosCompat
 {
     private CuriosCompat() {}

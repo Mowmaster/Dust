@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dust:item/dust_sack_0",
+    "layer1": "dust:item/dust_sack_0_trim"
+  }
+}

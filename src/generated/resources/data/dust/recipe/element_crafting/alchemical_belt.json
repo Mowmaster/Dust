@@ -1,0 +1,22 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 100,
+      "element": "dust:vacuum"
+    }
+  ],
+  "result": {
+    "id": "dust:alchemical_belt"
+  },
+  "shaped": {
+    "key": {
+      "L": "minecraft:leather"
+    },
+    "pattern": [
+      " L ",
+      "L L",
+      " L "
+    ]
+  }
+}

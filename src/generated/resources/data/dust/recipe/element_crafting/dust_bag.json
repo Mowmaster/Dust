@@ -1,0 +1,22 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 100,
+      "element": "dust:vacuum"
+    }
+  ],
+  "result": {
+    "id": "dust:dust_bag"
+  },
+  "shaped": {
+    "key": {
+      "L": "minecraft:leather",
+      "S": "minecraft:string"
+    },
+    "pattern": [
+      "S",
+      "L"
+    ]
+  }
+}

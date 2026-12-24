@@ -1,0 +1,31 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 1000,
+      "element": "dust:vacuum"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:void"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:abyss"
+    }
+  ],
+  "result": {
+    "id": "dust:element_vat"
+  },
+  "shaped": {
+    "key": {
+      "J": "dust:dust_jar",
+      "S": "minecraft:shulker_shell"
+    },
+    "pattern": [
+      "SSS",
+      "SJS",
+      "SSS"
+    ]
+  }
+}

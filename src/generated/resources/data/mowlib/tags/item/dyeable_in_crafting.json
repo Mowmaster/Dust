@@ -1,6 +1,9 @@
 {
   "values": [
     "dust:element_crafter",
-    "dust:element_replicator"
+    "dust:element_replicator",
+    "dust:dust_sack",
+    "dust:dust_bag",
+    "dust:dust_pack"
   ]
 }

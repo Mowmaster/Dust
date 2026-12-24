@@ -47,14 +47,14 @@ public class DustTagProviderItem extends ItemTagsProvider {
         tag(DustTags.Items.SPELL_ARMOR).add(DustItemRegistry.CRYSTAL_HELMET.key()).add(DustItemRegistry.CRYSTAL_CHESTPLATE.key())
                 .add(DustItemRegistry.CRYSTAL_LEGGINGS.key()).add(DustItemRegistry.CRYSTAL_BOOTS.key());
 
-        // Curios slots (an optional dependency: Compat/Curios): the Archon trinkets and Grimoires as charms, the Void
-        // Locket as a necklace, the Void Sack, dust containers and their belts on the belt. The slots themselves: data/dust/curios/entities/dust.json
+        // Curios slots (an optional dependency: Compat/Curios): the Archon trinkets, Grimoires and the Void Sack as
+        // charms, the Void Locket as a necklace, dust containers and their belts on the belt. The slots themselves: data/dust/curios/entities/dust.json
         var charms = tag(curios("charm"));
         com.mowmaster.dust.Features.Bosses.Archons.SIGILS.values().forEach(sigil -> charms.add(sigil.key()));
-        charms.add(com.mowmaster.dust.Features.Bosses.Archons.PRISM.key()).add(com.mowmaster.dust.Features.Bosses.Archons.MANA_HEART.key()).add(DustItemRegistry.GRIMOIRE.key());
+        charms.add(com.mowmaster.dust.Features.Bosses.Archons.PRISM.key()).add(com.mowmaster.dust.Features.Bosses.Archons.MANA_HEART.key()).add(DustItemRegistry.GRIMOIRE.key())
+                .add(DustItemRegistry.VOID_SACK.key());
         tag(curios("necklace")).add(com.mowmaster.dust.Features.Bosses.Archons.VOID_LOCKET.key());
-        tag(curios("belt")).add(DustItemRegistry.VOID_SACK.key())
-                .add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key())
+        tag(curios("belt")).add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key())
                 .add(DustItemRegistry.ALCHEMICAL_BELT.key()).add(DustItemRegistry.ELEMENT_BELT.key()).add(DustItemRegistry.ELEMENTALIST_SASH.key());
 
         // The dust containers' colour washes off in a water cauldron, like leather armour's

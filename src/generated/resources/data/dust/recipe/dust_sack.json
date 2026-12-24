@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "dust:alchemical_soot",
+    "L": "minecraft:leather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "S",
+    "L",
+    "A"
+  ],
+  "result": {
+    "id": "dust:dust_sack"
+  }
+}

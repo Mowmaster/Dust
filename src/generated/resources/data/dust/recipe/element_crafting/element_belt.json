@@ -1,0 +1,35 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 500,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 500,
+      "element": "dust:water"
+    },
+    {
+      "amount": 500,
+      "element": "dust:earth"
+    },
+    {
+      "amount": 500,
+      "element": "dust:vacuum"
+    }
+  ],
+  "result": {
+    "id": "dust:element_belt"
+  },
+  "shaped": {
+    "key": {
+      "B": "dust:alchemical_belt",
+      "L": "minecraft:leather"
+    },
+    "pattern": [
+      " L ",
+      "LBL",
+      " L "
+    ]
+  }
+}

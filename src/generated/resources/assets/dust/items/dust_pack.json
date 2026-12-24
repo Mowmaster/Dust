@@ -1,0 +1,439 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:range_dispatch",
+        "entries": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/dust_pack_0",
+              "tints": [
+                {
+                  "type": "dust:pouch"
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
+            },
+            "threshold": 0.0
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/dust_pack_1",
+              "tints": [
+                {
+                  "type": "dust:pouch"
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
+            },
+            "threshold": 1.0
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/dust_pack_2",
+              "tints": [
+                {
+                  "type": "dust:pouch"
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
+            },
+            "threshold": 2.0
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/dust_pack_3",
+              "tints": [
+                {
+                  "type": "dust:pouch"
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
+            },
+            "threshold": 3.0
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/dust_pack_4",
+              "tints": [
+                {
+                  "type": "dust:pouch"
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
+            },
+            "threshold": 4.0
+          }
+        ],
+        "property": "dust:pouch_fill"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/fire"
+            },
+            "when": "dust:fire"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/water"
+            },
+            "when": "dust:water"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/earth"
+            },
+            "when": "dust:earth"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/order"
+            },
+            "when": "dust:order"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/chaos"
+            },
+            "when": "dust:chaos"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/energy"
+            },
+            "when": "dust:energy"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/explosion"
+            },
+            "when": "dust:explosion"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/ice"
+            },
+            "when": "dust:ice"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/abyss"
+            },
+            "when": "dust:abyss"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/stone"
+            },
+            "when": "dust:stone"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/mud"
+            },
+            "when": "dust:mud"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/air"
+            },
+            "when": "dust:air"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/vacuum"
+            },
+            "when": "dust:vacuum"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/motion"
+            },
+            "when": "dust:motion"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/life"
+            },
+            "when": "dust:life"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/death"
+            },
+            "when": "dust:death"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/healing"
+            },
+            "when": "dust:healing"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/metal"
+            },
+            "when": "dust:metal"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/tool"
+            },
+            "when": "dust:tool"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/damage"
+            },
+            "when": "dust:damage"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/light"
+            },
+            "when": "dust:light"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/darkness"
+            },
+            "when": "dust:darkness"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/radiance"
+            },
+            "when": "dust:radiance"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/lightning"
+            },
+            "when": "dust:lightning"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/flight"
+            },
+            "when": "dust:flight"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/change"
+            },
+            "when": "dust:change"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/slime"
+            },
+            "when": "dust:slime"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/poison"
+            },
+            "when": "dust:poison"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/spirit"
+            },
+            "when": "dust:spirit"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/seeds"
+            },
+            "when": "dust:seeds"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/growth"
+            },
+            "when": "dust:growth"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/fungus"
+            },
+            "when": "dust:fungus"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/armor"
+            },
+            "when": "dust:armor"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/protection"
+            },
+            "when": "dust:protection"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/rust"
+            },
+            "when": "dust:rust"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/crystal"
+            },
+            "when": "dust:crystal"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/gem"
+            },
+            "when": "dust:gem"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/fracture"
+            },
+            "when": "dust:fracture"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/knowledge"
+            },
+            "when": "dust:knowledge"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/creature"
+            },
+            "when": "dust:creature"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/flesh"
+            },
+            "when": "dust:flesh"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/plants"
+            },
+            "when": "dust:plants"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/trees"
+            },
+            "when": "dust:trees"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/void"
+            },
+            "when": "dust:void"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/soul"
+            },
+            "when": "dust:soul"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/magic"
+            },
+            "when": "dust:magic"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/warp"
+            },
+            "when": "dust:warp"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "dust:item/pouch_icon/sound"
+            },
+            "when": "dust:sound"
+          }
+        ],
+        "component": "dust:pouch_label",
+        "fallback": {
+          "type": "minecraft:empty"
+        },
+        "property": "minecraft:component"
+      }
+    ]
+  }
+}

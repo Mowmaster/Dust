@@ -1,6 +1,11 @@
 {
   "values": [
-    "dust:grimoire",
-    "dust:void_sack"
+    "dust:void_sack",
+    "dust:dust_sack",
+    "dust:dust_bag",
+    "dust:dust_pack",
+    "dust:alchemical_belt",
+    "dust:element_belt",
+    "dust:elementalist_sash"
   ]
 }

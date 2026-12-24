@@ -1,0 +1,35 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 1000,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:water"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:earth"
+    },
+    {
+      "amount": 1000,
+      "element": "dust:void"
+    }
+  ],
+  "result": {
+    "id": "dust:elementalist_sash"
+  },
+  "shaped": {
+    "key": {
+      "B": "dust:element_belt",
+      "S": "minecraft:shulker_shell"
+    },
+    "pattern": [
+      " S ",
+      "SBS",
+      " S "
+    ]
+  }
+}
