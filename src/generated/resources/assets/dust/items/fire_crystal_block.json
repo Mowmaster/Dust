@@ -1,6 +1,20 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dust:block/fire_crystal_block"
+    "model": "dust:block/crystal/habit/dogtooth",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -48574
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -16963
+      }
+    ]
   }
 }

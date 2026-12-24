@@ -1,0 +1,7 @@
+{
+  "parent": "dust:block/crystal/habit_cube",
+  "textures": {
+    "body": "dust:block/crystal/habit/budding_hopper",
+    "glint": "dust:block/crystal/habit/budding_hopper_glint"
+  }
+}

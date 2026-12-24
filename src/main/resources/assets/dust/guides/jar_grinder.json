@@ -89,7 +89,7 @@
       "text": {
         "translate": "guide.dust.jar_grinder.2"
       },
-      "ticks": 100,
+      "ticks": 130,
       "point": [
         1.5,
         1.6,
@@ -98,7 +98,7 @@
     },
     {
       "type": "idle",
-      "ticks": 90
+      "ticks": 120
     },
     {
       "type": "click",
@@ -115,7 +115,7 @@
       "text": {
         "translate": "guide.dust.jar_grinder.3"
       },
-      "ticks": 110,
+      "ticks": 180,
       "point": [
         1.5,
         1.6,
@@ -124,7 +124,7 @@
     },
     {
       "type": "idle",
-      "ticks": 100
+      "ticks": 170
     },
     {
       "type": "show",

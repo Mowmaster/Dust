@@ -2,6 +2,7 @@ package com.mowmaster.dust.Features.DustStorage;
 
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustStorage.Pouches.PouchTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -82,6 +83,11 @@ public class DustJarBlock extends Block implements EntityBlock, DustTubeConnecta
             if (!level.isClientSide()) HeldJarTransfer.pour(player, hand, HeldJarTransfer.of(jar), player.isShiftKeyDown(), pos);
             return InteractionResult.SUCCESS;
         }
+        // A dust container (or a belt of them) in the hand stores its dust in the jar (Pouches/PouchTransfer)
+        if (PouchTransfer.is(stack)) {
+            if (!level.isClientSide()) PouchTransfer.store(player, stack, HeldJarTransfer.of(jar), pos);
+            return InteractionResult.SUCCESS;
+        }
         // A crystal tool or armor with a spell: it fills up with the dust its spell uses
         if (com.mowmaster.dust.Features.Spells.SpellGear.is(stack)) {
             if (!level.isClientSide()) {
@@ -110,8 +116,9 @@ public class DustJarBlock extends Block implements EntityBlock, DustTubeConnecta
         return DustJarInteractions.pour(jar, stack, player) ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    // Empty hand: empties the player's dust store of the jar's element into it. Sneaking (only reaches here with both
-    // hands empty): picks the jar up, dust and all; an empty jar with an element clears it first, then is picked up.
+    // Empty hand: the player's dust of the jar's element into it (DustJarInteractions.storeFromPlayer). Sneaking (only
+    // reaches here with both hands empty): picks the jar up, dust and all; an empty jar with an element clears it first,
+    // then is picked up.
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
     {

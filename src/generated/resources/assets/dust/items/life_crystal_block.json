@@ -1,6 +1,20 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dust:block/life_crystal_block"
+    "model": "dust:block/crystal/habit/botryoidal",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -12386305
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -4325377
+      }
+    ]
   }
 }

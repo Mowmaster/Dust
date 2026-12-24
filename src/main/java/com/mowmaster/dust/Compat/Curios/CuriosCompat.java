@@ -1,5 +1,6 @@
 package com.mowmaster.dust.Compat.Curios;
 
+import com.mowmaster.dust.Compat.TransactionLeakCheck;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
@@ -24,7 +25,11 @@ public final class CuriosCompat
     // The stacks in its Curios slots that pass the test (the real stacks: changes to them stay)
     public static List<ItemStack> equipped(LivingEntity entity, Predicate<ItemStack> test)
     {
-        return loaded() ? CuriosSlots.find(entity, test) : List.of();
+        if (!loaded()) return List.of();
+        boolean before = TransactionLeakCheck.open();
+        List<ItemStack> found = CuriosSlots.find(entity, test);
+        TransactionLeakCheck.after("CuriosCompat.equipped", before);
+        return found;
     }
 
     // Something worn, and how to put a changed one back in its slot (Curios doesn't promise the stack it hands out is the one
@@ -33,7 +38,11 @@ public final class CuriosCompat
 
     public static List<Worn> worn(LivingEntity entity, Predicate<ItemStack> test)
     {
-        return loaded() ? CuriosSlots.worn(entity, test) : List.of();
+        if (!loaded()) return List.of();
+        boolean before = TransactionLeakCheck.open();
+        List<Worn> found = CuriosSlots.worn(entity, test);
+        TransactionLeakCheck.after("CuriosCompat.worn", before);
+        return found;
     }
 
     public static boolean wears(LivingEntity entity, Predicate<ItemStack> test)

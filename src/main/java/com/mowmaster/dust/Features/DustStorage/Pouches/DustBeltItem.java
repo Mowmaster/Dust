@@ -1,7 +1,9 @@
 package com.mowmaster.dust.Features.DustStorage.Pouches;
 
 import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
+import com.mowmaster.dust.Features.DustStorage.HeldJarTransfer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.SlotAccess;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.LevelReader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,17 +76,23 @@ public class DustBeltItem extends Item
         return last;
     }
 
+    // slot.set(self): some slots (Curios', where the belt is worn, and those of many mods' containers) only hand out a
+    // copy of what's in them. A belt changed without putting it back would still have what was taken off it.
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried)
     {
         if (!slot.allowModification(player)) return false;
         if (action == ClickAction.PRIMARY && DustPouchItem.is(other)) {
-            if (putOn(self, other, player)) other.shrink(1);
+            if (putOn(self, other, player)) {
+                slot.set(self);
+                other.shrink(1);
+            }
             return true;
         }
         if (action != ClickAction.SECONDARY || !other.isEmpty()) return false;
         ItemStack off = takeOff(self, player);
         if (off.isEmpty()) return false;
+        slot.set(self);
         carried.set(off);
         return true;
     }
@@ -101,6 +110,13 @@ public class DustBeltItem extends Item
         if (on.isEmpty() || !slot.mayPlace(on.getLast())) return false;
         slot.safeInsert(takeOff(self, player));
         return true;
+    }
+
+    // Sneaking with an item in hand normally skips the block's own right-click; a jar still gets it (PouchTransfer)
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player)
+    {
+        return HeldJarTransfer.isTarget(level, pos);
     }
 
     @Override

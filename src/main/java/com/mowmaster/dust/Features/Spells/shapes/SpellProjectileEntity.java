@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 // A spell in flight (the Projectile shape). It carries its spell and stats; ThrowableProjectile does the moving and
 // hit detection, using our gravity and air drag. It dissipates in a puff once it's flown the spell's range. Drawn as
 // a trail of dust in its element's colour (client side, in tick; the entity itself has no model: NoopRenderer).
+// Fluids don't touch it: it flies through water and lava as through air (updateFluidInteraction).
 //   falloff      no gravity until it's flown the spell's falloff distance (Falloff)
 //   splits       Multishot: at the falloff point it splits, this many more bolts fanning out beside it (they don't split)
 //   impact       a creature it hits takes the spell's impact damage as well as the effect (Impact Damage)
@@ -113,6 +114,22 @@ public class SpellProjectileEntity extends ThrowableProjectile
         return SpellConfig.AIR_DRAG;
     }
     //?}
+
+    // Not touched by fluids. This is where an entity notices the fluid it's in, and is pushed along by its current: not
+    // looking, it's never in water (which would take a fifth of its speed every tick, and leave a trail of bubbles) or in lava,
+    // and no current moves it.
+    @Override
+    protected boolean updateFluidInteraction()
+    {
+        return false;
+    }
+
+    // Nor by bubble columns, which would carry it up or drag it down
+    @Override
+    public void onInsideBubbleColumn(boolean downwards) {}
+
+    @Override
+    public void onAboveBubbleColumn(boolean downwards, net.minecraft.core.BlockPos pos) {}
 
     @Override
     public void tick()

@@ -25,9 +25,10 @@ import java.util.Map;
 //                                                drawn as the crystal itself (the 3D model, not a flat icon), which
 //                                                tells them apart from the alchemical crystals (DustItemRegistry.CRYSTALS).
 //                                                The large one carries its charge for Crystal Displays (LargeCrystalItem).
-//   <element>_crystal_block                      a block of the crystal (CrystalBlock), its own texture per element
+//   <element>_crystal_block                      a block of the crystal (CrystalBlock), its look by how the element's
+//                                                crystals grow (CrystalHabit), tinted its colour
 //   budding_<element>_crystal                    grows the crystals (BuddingCrystalBlock), no item; the crystal block's
-//                                                texture with one hole in the middle
+//                                                look with a bud in a pocket in the middle
 // Names are shared ("Medium Crystal"...); the element shows in the tooltip, as for the crystal items (it may not have
 // been discovered yet).
 public final class ElementCrystals

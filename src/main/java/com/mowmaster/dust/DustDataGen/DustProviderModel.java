@@ -12,6 +12,8 @@ import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.AncientLanguage.AncientLanguage;
 import com.mowmaster.dust.Features.AncientLanguage.GlyphStoneBlock;
 import com.mowmaster.dust.Features.AncientLanguage.Client.GlyphStoneTint;
+import com.mowmaster.dust.Features.Crystals.Client.ElementCrystalTint;
+import com.mowmaster.dust.Features.Crystals.CrystalHabit;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.DustComposition.DustElements;
 import com.mowmaster.dust.Features.DustComposition.ElementTesterBlock;
@@ -404,17 +406,28 @@ public class DustProviderModel extends ModelProvider {
 
     // Every element's crystal blocks (Features/Crystals/ElementCrystals):
     //   crystals    models/block/crystal/crystal_small / _medium / _large.json, shared by every element and tinted with its
-    //               colour (tint index 1: Client/ElementCrystalTint in the world, a Constant on the items), turned to the
-    //               face they grow from as vanilla's amethyst buds are (ROTATIONS_COLUMN_WITH_FACING). Their items show the
-    //               same 3D crystal (models/item/crystal/crystal_<size>.json: the block model, scaled for each display).
-    //   blocks      a cube of the element's own texture (block/crystal/<element>_crystal_block); the budding crystal is the
-    //               same texture with one hole in the middle (block/crystal/budding_<element>_crystal). Not tinted.
+    //               colour (tint index 1; the sheen on their tips 2, paler: Client/ElementCrystalTint in the world, Constants
+    //               on the items), turned to the face they grow from as vanilla's amethyst buds are
+    //               (ROTATIONS_COLUMN_WITH_FACING). Their items show the same 3D crystal (models/item/crystal/
+    //               crystal_<size>.json: the block model, scaled for each display).
+    //   blocks      one model for each crystal habit (CrystalHabit: Fire's points, Water's columns...), shared by the elements
+    //               that have it: block/crystal/habit_cube.json (hand-made) with the habit's textures, tinted the
+    //               element's colour (index 1) and its glints a pale one (index 2). Budding crystals the same, with a bud.
     private void createElementCrystals(BlockModelGenerators blockModels, ItemModelGenerators itemModels)
     {
         java.util.function.Function<String, Identifier> id = path -> Identifier.fromNamespaceAndPath(DustReferences.MODID, path);
+        TextureSlot body = TextureSlot.create("body"), glint = TextureSlot.create("glint");
+        ModelTemplate habitCube = new ModelTemplate(Optional.of(id.apply("block/crystal/habit_cube")), Optional.empty(), body, glint);
+        Map<CrystalHabit, Identifier> crystalBlocks = new java.util.EnumMap<>(CrystalHabit.class), buddingBlocks = new java.util.EnumMap<>(CrystalHabit.class);
+        for (CrystalHabit habit : CrystalHabit.values()) {
+            for (boolean budding : new boolean[] {false, true}) {
+                Identifier model = id.apply("block/crystal/habit/" + (budding ? "budding_" : "") + habit.getSerializedName());
+                (budding ? buddingBlocks : crystalBlocks).put(habit, habitCube.create(model,
+                        new TextureMapping().put(body, new Material(model)).put(glint, new Material(model.withSuffix("_glint"))), blockModels.modelOutput));
+            }
+        }
         for (DustElement element : DustElements.all()) {
-            int color = 0xFF000000 | element.color();
-            String name = element.id().getPath();
+            int color = ElementCrystalTint.body(element.color()), glints = ElementCrystalTint.glint(element.color());
             for (com.mowmaster.dust.Features.Crystals.CrystalSize size : com.mowmaster.dust.Features.Crystals.CrystalSize.values()) {
                 blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(com.mowmaster.dust.Features.Crystals.ElementCrystals.node(element, size),
                                 BlockModelGenerators.plainVariant(id.apply("block/crystal/crystal_" + size.getSerializedName())))
@@ -423,21 +436,18 @@ public class DustProviderModel extends ModelProvider {
             Identifier itemSmall = id.apply("item/crystal/crystal_small"), itemMedium = id.apply("item/crystal/crystal_medium"),
                     itemLarge = id.apply("item/crystal/crystal_large");
             itemModels.itemModelOutput.accept(com.mowmaster.dust.Features.Crystals.ElementCrystals.SMALL_ITEMS.get(element).get(),
-                    ItemModelUtils.tintedModel(itemSmall, new Constant(-1), new Constant(color)));
+                    ItemModelUtils.tintedModel(itemSmall, new Constant(-1), new Constant(color), new Constant(glints)));
             itemModels.itemModelOutput.accept(com.mowmaster.dust.Features.Crystals.ElementCrystals.MEDIUM_ITEMS.get(element).get(),
-                    ItemModelUtils.tintedModel(itemMedium, new Constant(-1), new Constant(color)));
+                    ItemModelUtils.tintedModel(itemMedium, new Constant(-1), new Constant(color), new Constant(glints)));
             itemModels.itemModelOutput.accept(com.mowmaster.dust.Features.Crystals.ElementCrystals.LARGE_ITEMS.get(element).get(),
-                    ItemModelUtils.tintedModel(itemLarge, new Constant(-1), new Constant(color)));
+                    ItemModelUtils.tintedModel(itemLarge, new Constant(-1), new Constant(color), new Constant(glints)));
             Block crystalBlock = com.mowmaster.dust.Features.Crystals.ElementCrystals.BLOCKS.get(element).get();
             Block budding = com.mowmaster.dust.Features.Crystals.ElementCrystals.BUDDING.get(element).get();
-            Identifier blockModel = ModelTemplates.CUBE_ALL.create(crystalBlock,
-                    TextureMapping.cube(new Material(id.apply("block/crystal/" + name + "_crystal_block"))), blockModels.modelOutput);
-            Identifier buddingModel = ModelTemplates.CUBE_ALL.create(budding,
-                    TextureMapping.cube(new Material(id.apply("block/crystal/budding_" + name + "_crystal"))), blockModels.modelOutput);
+            Identifier blockModel = crystalBlocks.get(CrystalHabit.of(element));
             blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(crystalBlock, BlockModelGenerators.plainVariant(blockModel)));
-            blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(budding, BlockModelGenerators.plainVariant(buddingModel)));
+            blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(budding, BlockModelGenerators.plainVariant(buddingBlocks.get(CrystalHabit.of(element)))));
             itemModels.itemModelOutput.accept(com.mowmaster.dust.Features.Crystals.ElementCrystals.BLOCK_ITEMS.get(element).get(),
-                    ItemModelUtils.plainModel(blockModel));
+                    ItemModelUtils.tintedModel(blockModel, new Constant(-1), new Constant(color), new Constant(glints)));
         }
     }
 
@@ -616,8 +626,9 @@ public class DustProviderModel extends ModelProvider {
     }
 
     // The dust containers: item/<name>_<stage> by how full they are (dust:pouch_fill, 0 to 4), greyscale in the container's
-    // colour (dust:pouch), its straps and buckles over it as they are (<name>_<stage>_trim); labelled, the element's icon on a
-    // slip of paper over that (item/pouch_icon/<element>). The belts are plain pictures.
+    // colour (dust:pouch), its straps and buckles over it as they are (<name>_<stage>_trim); labelled, the element's icon over
+    // its bottom right corner (item/pouch_icon/<element>: 32 x 32, so the icon keeps its detail at half size, with a light
+    // outline to stand out from a bag of the same colour). The belts are plain pictures.
     private void createDustContainers(ItemModelGenerators itemModels)
     {
         List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<DustElement>> icons = new java.util.ArrayList<>();

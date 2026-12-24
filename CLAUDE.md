@@ -70,6 +70,12 @@ Minecraft 26.3 (NeoForge 26.3.0.119, the main version) and 26.1.2 (NeoForge 26.1
 - Players don't store dust themselves: `CarriedDust` finds the containers they wear (Curios), and `PlayerMagicHelper`'s dust
   methods go through it. Without Curios, containers in the inventory count instead.
   Only one container or belt counts, on purpose (one belt slot): players shouldn't carry too much dust.
+  Held in the hand, containers and belts take dust from jars and store it there (`Pouches/PouchTransfer`).
+- Some slots only hand out a copy of what's in them (Curios', and any made from NeoForge's item handlers: `StackCopySlot`).
+  An item changed by a click on it (`overrideOtherStackedOnMe`...) must be put back with `slot.set(self)`, or what was taken
+  out of it is duplicated and what was put in is lost (the belts, sacks and Grimoire do this).
+- Crystal Blocks and Budding Crystals share 8 looks by how the element's crystals grow (`Features/Crystals/CrystalHabit`:
+  textures in `block/crystal/habit`, near grey, tinted in `ElementCrystalTint`). A new element needs no texture.
 - Crystal tools and armor (`Features/Spells/SpellGear`) cast from dust of their own, not the player's: tools as they strike
   (`SpellTools`, a Touch spell), armor always on while worn (`SpellArmor`, a Self spell). A spell or enchantments, never both.
 - Known gaps: the Crafter ignores the research gate on dust recipes; dust recipes don't show in the recipe book;
@@ -95,5 +101,9 @@ instant-effect potions are only researched when drunk (not splash/lingering).
 - Suggestion: MowLib's `TimedOutlines.extract` never clears its render data, and render data stays from frame to frame, so
   the last outlines drawn never go away. It should set its key to null first. Dust uses its own
   `Features/Spells/Client/BlockOutlines` until then.
+- Suggestion: `InventoryClicks.otherStackedOnMe` should put the item back with `slot.set(self)` when it changed: in a slot that
+  hands out copies (Curios'), something taken out of a paged or bundle-style item is duplicated, something put in is lost
+  (`GrimoireItem` does it itself until then). `SelectPagePayload` has the same trouble: scrolling to another page of a worn
+  item doesn't stick.
 - Suggestion: containers for a stored substance that players wear (Dust's sacks and belts: `Features/DustStorage/Pouches`,
   with `CuriosCompat.worn` to change a worn item in place), if another mod wants the same.

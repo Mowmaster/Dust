@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#body"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"uv": [0, 0, 16, 16], "texture": "#body", "cullface": "down", "tintindex": 1},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#body", "cullface": "up", "tintindex": 1},
+        "north": {"uv": [0, 0, 16, 16], "texture": "#body", "cullface": "north", "tintindex": 1},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#body", "cullface": "south", "tintindex": 1},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#body", "cullface": "west", "tintindex": 1},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#body", "cullface": "east", "tintindex": 1}
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"uv": [0, 0, 16, 16], "texture": "#glint", "cullface": "down", "tintindex": 2},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#glint", "cullface": "up", "tintindex": 2},
+        "north": {"uv": [0, 0, 16, 16], "texture": "#glint", "cullface": "north", "tintindex": 2},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#glint", "cullface": "south", "tintindex": 2},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#glint", "cullface": "west", "tintindex": 2},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#glint", "cullface": "east", "tintindex": 2}
+      }
+    }
+  ]
+}

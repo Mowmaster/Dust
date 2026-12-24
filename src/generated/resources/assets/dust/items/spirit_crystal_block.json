@@ -1,6 +1,20 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dust:block/spirit_crystal_block"
+    "model": "dust:block/crystal/habit/columnar",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -8273665
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -2889217
+      }
+    ]
   }
 }

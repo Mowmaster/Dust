@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "dust:block/crystal/budding_darkness_crystal"
-  }
-}

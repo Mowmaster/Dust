@@ -4,79 +4,42 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "dust:block/crystal/crystal_node",
+    "1": "dust:block/crystal/crystal_node_glint",
     "particle": "dust:block/crystal/crystal_node"
   },
   "elements": [
     {
       "name": "main",
-      "from": [
-        6,
-        0,
-        6
-      ],
-      "to": [
-        10,
-        8,
-        10
-      ],
+      "from": [6, 0, 6],
+      "to": [10, 8, 10],
       "faces": {
         "north": {
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ],
+          "uv": [0, 0, 4, 8],
           "texture": "#0",
           "tintindex": 1
         },
         "east": {
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ],
+          "uv": [0, 0, 4, 8],
           "texture": "#0",
           "tintindex": 1
         },
         "south": {
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ],
+          "uv": [0, 0, 4, 8],
           "texture": "#0",
           "tintindex": 1
         },
         "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ],
+          "uv": [0, 0, 4, 8],
           "texture": "#0",
           "tintindex": 1
         },
         "up": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
+          "uv": [0, 0, 4, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "down": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
+          "uv": [0, 0, 4, 4],
           "texture": "#0",
           "tintindex": 1
         }
@@ -84,64 +47,31 @@
     },
     {
       "name": "short4",
-      "from": [
-        5,
-        0,
-        6.25
-      ],
-      "to": [
-        8,
-        4,
-        9.25
-      ],
+      "from": [5, 0, 6.25],
+      "to": [8, 4, 9.25],
       "faces": {
         "north": {
-          "uv": [
-            0,
-            0,
-            3,
-            4
-          ],
+          "uv": [0, 0, 3, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "south": {
-          "uv": [
-            0,
-            0,
-            3,
-            4
-          ],
+          "uv": [0, 0, 3, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "west": {
-          "uv": [
-            0,
-            0,
-            3,
-            4
-          ],
+          "uv": [0, 0, 3, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "up": {
-          "uv": [
-            0,
-            0,
-            3,
-            3
-          ],
+          "uv": [0, 0, 3, 3],
           "texture": "#0",
           "tintindex": 1
         },
         "down": {
-          "uv": [
-            0,
-            0,
-            3,
-            3
-          ],
+          "uv": [0, 0, 3, 3],
           "texture": "#0",
           "tintindex": 1
         }
@@ -149,74 +79,36 @@
     },
     {
       "name": "short2",
-      "from": [
-        9,
-        0,
-        7
-      ],
-      "to": [
-        11,
-        4,
-        9
-      ],
+      "from": [9, 0, 7],
+      "to": [11, 4, 9],
       "faces": {
         "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            4
-          ],
+          "uv": [0, 0, 2, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "east": {
-          "uv": [
-            0,
-            0,
-            2,
-            4
-          ],
+          "uv": [0, 0, 2, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            4
-          ],
+          "uv": [0, 0, 2, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "west": {
-          "uv": [
-            0,
-            0,
-            2,
-            4
-          ],
+          "uv": [0, 0, 2, 4],
           "texture": "#0",
           "tintindex": 1
         },
         "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
+          "uv": [0, 0, 2, 2],
           "texture": "#0",
           "tintindex": 1
         },
         "down": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
+          "uv": [0, 0, 2, 2],
           "texture": "#0",
           "tintindex": 1
         }
@@ -224,151 +116,231 @@
     },
     {
       "name": "short1",
-      "from": [
-        7,
-        0,
-        10
-      ],
-      "to": [
-        8,
-        2,
-        11
-      ],
+      "from": [7, 0, 10],
+      "to": [8, 2, 11],
       "faces": {
         "east": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
+          "uv": [0, 0, 1, 2],
           "texture": "#0",
           "tintindex": 1
         },
         "south": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
+          "uv": [0, 0, 1, 2],
           "texture": "#0",
           "tintindex": 1
         },
         "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
+          "uv": [0, 0, 1, 2],
           "texture": "#0",
           "tintindex": 1
         },
         "up": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
+          "uv": [0, 0, 1, 1],
           "texture": "#0",
           "tintindex": 1
         },
         "down": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
+          "uv": [0, 0, 1, 1],
           "texture": "#0",
           "tintindex": 1
         }
       }
     },
     {
-      "from": [
-        7.5,
-        0,
-        5.25
-      ],
-      "to": [
-        9,
-        3,
-        6
-      ],
+      "from": [7.5, 0, 5.25],
+      "to": [9, 3, 6],
       "rotation": {
         "angle": 0,
         "axis": "y",
-        "origin": [
-          7.5,
-          0,
-          5.25
-        ]
+        "origin": [7.5, 0, 5.25]
       },
       "faces": {
         "north": {
-          "uv": [
-            0.5,
-            0,
-            2,
-            3
-          ],
+          "uv": [0.5, 0, 2, 3],
           "texture": "#0",
           "tintindex": 1
         },
         "east": {
-          "uv": [
-            1.25,
-            0,
-            2,
-            3
-          ],
+          "uv": [1.25, 0, 2, 3],
           "texture": "#0",
           "tintindex": 1
         },
         "south": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            3
-          ],
+          "uv": [0, 0, 1.5, 3],
           "texture": "#0",
           "tintindex": 1
         },
         "west": {
-          "uv": [
-            0,
-            0,
-            0.75,
-            3
-          ],
+          "uv": [0, 0, 0.75, 3],
           "texture": "#0",
           "tintindex": 1
         },
         "up": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            0.75
-          ],
+          "uv": [0, 0, 1.5, 0.75],
           "texture": "#0",
           "tintindex": 1
         },
         "down": {
-          "uv": [
-            0,
-            1.25,
-            1.5,
-            2
-          ],
+          "uv": [0, 1.25, 1.5, 2],
           "texture": "#0",
           "tintindex": 1
         }
       }
+    },
+    {
+      "name": "main_glint",
+      "from": [6, 0, 6],
+      "to": [10, 8, 10],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 8],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "east": {
+          "uv": [0, 0, 4, 8],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [0, 0, 4, 8],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [0, 0, 4, 8],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [0, 0, 4, 4],
+          "texture": "#1",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "name": "short4_glint",
+      "from": [5, 0, 6.25],
+      "to": [8, 4, 9.25],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 3, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [0, 0, 3, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [0, 0, 3, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [0, 0, 3, 3],
+          "texture": "#1",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "name": "short2_glint",
+      "from": [9, 0, 7],
+      "to": [11, 4, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "east": {
+          "uv": [0, 0, 2, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [0, 0, 2, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [0, 0, 2, 4],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [0, 0, 2, 2],
+          "texture": "#1",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "name": "short1_glint",
+      "from": [7, 0, 10],
+      "to": [8, 2, 11],
+      "faces": {
+        "east": {
+          "uv": [0, 0, 1, 2],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [0, 0, 1, 2],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [0, 0, 1, 2],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#1",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "from": [7.5, 0, 5.25],
+      "to": [9, 3, 6],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [7.5, 0, 5.25]
+      },
+      "faces": {
+        "north": {
+          "uv": [0.5, 0, 2, 3],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "east": {
+          "uv": [1.25, 0, 2, 3],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [0, 0, 1.5, 3],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [0, 0, 0.75, 3],
+          "texture": "#1",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [0, 0, 1.5, 0.75],
+          "texture": "#1",
+          "tintindex": 2
+        }
+      },
+      "name": "short_glint"
     }
   ]
 }

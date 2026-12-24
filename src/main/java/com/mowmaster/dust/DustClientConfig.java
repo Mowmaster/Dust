@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 // Dust's settings for this player's screen only (config/dust-client.toml, never sent to servers). Registered in
 // DustClient; editable in game from Mods > Dust > Config.
 // [research_book]: where the held research book is drawn and how big.
-// [mana_hud]: where the mana bar and dust row go (Features/Magic/Client/ManaHud).
+// [mana_hud]: where the mana bar and dust rows go (Features/Magic/Client/ManaHud).
 public final class DustClientConfig
 {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -33,7 +33,7 @@ public final class DustClientConfig
         BOOK_SCALE = BUILDER.comment("Size in percent").defineInRange("scale", 45, 20, 200);
         BUILDER.pop();
 
-        BUILDER.comment("The mana bar, with the dust you carry in a row above it").push("mana_hud");
+        BUILDER.comment("The mana bar, with the dust you carry in rows above it").push("mana_hud");
         MANA_FOLLOW_HOTBAR = BUILDER.comment("Just left of the hotbar, moving further left when the offhand slot shows there.",
                 "Set false to pin it to anchor instead").define("follow_hotbar", true);
         MANA_ANCHOR = BUILDER.comment("Which part of the screen it's pinned to (when follow_hotbar is false)").defineEnum("anchor", HudAnchor.BOTTOM_LEFT);

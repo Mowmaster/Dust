@@ -50,6 +50,7 @@ public final class DustConfig
     public static final ModConfigSpec.IntValue GOLEM_FISH_SECONDS;
     public static final ModConfigSpec.DoubleValue GOLEM_EXPERIENCE_SCALE;
     public static final ModConfigSpec.DoubleValue FELLED_LEAF_DECAY_SPEED;
+    public static final ModConfigSpec.BooleanValue TRANSACTION_LEAK_CHECK;
 
     static {
         BUILDER.push("spells").comment("Metal on a block that isn't an ore: the nugget it drops when broken, by weight").push("metal");
@@ -151,6 +152,12 @@ public final class DustConfig
         FELLED_LEAF_DECAY_SPEED = BUILDER.comment("How many times faster than usual the leaves of a tree felled by a Woodcut golem or the Trees",
                         "felling spell fall away (1: as fast as leaves usually decay)")
                 .defineInRange("felled_leaf_decay_speed", 4.0, 1.0, 50.0);
+        BUILDER.pop();
+
+        BUILDER.comment("For tracking down problems (Compat/TransactionLeakCheck)").push("debug");
+        TRANSACTION_LEAK_CHECK = BUILDER.comment("Log an error when any mod leaves an item/fluid/energy transfer transaction open on the server",
+                        "(\"A root transaction ... is already active on this thread\" crashes), naming the class that opened it")
+                .define("transaction_leak_check", false);
         BUILDER.pop();
     }
 

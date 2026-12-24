@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "dust:block/crystal/protection_crystal_block"
-  }
-}

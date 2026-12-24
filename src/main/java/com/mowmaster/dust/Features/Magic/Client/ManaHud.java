@@ -3,7 +3,8 @@ package com.mowmaster.dust.Features.Magic.Client;
 import com.mowmaster.dust.DustClientConfig;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.EffectScrolls.DustMagic.DustMagicAttachmentHelper;
-import com.mowmaster.dust.Features.DustStorage.Pouches.DustPouchItem;
+import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustStorage.Pouches.CarriedDust;
 import com.mowmaster.dust.Features.Magic.PlayerMagicHelper;
 import com.mowmaster.mowlib.client.HudAnchor;
 import net.minecraft.client.DeltaTracker;
@@ -15,8 +16,12 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 
-// The mana HUD: the mana bar in its frame, with the dust carried in a row above it (below it when pinned to the top of
-// the screen). Where it goes is [mana_hud] in config/dust-client.toml (DustClientConfig):
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+// The mana HUD: the mana bar in its frame, with the dust carried in rows above it (below it when pinned to the top of the
+// screen). Where it goes is [mana_hud] in config/dust-client.toml (DustClientConfig):
 //   follow_hotbar = true   just left of the hotbar (the default). When the offhand slot is showing on that side (it
 //                          is whenever the offhand holds something, for right-handed players), it moves left of that.
 //   follow_hotbar = false  pinned to anchor (one of MowLib's nine HudAnchor places)
@@ -137,42 +142,65 @@ public final class ManaHud
         graphics.pose().popMatrix();
     }
 
-    // The dust carried: each container worn (Features/DustStorage/Pouches), once the player's magic has awakened. A labelled one
-    // shows its element's icon and how much is in it; any other just the icons of the first UNLABELLED_ICONS elements in it
-    // (its tooltip has the amounts). They run along rows as wide as the mana bar, the next row further from it.
-    private static final int UNLABELLED_ICONS = 5;
-    private static final int ICON = 9, ROW = 11, CONTAINER_GAP = 5;
-    // Looked up once a tick: finding what's worn goes through every Curios slot
-    private static java.util.List<net.minecraft.world.item.ItemStack> containers = java.util.List.of();
-    private static int containersAt = -1;
+    // The dust carried in the containers worn (Features/DustStorage/Pouches), once the player's magic has awakened, in the
+    // order CarriedDust.toShow gives: what's in labelled containers, then the rest, the most first. The first COUNTED
+    // elements show how much there is of each, in COLUMNS columns as wide as the mana bar; any more are just their icons,
+    // carrying on after them. Columns don't move as the amounts change. The rows read from the top down, the last one
+    // against the bar (or the first, when the bar is pinned to the top of the screen and they go below it).
+    // The icons are half their art's 16 x 16, so they stay sharp at the usual GUI scales.
+    private static final int COUNTED = 7, COLUMNS = 4;
+    private static final int COLUMN = WIDTH / COLUMNS, ICON = 8, ICON_STEP = 10, ROW = 10;
+
+    // One element on the HUD: its icon, how much there is ("" for just the icon), and where, from the rows' top left
+    private record Shown(Identifier icon, String amount, int x, int y) {}
+
+    // Laid out once a tick: finding what's worn goes through every Curios slot
+    private static List<Shown> shown = List.of();
+    private static int rows;
+    private static int laidOutAt = -1;
+
+    private static void layOut(LocalPlayer player)
+    {
+        List<Shown> found = new ArrayList<>();
+        int x = 0, row = 0;
+        for (Map.Entry<DustElement, Integer> held : CarriedDust.toShow(player)) {
+            boolean counted = found.size() < COUNTED;
+            if (x + (counted ? COLUMN : ICON) > WIDTH) {
+                x = 0;
+                row++;
+            }
+            found.add(new Shown(held.getKey().icon(), counted ? amount(held.getValue()) : "", x, row * ROW));
+            x += counted ? COLUMN : ICON_STEP;
+        }
+        shown = List.copyOf(found);
+        rows = row + 1;
+    }
+
+    // 999, 1K, 1.2K, 12K: always short enough for a column, and rounded down (never more than there is)
+    public static String amount(int amount)
+    {
+        if (amount < 1000) return String.valueOf(amount);
+        int tenths = amount < 10000 ? amount / 100 % 10 : 0;
+        return amount / 1000 + (tenths == 0 ? "" : "." + tenths) + "K";
+    }
 
     public static void renderDust(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
     {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || hudHidden(Minecraft.getInstance()) || player.isSpectator() || !PlayerMagicHelper.isAwakened(player)) return;
-        if (player.tickCount != containersAt) {
-            containers = com.mowmaster.dust.Features.DustStorage.Pouches.CarriedDust.containers(player);
-            containersAt = player.tickCount;
+        if (player.tickCount != laidOutAt) {
+            layOut(player);
+            laidOutAt = player.tickCount;
         }
-        if (containers.isEmpty()) return;
+        if (shown.isEmpty()) return;
         panel(graphics, player);
         Font font = Minecraft.getInstance().font;
-        int x = panelX;
-        int y = rowBelow ? panelY + FRAME_HEIGHT + 2 : panelY;
-        for (var container : containers) {
-            var label = DustPouchItem.label(container);
-            var dust = DustPouchItem.contents(container);
-            String amount = label == null ? "" : String.valueOf(dust.total());
-            var icons = label != null ? java.util.List.of(label) : dust.dust().keySet().stream().limit(UNLABELLED_ICONS).toList();
-            if (icons.isEmpty()) continue;
-            int width = icons.size() * ICON + (label == null ? 0 : 1 + font.width(amount));
-            if (x > panelX && x + width > panelX + WIDTH) {
-                x = panelX;
-                y += rowBelow ? ROW : -ROW;
-            }
-            for (int i = 0; i < icons.size(); i++) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icons.get(i).icon(), x + i * ICON, y, ICON, ICON, 0xFFFFFFFF);
-            if (label != null) graphics.text(font, amount, x + ICON + 1, y + 1, 0xFFFFFFFF, true);
-            x += width + CONTAINER_GAP;
+        int top = rowBelow ? panelY + FRAME_HEIGHT + 2 : panelY - (rows - 1) * ROW;
+        for (Shown each : shown) {
+            int x = panelX + each.x, y = top + each.y;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, each.icon, x, y, ICON, ICON, 0xFFFFFFFF);
+            // The widest amounts (1.2K) up against their icon, to keep clear of the next one
+            if (!each.amount.isEmpty()) graphics.text(font, each.amount, x + ICON + (each.amount.length() > 3 ? 0 : 1), y, 0xFFFFFFFF, true);
         }
     }
 }

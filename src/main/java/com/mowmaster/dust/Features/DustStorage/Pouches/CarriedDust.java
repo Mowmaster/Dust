@@ -9,8 +9,11 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
 
 // The dust a player carries: what's in the dust containers they wear (DustPouchItem, worn themselves or on a belt:
@@ -20,12 +23,13 @@ import java.util.function.ToIntFunction;
 // to wear one, so the first in the inventory does).
 //   going in     labelled containers of that element first, then ones already holding some, then any with room
 //   coming out   unlabelled containers first, so labelled ones are kept in reserve
+// The same goes for a single container or belt in the hand (addTo, removeFrom: PouchTransfer).
 // Works on both sides (a player's client knows what they wear), but only the server should change anything.
 public final class CarriedDust
 {
     private CarriedDust() {}
 
-    private static boolean carriesDust(ItemStack stack)
+    static boolean carriesDust(ItemStack stack)
     {
         return stack.getItem() instanceof DustPouchItem || stack.getItem() instanceof DustBeltItem;
     }
@@ -45,28 +49,34 @@ public final class CarriedDust
     public static List<ItemStack> containers(Player player)
     {
         List<ItemStack> found = new ArrayList<>();
-        for (Worn worn : worn(player)) {
-            if (DustPouchItem.is(worn.stack())) found.add(worn.stack());
-            else found.addAll(DustBeltItem.containers(worn.stack()));
-        }
+        for (Worn worn : worn(player)) found.addAll(containersOn(worn.stack()));
         return found;
     }
 
-    // Goes over every container worn, letting change alter each (it returns how much it moved); anything altered is put back
-    // on the player. Returns the total moved.
+    // One stack's containers: itself, or those on a belt (copies of them)
+    static List<ItemStack> containersOn(ItemStack stack)
+    {
+        return DustPouchItem.is(stack) ? List.of(stack) : DustBeltItem.containers(stack);
+    }
+
+    // Goes over one stack's containers, letting change alter each (it returns how much it moved). Returns the total moved.
+    private static int alter(ItemStack stack, ToIntFunction<ItemStack> change)
+    {
+        if (DustPouchItem.is(stack)) return change.applyAsInt(stack);
+        List<ItemStack> on = DustBeltItem.containers(stack);
+        int moved = 0;
+        for (ItemStack container : on) moved += change.applyAsInt(container);
+        if (moved > 0) DustBeltItem.setContainers(stack, on);
+        return moved;
+    }
+
+    // The same over every container worn; anything altered is put back on the player
     private static int alter(Player player, ToIntFunction<ItemStack> change)
     {
         int moved = 0;
         for (Worn worn : worn(player)) {
             ItemStack stack = worn.stack().copy();
-            int here = 0;
-            if (DustPouchItem.is(stack)) {
-                here = change.applyAsInt(stack);
-            } else {
-                List<ItemStack> on = DustBeltItem.containers(stack);
-                for (ItemStack container : on) here += change.applyAsInt(container);
-                if (here > 0) DustBeltItem.setContainers(stack, on);
-            }
+            int here = alter(stack, change);
             if (here > 0) worn.save().accept(stack);
             moved += here;
         }
@@ -74,7 +84,7 @@ public final class CarriedDust
     }
 
     // What one container holds for this player (more while Crystallized: PlayerMagicHelper.boosted)
-    private static int capacity(Player player, ItemStack pouch)
+    static int capacity(Player player, ItemStack pouch)
     {
         return PlayerMagicHelper.boosted(player, ((DustPouchItem) pouch.getItem()).capacity());
     }
@@ -86,11 +96,62 @@ public final class CarriedDust
         return all;
     }
 
+    // Everything carried, in the order to show it (the mana HUD): first the elements containers are labelled for, in the
+    // order they're worn (0 when there's none left: it's still set aside for them), then the rest, the most first. Each
+    // with all there is of it, whichever containers it's in.
+    public static List<Map.Entry<DustElement, Integer>> toShow(Player player)
+    {
+        List<ItemStack> containers = containers(player);
+        Map<DustElement, Integer> all = new LinkedHashMap<>();
+        for (ItemStack pouch : containers) {
+            DustElement label = DustPouchItem.label(pouch);
+            if (label != null) all.put(label, 0);
+        }
+        int labelled = all.size();
+        for (ItemStack pouch : containers) DustPouchItem.contents(pouch).dust().forEach((element, amount) -> all.merge(element, amount, Integer::sum));
+        List<Map.Entry<DustElement, Integer>> shown = new ArrayList<>(all.entrySet());
+        shown.subList(labelled, shown.size()).sort(Map.Entry.<DustElement, Integer>comparingByValue().reversed());
+        return shown;
+    }
+
     public static int amount(Player player, DustElement element)
     {
+        return amountIn(containers(player), element);
+    }
+
+    static int amountIn(List<ItemStack> containers, DustElement element)
+    {
         int amount = 0;
-        for (ItemStack pouch : containers(player)) amount += DustPouchItem.contents(pouch).of(element);
+        for (ItemStack pouch : containers) amount += DustPouchItem.contents(pouch).of(element);
         return amount;
+    }
+
+    // ---- storing what's carried in a jar, by hand (a click on a Dust Jar, an Element Vat or an Element Crafter's jar) ----
+
+    // The elements to store, in the order to offer them: those in unlabelled containers, then those only in labelled ones
+    public static List<DustElement> toStore(Player player)
+    {
+        return toStore(containers(player));
+    }
+
+    static List<DustElement> toStore(List<ItemStack> containers)
+    {
+        Set<DustElement> elements = new LinkedHashSet<>();
+        for (boolean labelled : new boolean[] {false, true}) {
+            for (ItemStack pouch : containers) {
+                if ((DustPouchItem.label(pouch) != null) == labelled) elements.addAll(DustPouchItem.contents(pouch).dust().keySet());
+            }
+        }
+        return List.copyOf(elements);
+    }
+
+    // How much of an element one click stores: what's in the unlabelled containers; only when they hold none of it, what's
+    // in the labelled ones (the next click, then). Taken out with remove, which goes in the same order.
+    public static int toStore(Player player, DustElement element)
+    {
+        List<ItemStack> containers = containers(player);
+        int loose = amountIn(containers.stream().filter(pouch -> DustPouchItem.label(pouch) == null).toList(), element);
+        return loose > 0 ? loose : amountIn(containers, element);
     }
 
     // The most of this element they could carry, were everything that takes it empty
@@ -113,10 +174,22 @@ public final class CarriedDust
             for (ItemStack pouch : containers(player)) room += DustPouchItem.room(pouch, element, capacity(player, pouch));
             return Math.min(amount, room);
         }
+        return add(player, element, amount, change -> alter(player, change));
+    }
+
+    // Into one stack's containers (held in the hand), as much as fits; returns how much
+    static int addTo(Player player, ItemStack stack, DustElement element, int amount)
+    {
+        return add(player, element, amount, change -> alter(stack, change));
+    }
+
+    // containers: goes over the containers to fill with a change to make to each (alter)
+    private static int add(Player player, DustElement element, int amount, Consumer<ToIntFunction<ItemStack>> containers)
+    {
         int[] left = {amount};
         for (int pass = 0; pass < 3 && left[0] > 0; pass++) {
             int now = pass;
-            alter(player, pouch -> {
+            containers.accept(pouch -> {
                 boolean mine = switch (now) {
                     case 0 -> element.equals(DustPouchItem.label(pouch));
                     case 1 -> DustPouchItem.contents(pouch).of(element) > 0;
@@ -137,10 +210,21 @@ public final class CarriedDust
     {
         if (amount <= 0) return 0;
         if (simulate) return Math.min(amount, amount(player, element));
+        return remove(element, amount, change -> alter(player, change));
+    }
+
+    // Out of one stack's containers (held in the hand); returns how much came out
+    static int removeFrom(ItemStack stack, DustElement element, int amount)
+    {
+        return remove(element, amount, change -> alter(stack, change));
+    }
+
+    private static int remove(DustElement element, int amount, Consumer<ToIntFunction<ItemStack>> containers)
+    {
         int[] left = {amount};
         for (int pass = 0; pass < 2 && left[0] > 0; pass++) {
             boolean labelled = pass == 1;
-            alter(player, pouch -> {
+            containers.accept(pouch -> {
                 if ((DustPouchItem.label(pouch) != null) != labelled) return 0;
                 int moved = Math.min(left[0], DustPouchItem.contents(pouch).of(element));
                 if (moved <= 0) return 0;

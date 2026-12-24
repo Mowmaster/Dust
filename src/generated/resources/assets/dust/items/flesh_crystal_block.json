@@ -1,6 +1,20 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dust:block/flesh_crystal_block"
+    "model": "dust:block/crystal/habit/garnet",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -13451376
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -5380653
+      }
+    ]
   }
 }

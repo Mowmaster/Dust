@@ -3,6 +3,8 @@ package com.mowmaster.dust.Features.DustStorage;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustStorage.Pouches.CarriedDust;
+import com.mowmaster.dust.Features.DustStorage.Pouches.PouchTransfer;
 import com.mowmaster.dust.Features.Magic.PlayerMagicHelper;
 import com.mowmaster.mowlib.util.LeftClickCooldown;
 import net.minecraft.network.chat.Component;
@@ -20,20 +22,23 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 //   right-click with a Jar Label     sticks it on that side (it shows the element and amount: Client/DustJarRenderer)
 //   right-click with shears          scrapes that side's label off (the label is lost)
 //   (your dust store: the dust containers you wear, Pouches/CarriedDust)
-//   right-click, empty hand          empties your dust store of the jar's element into it (as much as fits); an
-//                                    empty jar with no element takes the first element you carry
-//   left-click                       takes 1% of how much of an element you can carry into your dust store (at least 1)
-//   sneak + left-click               takes 10% (at least 10)
+//   right-click, empty hand          puts your dust store's dust of the jar's element into it (as much as fits): what's in
+//                                    unlabelled containers, or if they hold none of it, what's in labelled ones. An empty
+//                                    jar with no element takes the first element you carry, unlabelled containers first
+//   left-click                       takes 1 dust into your dust store
+//   sneak + left-click               takes 10
 //   sneak + right-click, empty hand  picks the jar up, dust and all; an empty jar with an element clears it first
 //                                    (MowLib's pick-up key picks any jar up straight away, element and all)
 // With a Dust Jar in the hand, dust goes between the two jars instead (HeldJarTransfer): left-click takes 1000 into the
-// held jar (sneak: all it can), right-click pours 100 from it (sneak: all it can).
+// held jar (sneak: all it can), right-click pours 100 from it (sneak: all it can). With a dust container (or a belt of
+// them) in the hand, between it and the jar (Pouches/PouchTransfer): left-click takes 10 (sneak: 100), right-click stores
+// all it has of the jar's element.
 // An empty jar left-clicked is mined as normal.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class DustJarInteractions
 {
-    public static final int CLICK_PERCENT = 1, CLICK_MINIMUM = 1;
-    public static final int SNEAK_PERCENT = 10, SNEAK_MINIMUM = 10;
+    // What a left-click with the hand takes, and a sneaking one (the Element Crafter's jars too)
+    public static final int TAKE = 1, SNEAK_TAKE = 10;
 
     private DustJarInteractions() {}
 
@@ -49,14 +54,13 @@ public final class DustJarInteractions
         return true;
     }
 
-    // Takes percent of the player's capacity for one element (at least minimum, as far as the jar holds that much and
-    // the store has room) from the jar into their dust store (server)
-    public static void takeIntoStore(DustJarBlockEntity jar, Player player, int percent, int minimum)
+    // Takes this much dust (as far as the jar holds it and the store has room) from the jar into the player's dust store
+    // (server)
+    public static void takeIntoStore(DustJarBlockEntity jar, Player player, int amount)
     {
         DustElement element = jar.element();
         if (element == null || jar.amount() <= 0) return;
-        int wanted = Math.max(minimum, PlayerMagicHelper.dustCap(player, element) * percent / 100);
-        int fits = PlayerMagicHelper.addDust(player, element, Math.min(wanted, jar.amount()), true);
+        int fits = PlayerMagicHelper.addDust(player, element, Math.min(amount, jar.amount()), true);
         if (fits <= 0) {
             player.sendOverlayMessage(Component.translatable("dust.dust_jar.full_store", elementName(element, player)));
             return;
@@ -67,18 +71,20 @@ public final class DustJarInteractions
         showContents(jar, player);
     }
 
-    // The player's dust of the jar's element into the jar, as much as fits (server). A jar with no element takes the
-    // first element the player carries (the dust store keeps the order they were picked up in).
+    // The player's dust of the jar's element into the jar, as much as fits (server): one click takes from their unlabelled
+    // containers, or if those hold none of it, from their labelled ones (CarriedDust.toStore). A jar with no element takes
+    // the first element they carry, in the same order.
     public static void storeFromPlayer(DustJarBlockEntity jar, Player player)
     {
         DustElement element = jar.element();
-        if (element == null) element = PlayerMagicHelper.carriedDust(player).keySet().stream().findFirst().orElse(null);
+        if (element == null) element = CarriedDust.toStore(player).stream().findFirst().orElse(null);
         // Carrying none of it: what the jar holds instead ([icon]512 / 1000)
-        if (element == null || PlayerMagicHelper.dust(player, element) <= 0) {
+        int carried = element == null ? 0 : CarriedDust.toStore(player, element);
+        if (carried <= 0) {
             showContents(jar, player);
             return;
         }
-        int fits = jar.insertDust(element, PlayerMagicHelper.dust(player, element), true);
+        int fits = jar.insertDust(element, carried, true);
         if (fits <= 0) {
             showContents(jar, player);
             return;
@@ -147,7 +153,11 @@ public final class DustJarInteractions
             HeldJarTransfer.take(player, net.minecraft.world.InteractionHand.MAIN_HAND, HeldJarTransfer.of(jar), player.isShiftKeyDown(), event.getPos());
             return;
         }
-        if (player.isShiftKeyDown()) takeIntoStore(jar, player, SNEAK_PERCENT, SNEAK_MINIMUM);
-        else takeIntoStore(jar, player, CLICK_PERCENT, CLICK_MINIMUM);
+        // A dust container in the hand: into it (PouchTransfer: 10, sneaking 100)
+        if (PouchTransfer.is(player.getMainHandItem())) {
+            PouchTransfer.take(player, player.getMainHandItem(), HeldJarTransfer.of(jar), player.isShiftKeyDown(), event.getPos());
+            return;
+        }
+        takeIntoStore(jar, player, player.isShiftKeyDown() ? SNEAK_TAKE : TAKE);
     }
 }

@@ -4,7 +4,9 @@ import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.DustComposition.ElementNames;
+import com.mowmaster.dust.Features.DustStorage.HeldJarTransfer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.LevelReader;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -30,6 +33,8 @@ import java.util.function.Consumer;
 //   its colour      the player's (MowLib's dyes, in the crafting grid; washed off in a cauldron), else its label's
 //                   element's, else leather
 //   element dust    clicked onto it in an inventory goes in, like items into a bundle
+//   jars            held, it takes dust from Dust Jars, Element Vats and an Element Crafter's jars, and stores it there
+//                   (PouchTransfer)
 public class DustPouchItem extends Item
 {
     // The colour of a plain one: a bundle's leather
@@ -115,6 +120,13 @@ public class DustPouchItem extends Item
         }
     }
 
+    // Sneaking with an item in hand normally skips the block's own right-click; a jar still gets it (PouchTransfer)
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player)
+    {
+        return HeldJarTransfer.isTarget(level, pos);
+    }
+
     // ---- in an inventory ----
 
     // Element dust clicked onto it goes in, as much as fits
@@ -126,6 +138,8 @@ public class DustPouchItem extends Item
         int moved = Math.min(action == ClickAction.PRIMARY ? other.getCount() : 1, room(self, element, capacity));
         if (moved > 0) {
             setContents(self, contents(self).plus(element, moved));
+            // Put back: some slots only hand out a copy (DustBeltItem)
+            slot.set(self);
             other.shrink(moved);
             player.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
         }

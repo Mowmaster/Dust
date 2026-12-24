@@ -1,6 +1,20 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dust:block/air_crystal_block"
+    "model": "dust:block/crystal/habit/hopper",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -48385
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -16897
+      }
+    ]
   }
 }

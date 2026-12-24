@@ -35,6 +35,9 @@ public final class HeldJarTransfer
 
         int amount();
 
+        // The most it holds
+        int capacity();
+
         // Up to count of this element in; returns how much went in
         int insert(DustElement element, int count);
 
@@ -48,6 +51,7 @@ public final class HeldJarTransfer
         {
             @Override public @Nullable DustElement element() { return jar.element(); }
             @Override public int amount() { return jar.amount(); }
+            @Override public int capacity() { return jar.capacity(); }
             @Override public int insert(DustElement element, int count) { return jar.insertDust(element, count, false); }
             @Override public int extract(int count) { return jar.extract(count); }
         };
@@ -59,9 +63,17 @@ public final class HeldJarTransfer
         {
             @Override public @Nullable DustElement element() { return crafter.jarElement(jar); }
             @Override public int amount() { return crafter.jarAmount(jar); }
+            @Override public int capacity() { return com.mowmaster.dust.Features.Crafting.ElementCrafterLayout.JAR_CAPACITY; }
             @Override public int insert(DustElement element, int count) { return crafter.insert(jar, element, count, false); }
             @Override public int extract(int count) { return crafter.takeFromJar(jar, count); }
         };
+    }
+
+    // Whether the block here has jars that a held jar or dust container (Pouches/PouchTransfer) works on
+    public static boolean isTarget(net.minecraft.world.level.LevelReader level, BlockPos pos)
+    {
+        var blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof DustJarBlockEntity || blockEntity instanceof com.mowmaster.dust.Features.Crafting.ElementCrafterBlockEntity;
     }
 
     public static boolean isJar(ItemStack stack)

@@ -67,7 +67,10 @@ public class GrimoireItem extends Item implements IPagedStorageItem, com.mowmast
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried)
     {
-        return PagedStorageInteractions.otherStackedOnMe(this, self, other, slot, action, player, carried);
+        if (!PagedStorageInteractions.otherStackedOnMe(this, self, other, slot, action, player, carried)) return false;
+        // Put back: some slots (Curios', where it's worn) only hand out a copy, and would keep the book as it was
+        slot.set(self);
+        return true;
     }
 
     @Override

@@ -9,7 +9,11 @@
       },
       {
         "type": "minecraft:constant",
-        "value": -16755286
+        "value": -13866070
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -5783076
       }
     ]
   }

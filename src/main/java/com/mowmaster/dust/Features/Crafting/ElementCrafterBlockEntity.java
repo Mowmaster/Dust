@@ -6,6 +6,7 @@ import com.mowmaster.dust.DustRegistries.DustRecipeRegistry;
 import com.mowmaster.dust.Features.DustComposition.CrystalElements;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.DustComposition.DustElements;
+import com.mowmaster.dust.Features.DustStorage.Pouches.CarriedDust;
 import com.mowmaster.mowlib.slots.IModelSlots;
 import com.mowmaster.mowlib.slots.ModelSlot;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
@@ -182,18 +183,18 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
         return moved;
     }
 
-    // The player's dust store of the jar's element into it, as much as fits (server). An unset jar takes the first
-    // element they carry that no other jar is set to (else the first they carry). Returns how much went in.
+    // The player's dust store of the jar's element into it, as much as fits (server): out of their unlabelled containers, or
+    // if those hold none of it, their labelled ones (CarriedDust.toStore). An unset jar takes the first element they carry,
+    // in that order, that no other jar is set to (else the first they carry). Returns how much went in.
     public int pourFromStore(int jar, Player player)
     {
         DustElement element = jarElements[jar];
         if (element == null) {
-            java.util.Set<DustElement> carried = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.carriedDust(player).keySet();
-            element = carried.stream().filter(e -> com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, e) > 0 && !jarSetTo(e)).findFirst()
-                    .orElse(carried.stream().filter(e -> com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, e) > 0).findFirst().orElse(null));
+            List<DustElement> carried = CarriedDust.toStore(player);
+            element = carried.stream().filter(e -> !jarSetTo(e)).findFirst().orElse(carried.stream().findFirst().orElse(null));
             if (element == null) return 0;
         }
-        int fits = insert(jar, element, com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, element), true);
+        int fits = insert(jar, element, CarriedDust.toStore(player, element), true);
         if (fits <= 0) return 0;
         int moved = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.removeDust(player, element, fits, false);
         return insert(jar, element, moved, false);
@@ -283,14 +284,13 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
         return taken;
     }
 
-    // Left-click a jar: as a Dust Jar, percent of how much of an element the player can carry (at least minimum, as far
-    // as the jar holds that much and their store has room) into their dust store (server). False if the jar is empty.
-    public boolean takeIntoStore(int jar, Player player, int percent, int minimum)
+    // Left-click a jar: as a Dust Jar, this much dust (as far as the jar holds it and their store has room) into the
+    // player's dust store (server). False if the jar is empty.
+    public boolean takeIntoStore(int jar, Player player, int amount)
     {
         DustElement element = jarElements[jar];
         if (element == null || jarAmounts[jar] <= 0) return false;
-        int wanted = Math.max(minimum, com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dustCap(player, element) * percent / 100);
-        int fits = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.addDust(player, element, Math.min(wanted, jarAmounts[jar]), true);
+        int fits = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.addDust(player, element, Math.min(amount, jarAmounts[jar]), true);
         if (fits <= 0) {
             player.sendOverlayMessage(Component.translatable("dust.dust_jar.full_store", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player)));
             return true;

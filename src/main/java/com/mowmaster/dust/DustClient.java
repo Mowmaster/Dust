@@ -213,15 +213,14 @@ public class DustClient {
         event.register(List.of(new com.mowmaster.dust.Features.DustStorage.Client.DustTubeTint()), DustBlockRegistry.DUST_TUBE.get());
         // A Dust Pile in the mix of its elements' colours (tint index 0)
         event.register(List.of(new com.mowmaster.dust.Features.DustStorage.Client.DustPileTint()), DustBlockRegistry.DUST_PILE.get());
-        // Every element's crystals (small, medium, large): their element's colour. Crystal blocks and budding crystals have
-        // their own textures.
+        // Every element's crystals (small, medium, large), crystal blocks and budding crystals: their element's colour
         for (var element : com.mowmaster.dust.Features.DustComposition.DustElements.all()) {
             event.register(com.mowmaster.dust.Features.Crystals.Client.ElementCrystalTint.of(element),
-                    com.mowmaster.dust.Features.Crystals.ElementCrystals.nodesOf(element).toArray(net.minecraft.world.level.block.Block[]::new));
+                    com.mowmaster.dust.Features.Crystals.ElementCrystals.allOf(element).toArray(net.minecraft.world.level.block.Block[]::new));
         }
-        // Each elemental tree's fruit in its element's colour (tint index 1, as crystals)
+        // Each elemental tree's fruit in its element's colour (tint index 1)
         for (var set : com.mowmaster.dust.Features.Trees.ElementalWoods.all()) {
-            event.register(com.mowmaster.dust.Features.Crystals.Client.ElementCrystalTint.of(set.type().element()), set.fruitPod().get());
+            event.register(com.mowmaster.dust.Features.Crystals.Client.ElementCrystalTint.plain(set.type().element()), set.fruitPod().get());
         }
         // The Still Tower's window in its element's colour (tint index 3)
         event.register(com.mowmaster.dust.Features.Apparatus.still.StillTowerTint.all(), DustBlockRegistry.STILL_TOWER.get());

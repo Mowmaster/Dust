@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 // The crystal on a Crystal Display: the large crystal model (models/block/crystal/crystal_large.json, its faces on tint
-// index 1) standing still on the stand's top (17 pixels up), as if placed there: a centrepiece. A 2x2 or 3x3 group draws one crystal twice or
+// index 1, its glints on 2) standing still on the stand's top (17 pixels up), as if placed there: a centrepiece. A 2x2 or 3x3 group draws one crystal twice or
 // three times as big over the middle of the square, from its master; the others draw none. Its colour is the
 // display's crystal's (a group's: the mix of all its crystals), grey once spent or inert; a working crystal glows.
 public class CrystalDisplayRenderer implements BlockEntityRenderer<CrystalDisplayBlockEntity, CrystalDisplayRenderer.State>
@@ -45,7 +45,7 @@ public class CrystalDisplayRenderer implements BlockEntityRenderer<CrystalDispla
     {
         float scale;
         double offset;
-        int color = 0xFFFFFFFF;
+        int color = 0xFFFFFFFF, glint = 0xFFFFFFFF;
         boolean glowing;
     }
 
@@ -63,7 +63,9 @@ public class CrystalDisplayRenderer implements BlockEntityRenderer<CrystalDispla
         state.scale = shown ? display.groupSize() : 0;
         state.offset = (display.groupSize() - 1) / 2.0;
         state.glowing = !display.groupSpent();
-        state.color = display.groupSpent() ? SPENT_COLOR : 0xFF000000 | display.groupColor();
+        int color = display.groupSpent() ? SPENT_COLOR : display.groupColor();
+        state.color = ElementCrystalTint.body(color);
+        state.glint = ElementCrystalTint.glint(color);
     }
 
     @Override
@@ -77,7 +79,7 @@ public class CrystalDisplayRenderer implements BlockEntityRenderer<CrystalDispla
         poseStack.scale(state.scale, state.scale, state.scale);
         poseStack.translate(-0.5, 0, -0.5);
         int light = state.glowing ? 0xF000F0 : state.lightCoords;
-        collector.submitBlockModel(poseStack, Sheets.cutoutBlockItemSheet(), List.of(crystal), new int[]{-1, state.color}, light, OverlayTexture.NO_OVERLAY, 0);
+        collector.submitBlockModel(poseStack, Sheets.cutoutBlockItemSheet(), List.of(crystal), new int[]{-1, state.color, state.glint}, light, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
 

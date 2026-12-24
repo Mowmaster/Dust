@@ -28,7 +28,6 @@ public class DustJarItem extends BlockItem implements IKeyPlaceable
     @Override
     public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player)
     {
-        net.minecraft.world.level.block.entity.BlockEntity blockEntity = level.getBlockEntity(pos);
-        return blockEntity instanceof DustJarBlockEntity || blockEntity instanceof com.mowmaster.dust.Features.Crafting.ElementCrafterBlockEntity;
+        return HeldJarTransfer.isTarget(level, pos);
     }
 }
