@@ -21,7 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class CrystalToolHammer extends Item {
+public class CrystalToolHammer extends SpellToolItem {
 
     private static final Set<BlockPos> HARVESTED_BLOCKS = new HashSet<>();
 

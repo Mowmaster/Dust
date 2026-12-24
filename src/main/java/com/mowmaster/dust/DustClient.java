@@ -128,6 +128,7 @@ public class DustClient {
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_CRYSTALIZER.get(), com.mowmaster.dust.Features.Crystals.crystalizer.Client.DustCrystalizerRenderer::new);
         // The dust inside a Dust Jar, filling it as it fills
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_JAR.get(), com.mowmaster.dust.Features.DustStorage.Client.DustJarRenderer::new);
+        event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENT_VAT.get(), com.mowmaster.dust.Features.DustStorage.Client.DustJarRenderer::new);
         // Element orbs: one renderer, tinted with each orb's element colour
         event.registerEntityRenderer(DustEntityRegistry.ELEMENT_ORB.get(), ElementalOrbEntityRenderer::new);
         // A spell in flight draws nothing itself: its trail is particles (SpellProjectileEntity.tick)
@@ -172,6 +173,8 @@ public class DustClient {
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "spell"), com.mowmaster.dust.Features.Spells.Client.SpellTint.MAP_CODEC);
         // "dust:dust_jar": a Dust Jar item's lid in the colour of the dust it carries
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "dust_jar"), com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint.MAP_CODEC);
+        // "dust:pouch": a dust container's colour
+        event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "pouch"), com.mowmaster.dust.Features.DustStorage.Pouches.Client.PouchTint.MAP_CODEC);
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "fruit_medley"), com.mowmaster.dust.Features.Trees.Client.FruitMedleyTint.MAP_CODEC);
     }
 
@@ -182,6 +185,8 @@ public class DustClient {
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "spell_shape"), com.mowmaster.dust.Features.Spells.Client.SpellShapeProperty.MAP_CODEC);
         // "dust:jar_fill": how full a Dust Jar item is, in tenths (its fill model)
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "jar_fill"), com.mowmaster.dust.Features.DustStorage.Client.DustJarFillProperty.MAP_CODEC);
+        // "dust:pouch_fill": how full a dust container looks (0-4)
+        event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "pouch_fill"), com.mowmaster.dust.Features.DustStorage.Pouches.Client.PouchFillProperty.MAP_CODEC);
     }
 
     // The element row in item tooltips (ElementTooltip -> ClientElementTooltip)
@@ -203,7 +208,7 @@ public class DustClient {
     {
         event.register(List.of(new GlyphStoneTint()), DustBlockRegistry.GLYPH_STONE.get());
         // The Dust Jar's lid in its element's colour (tint index 1)
-        event.register(com.mowmaster.dust.Features.DustStorage.Client.DustJarTint.all(), DustBlockRegistry.DUST_JAR.get());
+        event.register(com.mowmaster.dust.Features.DustStorage.Client.DustJarTint.all(), DustBlockRegistry.DUST_JAR.get(), DustBlockRegistry.ELEMENT_VAT.get());
         // A Glass Dust Tube's dust core in the colour that last ran through it (tint index 0)
         event.register(List.of(new com.mowmaster.dust.Features.DustStorage.Client.DustTubeTint()), DustBlockRegistry.DUST_TUBE.get());
         // A Dust Pile in the mix of its elements' colours (tint index 0)

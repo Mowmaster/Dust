@@ -20,4 +20,13 @@ final class CuriosSlots
                 .map(handler -> handler.findCurios(test).stream().map(SlotResult::stack).toList())
                 .orElse(List.of());
     }
+
+    static List<CuriosCompat.Worn> worn(LivingEntity entity, Predicate<ItemStack> test)
+    {
+        return CuriosApi.getCuriosInventory(entity)
+                .map(handler -> handler.findCurios(test).stream()
+                        .map(found -> new CuriosCompat.Worn(found.stack(), stack -> handler.setEquippedCurio(found.slotContext().identifier(), found.slotContext().index(), stack)))
+                        .toList())
+                .orElse(List.of());
+    }
 }

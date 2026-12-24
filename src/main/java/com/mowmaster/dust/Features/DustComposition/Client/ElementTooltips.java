@@ -24,13 +24,13 @@ public final class ElementTooltips
         if (minecraft.player == null || event.getItemStack().isEmpty()) return;
         ElementTooltip tooltip = ElementTooltip.forPlayer(event.getItemStack(), minecraft.player);
         if (tooltip == null) return;
-        // Right under the name (index 1), above the rest of the tooltip: the icons and counts, or with Shift held a line
-        // for each element with its name; then the Shift hint
-        boolean detail = minecraft.hasShiftDown();
+        // Right under the name (index 1), above the rest of the tooltip: with Shift held, a line for each element (icon,
+        // count and name); otherwise only the Shift hint
         int at = Math.min(1, event.getTooltipElements().size());
-        event.getTooltipElements().add(at, Either.right(tooltip.withDetail(detail)));
-        if (!detail) {
-            event.getTooltipElements().add(at + 1, Either.left(net.minecraft.network.chat.Component.translatable("dust.tooltip.shift_for_elements")
+        if (minecraft.hasShiftDown()) {
+            event.getTooltipElements().add(at, Either.right(tooltip));
+        } else {
+            event.getTooltipElements().add(at, Either.left(net.minecraft.network.chat.Component.translatable("dust.tooltip.shift_for_elements")
                     .withStyle(net.minecraft.ChatFormatting.DARK_GRAY)));
         }
     }

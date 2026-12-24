@@ -22,8 +22,9 @@ public final class ApparatusElements
     {
         DustComposition composition = DustCompositions.of(stack);
         if (composition == null) return List.of();
-        // An enchanted item also gives up a share of its enchantments' elements (EnchantmentElements)
-        List<DustElement> enchanted = EnchantmentElements.yield(stack);
+        // An enchanted item also gives up a share of its enchantments' elements (EnchantmentElements; a book's composition is
+        // that already)
+        List<DustElement> enchanted = EnchantmentElements.isBook(stack) ? List.of() : EnchantmentElements.yield(stack);
         if (enchanted.isEmpty()) return composition.elements();
         List<DustElement> all = new java.util.ArrayList<>(composition.elements());
         all.addAll(enchanted);

@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 // Curios: CuriosSlots, the class that touches Curios' API, is only loaded when Curios is there.
 // Dust gives players a charm, a necklace and a belt slot (data/dust/curios/entities/dust.json); what fits where is the
 // item tags data/curios/tags/item/<slot>.json (DustTagProviderItem): the Archon Sigils, Prism and Heart of Mana
-// (charm), the Void Locket (necklace), Grimoires and the Void Sack (belt).
+// and Grimoires (charm), the Void Locket (necklace), the Void Sack, dust containers and their belts (belt).
 public final class CuriosCompat
 {
     private CuriosCompat() {}
@@ -25,6 +25,15 @@ public final class CuriosCompat
     public static List<ItemStack> equipped(LivingEntity entity, Predicate<ItemStack> test)
     {
         return loaded() ? CuriosSlots.find(entity, test) : List.of();
+    }
+
+    // Something worn, and how to put a changed one back in its slot (Curios doesn't promise the stack it hands out is the one
+    // in the slot)
+    public record Worn(ItemStack stack, java.util.function.Consumer<ItemStack> save) {}
+
+    public static List<Worn> worn(LivingEntity entity, Predicate<ItemStack> test)
+    {
+        return loaded() ? CuriosSlots.worn(entity, test) : List.of();
     }
 
     public static boolean wears(LivingEntity entity, Predicate<ItemStack> test)

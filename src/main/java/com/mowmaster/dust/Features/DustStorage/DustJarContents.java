@@ -27,7 +27,8 @@ public record DustJarContents(Optional<DustElement> element, int amount, List<Di
 
     public static final Codec<DustJarContents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             DustElements.CODEC.optionalFieldOf("element").forGetter(DustJarContents::element),
-            Codec.intRange(0, CAPACITY).optionalFieldOf("amount", 0).forGetter(DustJarContents::amount),
+            // Up to an Element Vat's worth: a jar only ever puts in what it holds
+            Codec.intRange(0, ElementVatBlockEntity.CAPACITY).optionalFieldOf("amount", 0).forGetter(DustJarContents::amount),
             Direction.CODEC.listOf().optionalFieldOf("labels", List.of()).forGetter(DustJarContents::labels)
     ).apply(instance, DustJarContents::new));
 

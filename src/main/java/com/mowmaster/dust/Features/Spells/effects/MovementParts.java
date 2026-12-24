@@ -33,10 +33,15 @@ public final class MovementParts
         EffectHelper.give(cast, target, MobEffects.SLOW_FALLING);
     }
 
-    // Spirit on a mob: a ghost (it can't act or be hurt); bosses for half as long
+    // Spirit on a mob: a ghost (it can't act or be hurt); bosses for half as long. On a player: their spirit leaves their
+    // body, and has to find its way back before the spell ends (as Soul does: SoulParts.pull)
     public static void ghost(SpellCast cast, Entity target)
     {
         if (!(target instanceof LivingEntity living)) return;
+        if (living instanceof net.minecraft.world.entity.player.Player) {
+            com.mowmaster.dust.Features.Spells.soul.SoulParts.pull(cast, living);
+            return;
+        }
         int duration = living.is(Tags.EntityTypes.BOSSES) ? cast.stats().duration() / 2 : cast.stats().duration();
         living.addEffect(new MobEffectInstance(DustEffectsRegistry.GHOSTLY, duration, 0), cast.caster());
         living.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 0), cast.caster());

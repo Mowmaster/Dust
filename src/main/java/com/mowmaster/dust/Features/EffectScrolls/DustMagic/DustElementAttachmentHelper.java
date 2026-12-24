@@ -132,7 +132,7 @@ public class DustElementAttachmentHelper
 
     //FIRE
     private static int getElementFireCount(Player player) {return PlayerMagicHelper.dust(player, DustElements.FIRE);}
-    private static int getElementFireMaxCount(Player player) {return PlayerMagicHelper.get(player).dustCapacity();}
+    private static int getElementFireMaxCount(Player player) {return PlayerMagicHelper.dustCap(player, DustElements.FIRE);}
 
     public record ElementFireInfo(int count, int max) {}
     public static ElementFireInfo getElementInfoFire(Player player) {
@@ -149,7 +149,7 @@ public class DustElementAttachmentHelper
     }
     //WATER
     private static int getElementWaterCount(Player player) {return PlayerMagicHelper.dust(player, DustElements.WATER);}
-    private static int getElementWaterMaxCount(Player player) {return PlayerMagicHelper.get(player).dustCapacity();}
+    private static int getElementWaterMaxCount(Player player) {return PlayerMagicHelper.dustCap(player, DustElements.WATER);}
 
     public record ElementWaterInfo(int count, int max) {}
     public static ElementWaterInfo getElementInfoWater(Player player) {
@@ -166,7 +166,7 @@ public class DustElementAttachmentHelper
     }
     //EARTH
     private static int getElementEarthCount(Player player) {return PlayerMagicHelper.dust(player, DustElements.EARTH);}
-    private static int getElementEarthMaxCount(Player player) {return PlayerMagicHelper.get(player).dustCapacity();}
+    private static int getElementEarthMaxCount(Player player) {return PlayerMagicHelper.dustCap(player, DustElements.EARTH);}
 
     public record ElementEarthInfo(int count, int max) {}
     public static ElementEarthInfo getElementInfoEarth(Player player) {
@@ -183,7 +183,7 @@ public class DustElementAttachmentHelper
     }
     //CHAOS
     private static int getElementChaosCount(Player player) {return PlayerMagicHelper.dust(player, DustElements.CHAOS);}
-    private static int getElementChaosMaxCount(Player player) {return PlayerMagicHelper.get(player).dustCapacity();}
+    private static int getElementChaosMaxCount(Player player) {return PlayerMagicHelper.dustCap(player, DustElements.CHAOS);}
 
     public record ElementChaosInfo(int count, int max) {}
     public static ElementChaosInfo getElementInfoChaos(Player player) {
@@ -200,7 +200,7 @@ public class DustElementAttachmentHelper
     }
     //ORDER
     private static int getElementOrderCount(Player player) {return PlayerMagicHelper.dust(player, DustElements.ORDER);}
-    private static int getElementOrderMaxCount(Player player) {return PlayerMagicHelper.get(player).dustCapacity();}
+    private static int getElementOrderMaxCount(Player player) {return PlayerMagicHelper.dustCap(player, DustElements.ORDER);}
 
     public record ElementOrderInfo(int count, int max) {}
     public static ElementOrderInfo getElementInfoOrder(Player player) {

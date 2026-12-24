@@ -14,10 +14,10 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 // Spell tools: a crystal weapon or tool used on a Spell Pylon takes its spell (a Touch spell only:
-// SpellPylonBlockEntity.recordTool), and casts it as it's used:
+// SpellGear.bind), and casts it as it's used:
 //   weapons (tag dust:spell_weapons: the crystal sword and spear)   on hitting a creature, at that creature
 //   tools (tag dust:spell_tools: the crystal pickaxe, axe, shovel, hoe, mattock, hammer)   on striking a block, at it
-// The tool pays the mana in durability (a point per mana, at least 1); the dust comes from the player as usual. Its
+// The tool pays the mana in durability (a point per mana, at least 1), and the dust from its own store (SpellGear). Its
 // casts give the spell's tree experience like a scroll's, and it waits the spell's cooldown between casts.
 @EventBusSubscriber(modid = DustReferences.MODID)
 public final class SpellTools
@@ -62,9 +62,14 @@ public final class SpellTools
         SpellSync.refresh(tool, player.level().getServer());
         Spell spell = tool.get(DustComponentDataRegistry.SPELL.get());
         if (spell == null || player.getCooldowns().isOnCooldown(tool)) return;
+        // Enchanted as well (from before a tool could only be one or the other): a grindstone sorts it out
+        if (tool.isEnchanted()) {
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("dust.spell_gear.enchanted"));
+            return;
+        }
         Spell held = spell;
         var link = tool.get(DustComponentDataRegistry.SPELL_TREE.get());
-        if (!SpellCasting.castWithTool(player, held, tool, EquipmentSlot.MAINHAND, landing)) return;
+        if (!SpellCasting.forTree(link == null ? null : link.tree(), () -> SpellCasting.castWithTool(player, held, tool, EquipmentSlot.MAINHAND, landing))) return;
         player.getCooldowns().addCooldown(tool, SpellScrollItem.cooldownFor(held));
         SpellScrollItem.giveExperience(player, held, link);
     }

@@ -3,6 +3,7 @@ package com.mowmaster.dust.Features.Magic.Client;
 import com.mowmaster.dust.DustClientConfig;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.EffectScrolls.DustMagic.DustMagicAttachmentHelper;
+import com.mowmaster.dust.Features.DustStorage.Pouches.DustPouchItem;
 import com.mowmaster.dust.Features.Magic.PlayerMagicHelper;
 import com.mowmaster.mowlib.client.HudAnchor;
 import net.minecraft.client.DeltaTracker;
@@ -136,23 +137,42 @@ public final class ManaHud
         graphics.pose().popMatrix();
     }
 
-    // The dust carried (Features/Magic/PlayerMagic): each element's icon in its colour and how much, in a row, once the
-    // player's magic has awakened
+    // The dust carried: each container worn (Features/DustStorage/Pouches), once the player's magic has awakened. A labelled one
+    // shows its element's icon and how much is in it; any other just the icons of the first UNLABELLED_ICONS elements in it
+    // (its tooltip has the amounts). They run along rows as wide as the mana bar, the next row further from it.
+    private static final int UNLABELLED_ICONS = 5;
+    private static final int ICON = 9, ROW = 11, CONTAINER_GAP = 5;
+    // Looked up once a tick: finding what's worn goes through every Curios slot
+    private static java.util.List<net.minecraft.world.item.ItemStack> containers = java.util.List.of();
+    private static int containersAt = -1;
+
     public static void renderDust(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
     {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || hudHidden(Minecraft.getInstance()) || player.isSpectator() || !PlayerMagicHelper.isAwakened(player)) return;
-        var dust = PlayerMagicHelper.get(player).dust();
-        if (dust.isEmpty()) return;
+        if (player.tickCount != containersAt) {
+            containers = com.mowmaster.dust.Features.DustStorage.Pouches.CarriedDust.containers(player);
+            containersAt = player.tickCount;
+        }
+        if (containers.isEmpty()) return;
         panel(graphics, player);
         Font font = Minecraft.getInstance().font;
         int x = panelX;
         int y = rowBelow ? panelY + FRAME_HEIGHT + 2 : panelY;
-        for (var carried : dust.entrySet()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, carried.getKey().icon(), x, y, 9, 9, 0xFFFFFFFF);
-            String amount = String.valueOf(carried.getValue());
-            graphics.text(font, amount, x + 10, y + 1, 0xFFFFFFFF, true);
-            x += 10 + font.width(amount) + 4;
+        for (var container : containers) {
+            var label = DustPouchItem.label(container);
+            var dust = DustPouchItem.contents(container);
+            String amount = label == null ? "" : String.valueOf(dust.total());
+            var icons = label != null ? java.util.List.of(label) : dust.dust().keySet().stream().limit(UNLABELLED_ICONS).toList();
+            if (icons.isEmpty()) continue;
+            int width = icons.size() * ICON + (label == null ? 0 : 1 + font.width(amount));
+            if (x > panelX && x + width > panelX + WIDTH) {
+                x = panelX;
+                y += rowBelow ? ROW : -ROW;
+            }
+            for (int i = 0; i < icons.size(); i++) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icons.get(i).icon(), x + i * ICON, y, ICON, ICON, 0xFFFFFFFF);
+            if (label != null) graphics.text(font, amount, x + ICON + 1, y + 1, 0xFFFFFFFF, true);
+            x += width + CONTAINER_GAP;
         }
     }
 }

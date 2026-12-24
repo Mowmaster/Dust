@@ -179,9 +179,8 @@ public class DustEffectsRegistry
     // Flight (strongest): fly as in creative while it lasts
     public static final Holder<MobEffect> SOARING = MOB_EFFECTS.register("soaring", () -> new TickingMobEffect(MobEffectCategory.BENEFICIAL, 0xFFFFFF, 10,
             MovementEffects::keepFlight));
-    // Spirit on yourself: fly through blocks like a spectator
-    public static final Holder<MobEffect> SPIRIT_FORM = MOB_EFFECTS.register("spirit_form", () -> new TickingMobEffect(MobEffectCategory.BENEFICIAL, 0xC8F0FF, 10,
-            MovementEffects::keepFlight));
+    // Spirit on yourself: walk through walls (Features/Spells/mobeffects/SpiritWalk)
+    public static final Holder<MobEffect> SPIRIT_FORM = MOB_EFFECTS.register("spirit_form", () -> new SpellMobEffect(MobEffectCategory.BENEFICIAL, 0xC8F0FF));
     // Spirit on a mob: a ghost for a while: it can't act or be hurt
     public static final Holder<MobEffect> GHOSTLY = MOB_EFFECTS.register("ghostly", () -> new SpellMobEffect(MobEffectCategory.NEUTRAL, 0xA0E0FF));
     // Soul on a player: their soul is out of their body (Features/Spells/soul/SoulEvents); it must get back before this ends

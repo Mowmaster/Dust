@@ -25,6 +25,7 @@ import static com.mowmaster.dust.Features.DustComposition.DustElements.*;
 //             mods can add or change items. Dust's own covers every vanilla item, and Dust's
 //             items that no recipe makes (logs, armour, keys, cards, ores...); the rest come from their recipes.
 //   Rules     for items whose dust depends on their data (a water bottle is a potion item holding water); checked first
+//   Books     an enchanted book is what its enchantments are made of (EnchantmentElements)
 //   Elements  an element's crystal or dust is that element alone
 //   Compounds an alchemical compound is the elements separated into it
 //   Products  a process product (crushed stone) is made of what it came from
@@ -89,6 +90,8 @@ public final class DustCompositions
         // A process product (crushed stone) is still what it was made from
         ItemStack original = ProductSource.original(stack);
         if (original != stack) return of(original, crafted);
+        // An enchanted book is its enchantments, whatever its data map entry says
+        if (EnchantmentElements.isBook(stack)) return EnchantmentElements.composition(stack);
         // An element's crystal or dust is that element and nothing else
         DustElement element = CrystalElements.of(stack);
         if (element == null) element = CrystalElements.ofDust(stack);

@@ -3,6 +3,7 @@ package com.mowmaster.dust.Features.Magic;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.DustRegistries.DustAttachmentTypeRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
+import com.mowmaster.dust.Features.DustStorage.Pouches.CarriedDust;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -22,8 +23,8 @@ import java.util.List;
 //   Magic Level experience on the same curve as spells (SpellLevels): 1 for each level a spell tree gains from their
 //               casting (taken back if that spell is broken: MagicCredits), and 1 for each item they fully research
 //               (every element in it found and discovered).
-//   Dust store  whole elements, a limited number of different ones (dustTypes) and of each (dustCapacity). An element
-//               not carried yet needs a free type slot.
+//   Dust store  the dust in the containers the player wears (Features/DustStorage/Pouches/CarriedDust); without one, they
+//               can't carry any.
 //   Attunement  0-3 elements: more dust from orbs, cheaper and (for 1-2) stronger spells of those elements
 //               (MagicConfig.ATTUNEMENT). Only machines and research attune a player. Fruit affinities (eating an
 //               elemental fruit or a Fruit Medley: Features/Trees/FruitAffinity) give the same bonuses on top, by how
@@ -56,12 +57,13 @@ public final class PlayerMagicHelper
         return boosted(player, get(player).maxMana());
     }
 
-    public static int dustCap(Player player)
+    // The most of this element the player could carry
+    public static int dustCap(Player player, DustElement element)
     {
-        return boosted(player, get(player).dustCapacity());
+        return CarriedDust.capacity(player, element);
     }
 
-    private static int boosted(Player player, int base)
+    public static int boosted(Player player, int base)
     {
         MobEffectInstance crystal = player.getEffect(DustEffectsRegistry.CRYSTALLIZED);
         return crystal == null ? base : base + base * (crystal.getAmplifier() + 1) / 2;
@@ -108,39 +110,33 @@ public final class PlayerMagicHelper
 
     public static int dust(Player player, DustElement element)
     {
-        return get(player).dustOf(element);
+        return CarriedDust.amount(player, element);
     }
 
-    // Puts dust in: as much as fits (the element needs a free type slot if it isn't carried yet, and each element is
-    // capped at dustCap: dustCapacity, more while Crystallized). Returns how much went in; simulate only works it out.
+    // Everything carried, by element
+    public static java.util.Map<DustElement, Integer> carriedDust(Player player)
+    {
+        return CarriedDust.all(player);
+    }
+
+    // Puts dust in: as much as fits. Returns how much went in; simulate only works it out.
     public static int addDust(Player player, DustElement element, int amount, boolean simulate)
     {
-        if (amount <= 0) return 0;
-        PlayerMagic magic = get(player);
-        int have = magic.dustOf(element);
-        if (have == 0 && magic.dust().size() >= magic.dustTypes()) return 0;
-        int added = Math.min(amount, dustCap(player) - have);
-        if (added <= 0) return 0;
-        if (!simulate) set(player, magic.withDust(element, have + added));
-        return added;
+        return CarriedDust.add(player, element, amount, simulate);
     }
 
-    // Takes dust out (an element at 0 frees its type slot). Returns how much came out.
+    // Takes dust out. Returns how much came out.
     public static int removeDust(Player player, DustElement element, int amount, boolean simulate)
     {
-        if (amount <= 0) return 0;
-        PlayerMagic magic = get(player);
-        int have = magic.dustOf(element);
-        int removed = Math.min(amount, have);
-        if (removed > 0 && !simulate) set(player, magic.withDust(element, have - removed));
-        return removed;
+        return CarriedDust.remove(player, element, amount, simulate);
     }
 
-    // Sets an element's amount directly (capped at dustCapacity; ignores the type limit: for commands and old code)
+    // Sets how much of an element is carried, as far as it fits (commands and old code)
     public static void setDust(Player player, DustElement element, int amount)
     {
-        PlayerMagic magic = get(player);
-        set(player, magic.withDust(element, Math.clamp(amount, 0, magic.dustCapacity())));
+        int change = amount - dust(player, element);
+        if (change > 0) addDust(player, element, change, false);
+        else removeDust(player, element, -change, false);
     }
 
     // ---- attunement ----

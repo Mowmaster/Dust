@@ -1,7 +1,6 @@
 package com.mowmaster.dust.Features.DustStorage;
 
 import com.mowmaster.dust.DustRegistries.DustBlockEntityRegistry;
-import com.mowmaster.dust.DustRegistries.DustBlockRegistry;
 import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.mowlib.blockentity.CBSyncedBlockEntity;
@@ -37,12 +36,21 @@ public class DustJarBlockEntity extends CBSyncedBlockEntity implements IPickupab
 
     public DustJarBlockEntity(BlockPos pos, BlockState state)
     {
-        super(DustBlockEntityRegistry.DUST_JAR.get(), pos, state);
+        this(DustBlockEntityRegistry.DUST_JAR.get(), pos, state);
     }
+
+    // A bigger jar (the Element Vat)
+    protected DustJarBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state)
+    {
+        super(type, pos, state);
+    }
+
+    // How much it holds
+    public int capacity() { return DustJarContents.CAPACITY; }
 
     public @Nullable DustElement element() { return element; }
     public int amount() { return amount; }
-    public int room() { return DustJarContents.CAPACITY - amount; }
+    public int room() { return Math.max(0, capacity() - amount); }
 
     public DustJarContents contents()
     {
@@ -94,7 +102,7 @@ public class DustJarBlockEntity extends CBSyncedBlockEntity implements IPickupab
     // Whether this element's dust can go in: the jar has no element yet, or the same one, and has room
     public boolean accepts(DustElement dust)
     {
-        return (element == null || element == dust) && amount < DustJarContents.CAPACITY;
+        return (element == null || element == dust) && amount < capacity();
     }
 
     @Override
@@ -169,7 +177,7 @@ public class DustJarBlockEntity extends CBSyncedBlockEntity implements IPickupab
     @Override
     public ItemStack toItem()
     {
-        ItemStack jar = new ItemStack(DustBlockRegistry.DUST_JAR.get());
+        ItemStack jar = new ItemStack(getBlockState().getBlock());
         if (!contents().isEmpty()) jar.set(DustComponentDataRegistry.DUST_JAR.get(), contents());
         return jar;
     }

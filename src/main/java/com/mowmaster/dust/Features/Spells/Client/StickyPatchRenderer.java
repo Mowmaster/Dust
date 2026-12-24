@@ -51,6 +51,8 @@ public final class StickyPatchRenderer
     @SubscribeEvent
     public static void onExtract(ExtractLevelRenderStateEvent event)
     {
+        // Cleared first: the render state is kept between frames
+        event.getRenderState().setRenderData(PATCHES, null);
         ClientLevel level = event.getLevel();
         BlockPos camera = BlockPos.containing(event.getCamera().position());
         int cx = camera.getX() >> 4, cz = camera.getZ() >> 4;

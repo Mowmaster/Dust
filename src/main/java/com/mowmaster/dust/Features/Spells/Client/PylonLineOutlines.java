@@ -12,7 +12,7 @@ import java.util.List;
 
 // A Spell Pylon right-clicked with an empty hand: its tree's lines are outlined for SHOW_TICKS (client only, nothing
 // is sent): the Spell Pylon and the main line in gold, each branch in its own colour (SpellPylonBlockEntity.lines).
-// Drawn by MowLib's TimedOutlines (one group: showing another pylon's tree replaces it).
+// Drawn by BlockOutlines (one group: showing another pylon's tree replaces it).
 public final class PylonLineOutlines
 {
     public static final int SHOW_TICKS = 20 * 10;
@@ -36,6 +36,6 @@ public final class PylonLineOutlines
             int color = line == 0 ? MAIN : BRANCHES[(line - 1) % BRANCHES.length];
             for (int index : lines.get(line)) if (index < chain.size()) list.add(new TimedOutlines.Outline(chain.get(index), color));
         }
-        TimedOutlines.show(GROUP, level, list, SHOW_TICKS);
+        BlockOutlines.show(GROUP, level, list, SHOW_TICKS);
     }
 }

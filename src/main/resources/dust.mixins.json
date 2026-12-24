@@ -8,6 +8,7 @@
     "AbstractFurnaceAccessor",
     "LivingEntityMovementMixin",
     "PlayerSpiritMixin",
+    "EntitySpiritMixin",
     "MannequinAccessor",
     "ExperienceOrbAccessor",
     "FallingBlockStickyMixin",

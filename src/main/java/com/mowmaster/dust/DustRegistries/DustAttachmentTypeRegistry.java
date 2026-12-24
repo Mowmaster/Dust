@@ -30,6 +30,11 @@ public class DustAttachmentTypeRegistry
                             .build()
             );
 
+    // Where the body of a player whose soul is out of it lies (Features/Spells/soul/SoulEvents); there only while it is
+    public static final Supplier<AttachmentType<net.minecraft.core.GlobalPos>> SOUL_BODY = ATTACHMENT_TYPES.register("soul_body",
+            () -> AttachmentType.builder(() -> net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD, net.minecraft.core.BlockPos.ZERO))
+                    .serialize(net.minecraft.core.GlobalPos.MAP_CODEC).build());
+
     // Whether this player has been given the Akashic in this world (Features/Spells/grimoire/AkashicItem), kept through death
     public static final Supplier<AttachmentType<Boolean>> AKASHIC_GIVEN = ATTACHMENT_TYPES.register("akashic_given",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("akashic_given")).copyOnDeath().build());

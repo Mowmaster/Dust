@@ -107,6 +107,7 @@ public class DustProviderModel extends ModelProvider {
         createLamps(blockModels);
         createApparatus(blockModels);
         createSpellScroll(itemModels);
+        createDustContainers(itemModels);
         // Work Golems (Features/Golems): flat items (textures/item/<name>.png)
         itemModels.generateFlatItem(com.mowmaster.dust.Features.Golems.Golems.CORE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(com.mowmaster.dust.Features.Golems.Golems.WAND.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -465,6 +466,10 @@ public class DustProviderModel extends ModelProvider {
             fills.add(ItemModelUtils.override(ItemModelUtils.tintedModel(Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/element_jar/element_jar_" + tenths),
                     new Constant(-1), new com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint()), tenths));
         }
+        // The Element Vat (hand-made: a decorated pot in glass); its dust and label are drawn by Client/DustJarRenderer
+        Identifier vat = Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/element_vat");
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.ELEMENT_VAT.get(), BlockModelGenerators.plainVariant(vat)));
+        blockModels.itemModelOutput.accept(DustBlockRegistry.ELEMENT_VAT.asItem(), ItemModelUtils.plainModel(vat));
         blockModels.itemModelOutput.accept(DustBlockRegistry.DUST_JAR.asItem(), ItemModelUtils.rangeSelect(new com.mowmaster.dust.Features.DustStorage.Client.DustJarFillProperty(),
                 ItemModelUtils.tintedModel(Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/element_jar/element_jar_0"),
                         new Constant(-1), new com.mowmaster.dust.Features.DustStorage.Client.DustJarItemTint()), fills));
@@ -608,6 +613,33 @@ public class DustProviderModel extends ModelProvider {
                 itemModels.modelOutput);
         itemModels.itemModelOutput.accept(DustItemRegistry.ALCHEMICAL_DUST.get(),
                 ItemModelUtils.tintedModel(dustModel, new AlchemicalDustTint(), new Constant(-1)));
+    }
+
+    // The dust containers: item/<name>_<stage> by how full they are (dust:pouch_fill, 0 to 4), greyscale in the container's
+    // colour (dust:pouch), its straps and buckles over it as they are (<name>_<stage>_trim); labelled, the element's icon on a
+    // slip of paper over that (item/pouch_icon/<element>). The belts are plain pictures.
+    private void createDustContainers(ItemModelGenerators itemModels)
+    {
+        List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<DustElement>> icons = new java.util.ArrayList<>();
+        for (var element : DustElements.all()) {
+            Identifier icon = Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/pouch_icon/" + element.id().getPath());
+            icons.add(ItemModelUtils.when(element, ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(icon, TextureMapping.layer0(new Material(icon)), itemModels.modelOutput))));
+        }
+        var label = ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.ComponentContents<>(com.mowmaster.dust.DustRegistries.DustComponentDataRegistry.POUCH_LABEL.get()),
+                new net.minecraft.client.renderer.item.EmptyModel.Unbaked(), icons);
+        for (var pouch : List.of(DustItemRegistry.DUST_SACK, DustItemRegistry.DUST_BAG, DustItemRegistry.DUST_PACK)) {
+            List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> stages = new java.util.ArrayList<>();
+            for (int stage = 0; stage <= 4; stage++) {
+                Identifier texture = Identifier.fromNamespaceAndPath(DustReferences.MODID, "item/" + pouch.getId().getPath() + "_" + stage);
+                Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(texture, TextureMapping.layered(new Material(texture), new Material(texture.withSuffix("_trim"))), itemModels.modelOutput);
+                stages.add(ItemModelUtils.override(ItemModelUtils.tintedModel(model, new com.mowmaster.dust.Features.DustStorage.Pouches.Client.PouchTint(), new Constant(-1)), stage));
+            }
+            itemModels.itemModelOutput.accept(pouch.get(), ItemModelUtils.composite(
+                    ItemModelUtils.rangeSelect(new com.mowmaster.dust.Features.DustStorage.Pouches.Client.PouchFillProperty(), stages), label));
+        }
+        for (var belt : List.of(DustItemRegistry.ALCHEMICAL_BELT, DustItemRegistry.ELEMENT_BELT, DustItemRegistry.ELEMENTALIST_SASH)) {
+            itemModels.generateFlatItem(belt.get(), ModelTemplates.FLAT_ITEM);
+        }
     }
 
     // A Spell Scroll: the parchment (layer 0) as it is, its seal (layer 1) in the spell's element colour. The glyph

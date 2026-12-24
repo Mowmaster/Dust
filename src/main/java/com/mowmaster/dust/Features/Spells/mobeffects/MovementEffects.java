@@ -27,14 +27,12 @@ public final class MovementEffects
 
     private MovementEffects() {}
 
-    // Every half second while Soaring / in Spirit Form: make sure the player may fly
+    // Every half second while Soaring: make sure the player may fly
     public static void keepFlight(ServerLevel level, LivingEntity entity, int amplifier)
     {
         if (!(entity instanceof ServerPlayer player)) return;
-        boolean spirit = player.hasEffect(DustEffectsRegistry.SPIRIT_FORM);
-        if (!player.getAbilities().mayfly || (spirit && !player.getAbilities().flying)) {
+        if (!player.getAbilities().mayfly) {
             player.getAbilities().mayfly = true;
-            if (spirit) player.getAbilities().flying = true;
             // Sends the abilities to the player's client
             player.onUpdateAbilities();
         }
@@ -42,19 +40,16 @@ public final class MovementEffects
 
     private static boolean grantsFlight(@Nullable Holder<MobEffect> effect)
     {
-        return effect != null && (effect.is(DustEffectsRegistry.SOARING) || effect.is(DustEffectsRegistry.SPIRIT_FORM));
+        return effect != null && effect.is(DustEffectsRegistry.SOARING);
     }
 
-    // Flight ends with the effect (unless something else still gives it)
+    // Flight ends with the effect
     private static void effectGone(LivingEntity entity, @Nullable Holder<MobEffect> effect)
     {
         if (grantsFlight(effect) && entity instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
-            boolean other = effect.is(DustEffectsRegistry.SOARING) ? player.hasEffect(DustEffectsRegistry.SPIRIT_FORM) : player.hasEffect(DustEffectsRegistry.SOARING);
-            if (!other) {
-                player.getAbilities().mayfly = false;
-                player.getAbilities().flying = false;
-                player.onUpdateAbilities();
-            }
+            player.getAbilities().mayfly = false;
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
         }
         if (effect != null && effect.is(DustEffectsRegistry.GHOSTLY) && entity instanceof Mob mob) {
             mob.setNoAi(mob.getPersistentData().getBooleanOr(GHOST_HAD_NO_AI, false));

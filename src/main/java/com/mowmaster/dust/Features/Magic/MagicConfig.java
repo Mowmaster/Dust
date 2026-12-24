@@ -1,6 +1,6 @@
 package com.mowmaster.dust.Features.Magic;
 
-// The numbers behind the player's mana and dust store, in one place to tune
+// The numbers behind the player's mana, in one place to tune
 public final class MagicConfig
 {
     // ---- mana ----
@@ -14,11 +14,6 @@ public final class MagicConfig
     public static final float DAMAGE_PER_MISSING_MANA = 1.0F;
     // A spell's mana cost: 1 per this much dust it uses, rounded up (10 dust: 1 mana, 11 dust: 2)
     public static final int DUST_PER_MANA = 10;
-
-    // ---- dust store ----
-    // How many different elements the player can carry at once, and how much of each
-    public static final int START_DUST_TYPES = 3;
-    public static final int START_DUST_CAPACITY = 64;
 
     // ---- attunement: [gain bonus, cost reduction, spell power bonus] by how many elements the player is attuned to ----
     public static final float[][] ATTUNEMENT = {

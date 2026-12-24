@@ -23,8 +23,11 @@ import java.util.Map;
 //                 enchantment (ElementReplicatorBlockEntity)
 //   separating    the Still and the Dust Separator get the enchantments' elements out too, a share of that cost
 //                 (DustConfig.ENCHANTMENT_YIELD_PERCENT: ApparatusElements)
-//   researching   an Enchantment Research Tome read with Research Notes teaches the enchantment and its elements
-//                 (Features/Research/EnchantmentTomeItem)
+//                 An enchanted book is made of nothing else: that share of its enchantments' elements (composition)
+//   researching   an enchanted book with a single enchantment on it (an Enchantment Research Tome takes one off any item:
+//                 Features/Research/EnchantmentTomeItem) is researched like any item, at the Elemental Examiner and the
+//                 research tables, and what's found goes in the enchantment's own entry (EffectResearchTab). Other
+//                 enchanted things can't be researched (researchable)
 public record EnchantmentElements(List<DustElement> elements, int perLevel)
 {
     public static final int DEFAULT_PER_LEVEL = 100;
@@ -69,12 +72,50 @@ public record EnchantmentElements(List<DustElement> elements, int perLevel)
         return cost;
     }
 
+    // Whether it's an enchanted book (a book with enchantments in it)
+    public static boolean isBook(ItemStack stack)
+    {
+        return stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) && !EnchantmentHelper.getEnchantmentsForCrafting(stack).isEmpty();
+    }
+
+    // Whether it can be taken apart to see what it's made of: anything not enchanted, and a book of one enchantment (with
+    // more, or on a tool, there'd be no telling whose elements they are)
+    public static boolean researchable(ItemStack stack)
+    {
+        int enchantments = on(stack).size();
+        return enchantments == 0 || (enchantments == 1 && isBook(stack));
+    }
+
+    // What an enchanted book is made of: what its enchantments give up (at least one of each element, so it can always be
+    // researched)
+    public static DustComposition composition(ItemStack book)
+    {
+        Map<DustElement, Integer> counts = new LinkedHashMap<>();
+        cost(book).forEach((element, amount) -> counts.put(element, Math.max(1, amount * yieldPercent() / 100)));
+        return DustComposition.ofCounts(counts);
+    }
+
+    // Whether a player has worked out everything this enchantment is made of
+    public static boolean studied(net.minecraft.world.entity.player.Player player, Holder<Enchantment> enchantment)
+    {
+        net.minecraft.resources.Identifier id = com.mowmaster.dust.Features.Research.Tabs.EffectResearchTab.enchantmentEntry(enchantment);
+        if (id == null) return false;
+        var research = com.mowmaster.dust.Features.Research.Research.get(player)
+                .get(new com.mowmaster.dust.Features.Research.ResearchEntry(com.mowmaster.dust.Features.Research.ResearchTabs.EFFECTS, id));
+        return research != null && of(enchantment).elements().stream().allMatch(element -> research.dust().measured().getOrDefault(element, 0) > 0);
+    }
+
+    private static int yieldPercent()
+    {
+        return com.mowmaster.mowlib.util.SafeConfig.get(com.mowmaster.dust.DustConfig.ENCHANTMENT_YIELD_PERCENT);
+    }
+
     // What separating the stack gets out of its enchantments: their cost, times the yield percent (repeats kept, as
     // ApparatusElements lists elements)
     public static List<DustElement> yield(ItemStack stack)
     {
         List<DustElement> out = new ArrayList<>();
-        int percent = com.mowmaster.mowlib.util.SafeConfig.get(com.mowmaster.dust.DustConfig.ENCHANTMENT_YIELD_PERCENT);
+        int percent = yieldPercent();
         if (percent <= 0) return out;
         cost(stack).forEach((element, amount) -> {
             int count = Math.min(DustComposition.MAX_SIZE, amount * percent / 100);

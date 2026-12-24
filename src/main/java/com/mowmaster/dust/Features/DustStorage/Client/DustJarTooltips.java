@@ -20,9 +20,10 @@ public final class DustJarTooltips
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event)
     {
-        if (event.getEntity() == null || !event.getItemStack().is(com.mowmaster.dust.DustRegistries.DustBlockRegistry.DUST_JAR.asItem())) return;
+        if (event.getEntity() == null || !(event.getItemStack().getItem() instanceof com.mowmaster.dust.Features.DustStorage.DustJarItem)) return;
         DustJarContents contents = event.getItemStack().getOrDefault(DustComponentDataRegistry.DUST_JAR.get(), DustJarContents.EMPTY);
         event.getToolTip().add(Math.min(1, event.getToolTip().size()),
-                DustJarInteractions.describe(contents.element().orElse(null), contents.amount(), event.getEntity()).copy().withStyle(ChatFormatting.GRAY));
+                DustJarInteractions.describe(contents.element().orElse(null), contents.amount(),
+                        event.getItemStack().is(com.mowmaster.dust.DustRegistries.DustBlockRegistry.ELEMENT_VAT.asItem()) ? com.mowmaster.dust.Features.DustStorage.ElementVatBlockEntity.CAPACITY : DustJarContents.CAPACITY, event.getEntity()).copy().withStyle(ChatFormatting.GRAY));
     }
 }

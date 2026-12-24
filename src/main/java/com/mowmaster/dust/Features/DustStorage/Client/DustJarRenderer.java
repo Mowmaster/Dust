@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.Features.DustComposition.DustElement;
 import com.mowmaster.dust.Features.DustStorage.DustJarBlockEntity;
-import com.mowmaster.dust.Features.DustStorage.DustJarContents;
 import com.mowmaster.dust.Features.Machines.Client.StationRendering;
 import com.mowmaster.dust.Features.Machines.Compounds;
 import net.minecraft.client.Minecraft;
@@ -34,14 +33,16 @@ import java.util.List;
 //   the dust inside, like the Element Crafter's jars: a box of the white dust block's texture tinted the element's
 //     colour, as high as the jar is full (a thin layer at least, so a little dust still shows). The jar's inside, in
 //     model pixels (dust_jar.json): 4-12 across both ways, from its floor (1) up to under the lid (11).
+//     An Element Vat's inside is 2-14 across, from 1 up to 15.
 //   a Jar Label on each labelled side: a slip of paper on the glass with the element's icon (a "?" until the player has
 //     discovered it) and how much is in the jar under it
 public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, DustJarRenderer.State>
 {
     private static final RenderType DUST = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/block/blockofdust_white.png"));
     private static final RenderType LABEL = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath(DustReferences.MODID, "textures/block/station/jar_label.png"));
-    private static final double INSIDE_LOW = 4, INSIDE_HIGH = 12;
+    private static final double INSIDE_LOW = 4;
     private static final double FILL_BOTTOM = 1, FILL_TOP = 10.9;
+    private static final double VAT_LOW = 2, VAT_TOP = 14.9;
     // Kept just off the glass, so the two don't flicker where they'd touch
     private static final double INSET = 0.05;
 
@@ -50,7 +51,7 @@ public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, 
     private static final float LABEL_LEFT = 5, LABEL_RIGHT = 11, LABEL_BOTTOM = 2.5F, LABEL_TOP = 10.5F;
     private static final float ICON_LEFT = 6, ICON_RIGHT = 10, ICON_BOTTOM = 6, ICON_TOP = 10;
     // The amount under the icon: its top this high (pixels), font pixels this big in blocks
-    private static final float TEXT_TOP = 5.4F, TEXT_SCALE = 1.5F / 16 / 9;
+    private static final float TEXT_TOP = 5.4F, TEXT_SCALE = 1.5F / 16 / 9, TEXT_WIDTH = 4.4F;
     private static final int INK = 0xFF2A2018;
 
     public DustJarRenderer(BlockEntityRendererProvider.Context context)
@@ -62,6 +63,8 @@ public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, 
         int color = 0xFFFFFFFF;
         // How high the dust stands (pixels); FILL_BOTTOM: none
         double fill = FILL_BOTTOM;
+        // An Element Vat: its walls are further out, and its label bigger
+        boolean vat;
         final List<Direction> labels = new ArrayList<>();
         // What the labels show: the element's icon texture (null: none set, or not discovered: a "?"), and the amount
         @Nullable Identifier icon;
@@ -82,7 +85,8 @@ public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, 
         BlockEntityRenderer.super.extractRenderState(jar, state, partialTick, cameraPos, crumblingOverlay);
         DustElement element = jar.element();
         state.color = element == null ? 0xFFFFFFFF : 0xFF000000 | element.color();
-        state.fill = fillHeight(jar.amount());
+        state.vat = jar instanceof com.mowmaster.dust.Features.DustStorage.ElementVatBlockEntity;
+        state.fill = fillHeight(jar.amount(), jar.capacity(), state.vat ? VAT_TOP : FILL_TOP);
         state.labels.clear();
         state.labels.addAll(jar.labels());
         var player = Minecraft.getInstance().player;
@@ -94,11 +98,11 @@ public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, 
     }
 
     // How high the dust stands for this much in the jar
-    private static double fillHeight(int amount)
+    private static double fillHeight(int amount, int capacity, double top)
     {
         if (amount <= 0) return FILL_BOTTOM;
-        double share = Math.min(1.0, amount / (double) DustJarContents.CAPACITY);
-        return FILL_BOTTOM + Math.max(0.15, (FILL_TOP - FILL_BOTTOM) * share);
+        double share = Math.min(1.0, amount / (double) capacity);
+        return FILL_BOTTOM + Math.max(0.15, (top - FILL_BOTTOM) * share);
     }
 
     @Override
@@ -106,7 +110,8 @@ public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, 
     {
         if (state.fill > FILL_BOTTOM) {
             // The jar doesn't turn, so it's drawn as for a north-facing model
-            StationRendering.box(DUST, INSIDE_LOW + INSET, FILL_BOTTOM, INSIDE_LOW + INSET, INSIDE_HIGH - INSET, state.fill, INSIDE_HIGH - INSET,
+            double low = (state.vat ? VAT_LOW : INSIDE_LOW) + INSET, high = 16 - low;
+            StationRendering.box(DUST, low, FILL_BOTTOM, low, high, state.fill, high,
                     state.color, state.lightCoords, Direction.NORTH, poseStack, submitNodeCollector);
         }
         for (Direction side : state.labels) submitLabel(side, state, poseStack, submitNodeCollector);
@@ -120,13 +125,21 @@ public class DustJarRenderer implements BlockEntityRenderer<DustJarBlockEntity, 
         poseStack.translate(0.5, 0, 0.5);
         poseStack.rotate(Axis.YP.rotationDegrees(180 - side.toYRot()));
         poseStack.translate(-0.5, 0, -0.5);
+        // On a vat: half as big again round the label's middle, raised to the middle of its side, and out to its glass (a
+        // jar's is at 3 pixels, a vat's at 1)
+        if (state.vat) {
+            poseStack.translate(0.5, 8 / 16.0, -2 / 16.0);
+            poseStack.scale(1.5F, 1.5F, 1);
+            poseStack.translate(-0.5, -(LABEL_BOTTOM + LABEL_TOP) / 2 / 16, 0);
+        }
         quad(LABEL, LABEL_LEFT, LABEL_BOTTOM, LABEL_RIGHT, LABEL_TOP, LABEL_Z, 0xFFFFFFFF, state.lightCoords, poseStack, submitNodeCollector);
         if (state.icon != null) {
             quad(RenderTypes.entityCutout(state.icon), ICON_LEFT, ICON_BOTTOM, ICON_RIGHT, ICON_TOP, ICON_Z, 0xFFFFFFFF, state.lightCoords, poseStack, submitNodeCollector);
         } else if (state.unknown != null) {
             text(state.unknown, 9.4F, 2.4F / 16 / 9, state, poseStack, submitNodeCollector);
         }
-        if (state.amount != null) text(state.amount, TEXT_TOP, TEXT_SCALE, state, poseStack, submitNodeCollector);
+        // A long amount (a vat's) smaller, so it stays on the label
+        if (state.amount != null) text(state.amount, TEXT_TOP, Math.min(TEXT_SCALE, TEXT_WIDTH / 16 / Math.max(1, Minecraft.getInstance().font.width(state.amount))), state, poseStack, submitNodeCollector);
         poseStack.popPose();
     }
 

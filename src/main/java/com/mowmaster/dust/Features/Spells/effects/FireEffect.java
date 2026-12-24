@@ -8,6 +8,7 @@ import com.mowmaster.dust.Features.DustComposition.DustComposition;
 import com.mowmaster.dust.Features.DustComposition.DustCompositions;
 import com.mowmaster.dust.Features.DustComposition.DustFireBlock;
 import com.mowmaster.dust.Features.DustComposition.DustResearch;
+import com.mowmaster.dust.Features.DustComposition.EnchantmentElements;
 import com.mowmaster.dust.Features.Research.ResearchTabs;
 import com.mowmaster.dust.Features.Spells.api.ElementEffect;
 import com.mowmaster.dust.Features.Spells.api.SpellCast;
@@ -78,7 +79,7 @@ public class FireEffect implements ElementEffect
             ItemStack burned = stack.copyWithCount(1);
             stack.shrink(1);
             dropped.setItem(stack);
-            if (cast.caster() instanceof ServerPlayer player) DustResearch.noteBurned(player, ResearchTabs.entryForItem(burned), composition.color());
+            if (cast.caster() instanceof ServerPlayer player) DustResearch.noteBurned(player, EnchantmentElements.researchable(burned) ? ResearchTabs.entryForItem(burned) : null, composition.color());
             return;
         }
         if (BaseFireBlock.canBePlacedAt(level, firePos, face)) level.setBlockAndUpdate(firePos, BaseFireBlock.getState(level, firePos));

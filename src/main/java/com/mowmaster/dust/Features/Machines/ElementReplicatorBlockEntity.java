@@ -66,8 +66,8 @@ import static com.mowmaster.dust.Features.Machines.ReplicatorLayout.*;
 //                      effect, a goat horn's tune, a dye colour, banner patterns...) and its enchantments, never
 //                      what's in it or has been added to it (contents, damage, a name, a jar's dust), so the elements
 //                      pay for all of it. Enchantments cost their own dust on top (EnchantmentElements: 100 of each of
-//                      an enchantment's elements per level, by default), and each must have been researched (an
-//                      Enchantment Research Tome).
+//                      an enchantment's elements per level, by default), and each must have been worked
+//                      out, from a book of it (EnchantmentElements.studied).
 //   colours            dyed with MowLib's dyes, like the Element Crafter (one colour: the slabs, rails and sigils are
 //                      tint index 0, the posts 1; both region 0)
 //   batches            a redstone signal into it copies more at a time: signal 0 makes 1, 15 makes 16 (never more than
@@ -175,7 +175,10 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
         if (template.isEmpty() || Compounds.of(template) != null || AlchemicalDust.is(template)) return cost;
         DustComposition composition = DustCompositions.of(template);
         if (composition == null) return cost;
-        composition.counted().forEach((element, count) -> cost.put(element, count * DUST_PER_ELEMENT));
+        // An enchanted book is only its enchantments, paid for below
+        if (!com.mowmaster.dust.Features.DustComposition.EnchantmentElements.isBook(template)) {
+            composition.counted().forEach((element, count) -> cost.put(element, count * DUST_PER_ELEMENT));
+        }
         // Its enchantments: per_level of each of their elements for each level, added on (several jars of one dust can
         // pay for it together)
         com.mowmaster.dust.Features.DustComposition.EnchantmentElements.cost(template).forEach((element, amount) -> cost.merge(element, amount, Integer::sum));
@@ -202,13 +205,13 @@ public class ElementReplicatorBlockEntity extends StationBlockEntity implements 
             player.sendOverlayMessage(Component.translatable("dust.replicator.cannot_copy"));
             return 0;
         }
-        if (ElementTooltip.forPlayer(stack, player) == null) {
+        if (!com.mowmaster.dust.Features.DustComposition.EnchantmentElements.isBook(stack) && ElementTooltip.forPlayer(stack, player) == null) {
             player.sendOverlayMessage(Component.translatable("dust.replicator.not_researched"));
             return 0;
         }
-        // Every enchantment on it researched too (an Enchantment Research Tome read with Research Notes)
+        // Every enchantment on it worked out too
         for (var enchantment : com.mowmaster.dust.Features.DustComposition.EnchantmentElements.on(stack).keySet()) {
-            if (!com.mowmaster.dust.Features.Research.EnchantmentTomeItem.studied(player, enchantment)) {
+            if (!com.mowmaster.dust.Features.DustComposition.EnchantmentElements.studied(player, enchantment)) {
                 player.sendOverlayMessage(Component.translatable("dust.replicator.enchantment_not_researched", enchantment.value().description()));
                 return 0;
             }

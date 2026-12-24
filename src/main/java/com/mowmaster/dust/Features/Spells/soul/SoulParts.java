@@ -119,9 +119,10 @@ public final class SoulParts
             body.setData(DustAttachmentTypeRegistry.SOUL_TETHER, new SoulTether(SoulTether.Kind.PLAYER_BODY, player.getUUID(), caster));
             body.addEffect(new MobEffectInstance(DustEffectsRegistry.GHOSTLY, ticks, 0, false, false));
             level.addFreshEntity(body);
-            // The soul: the player, flying through walls, thrown away from the body
+            // The soul: the player, walking through walls, thrown away from the body
             player.addEffect(new MobEffectInstance(DustEffectsRegistry.SOUL_SEVERED, ticks, 0));
             player.addEffect(new MobEffectInstance(DustEffectsRegistry.SPIRIT_FORM, ticks, 0));
+            player.setData(DustAttachmentTypeRegistry.SOUL_BODY, net.minecraft.core.GlobalPos.of(level.dimension(), body.blockPosition()));
             throwPlayer(level, player, distance);
         } else if (living instanceof Mob) {
             // The body stays put, lifeless (Ghostly: no AI, can't be hurt); the soul is a wisp

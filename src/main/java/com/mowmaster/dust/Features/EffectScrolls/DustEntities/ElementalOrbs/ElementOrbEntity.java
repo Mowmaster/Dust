@@ -107,7 +107,9 @@ public class ElementOrbEntity extends Entity {
         // goes into the chunk's aura; an orb with nothing that fits is left alone.
         DustElement element = this.getElement();
         int amount = PlayerMagicHelper.orbGain(serverPlayer, element, orbValue);
-        int added = PlayerMagicHelper.addDust(serverPlayer, element, amount, false);
+        // The crystal gear they wear or hold first, if its spell uses this element (SpellGear), then what they carry dust in
+        int added = com.mowmaster.dust.Features.Spells.SpellGear.absorb(serverPlayer, element, amount);
+        added += PlayerMagicHelper.addDust(serverPlayer, element, amount - added, false);
         if (added > 0) {
             ChunkAura.release(serverPlayer.level(), this.blockPosition(), element, amount - added);
             this.discard();

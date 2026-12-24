@@ -12,7 +12,7 @@ import java.util.Map;
 
 // Draws a Work Golem: GolemModel in its material's texture (textures/entity/golem/<material>.png, tinted for a dyed
 // Wool Golem or an oxidised Copper Golem), then its armor (GolemArmorLayer), accessories (GolemAccessoryLayer), the tool
-// in its hand (vanilla's ItemInHandLayer) and its group band (GolemBandLayer)
+// in its hand and what it carries (vanilla's ItemInHandLayer) and its group band (GolemBandLayer)
 public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, GolemModel>
 {
     private static final Map<GolemMaterial, Identifier> TEXTURES = new EnumMap<>(GolemMaterial.class);
@@ -53,6 +53,15 @@ public class GolemRenderer extends MobRenderer<WorkGolem, GolemRenderState, Gole
         state.group = golem.group();
         // The tool in its hand
         net.minecraft.client.renderer.entity.state.ArmedEntityRenderState.extractArmedEntityRenderState(golem, state, itemModelResolver, partialTicks);
+        // What it carries: in its hand, or its other hand when it holds a tool
+        net.minecraft.world.item.ItemStack load = golem.load();
+        if (!load.isEmpty()) {
+            boolean right = (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) == golem.tool().isEmpty();
+            itemModelResolver.updateForLiving(right ? state.rightHandItemState : state.leftHandItemState, load,
+                    right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, golem);
+            if (right) state.rightHandItemStack = load;
+            else state.leftHandItemStack = load;
+        }
         state.headEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.HEAD);
         state.chestEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.CHEST);
         state.legsEquipment = golem.cosmetic(net.minecraft.world.entity.EquipmentSlot.LEGS);

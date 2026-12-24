@@ -2,6 +2,7 @@ package com.mowmaster.dust.Features.Spells.Client;
 
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.DustRegistries.DustComponentDataRegistry;
+import com.mowmaster.dust.Features.Spells.SpellGear;
 import com.mowmaster.dust.Features.Spells.api.Spell;
 import com.mowmaster.dust.Features.Spells.api.SpellTarget;
 import net.minecraft.ChatFormatting;
@@ -24,6 +25,7 @@ public final class SpellTooltips
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event)
     {
+        gear(event);
         Spell spell = event.getItemStack().get(DustComponentDataRegistry.SPELL.get());
         if (spell == null) return;
         List<Component> lines = event.getToolTip();
@@ -73,6 +75,25 @@ public final class SpellTooltips
             cost.append(amount + " ").append(com.mowmaster.dust.Features.DustComposition.ElementNames.forClient(element));
         });
         lines.add(at, Component.translatable("dust.spell.tooltip.cost", cost).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    // A crystal tool or armor (SpellGear): the dust in it, of the elements its spell uses. Added first, so it ends up under
+    // the spell's own lines.
+    private static void gear(ItemTooltipEvent event)
+    {
+        net.minecraft.world.item.ItemStack stack = event.getItemStack();
+        if (!SpellGear.is(stack)) return;
+        List<Component> lines = event.getToolTip();
+        int at = Math.min(1, lines.size());
+        var contents = SpellGear.contents(stack);
+        lines.add(at++, Component.translatable("dust.pouch.amount", contents.total(), SpellGear.capacity(stack)).withStyle(ChatFormatting.GRAY));
+        var elements = new java.util.LinkedHashSet<>(SpellGear.uses(stack).keySet());
+        elements.addAll(contents.dust().keySet());
+        for (var element : elements) {
+            lines.add(at++, Component.literal(" ").append(com.mowmaster.dust.Features.DustComposition.ElementNames.forClient(element)).append(": " + contents.of(element)).withStyle(ChatFormatting.GRAY));
+        }
+        if (stack.has(DustComponentDataRegistry.SPELL.get())) return;
+        lines.add(at, Component.translatable(SpellGear.isArmor(stack) ? "dust.spell_gear.armor_hint" : "dust.spell_gear.tool_hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // "spell_shape.dust.projectile" -> "Projectile" (from the lang file)

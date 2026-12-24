@@ -107,8 +107,7 @@ public class MagicCommand
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .then(Commands.literal("clear")
                                         .executes(c -> each(c, (source, player) -> {
-                                            PlayerMagic magic = PlayerMagicHelper.get(player);
-                                            for (DustElement element : magic.dust().keySet()) PlayerMagicHelper.setDust(player, element, 0);
+                                            for (DustElement element : PlayerMagicHelper.carriedDust(player).keySet()) PlayerMagicHelper.setDust(player, element, 0);
                                         })))
                                 .then(Commands.argument("element", IdentifierArgument.id()).suggests(ELEMENTS)
                                         .then(Commands.argument("amount", IntegerArgumentType.integer())
@@ -117,16 +116,6 @@ public class MagicCommand
                                                     int amount = IntegerArgumentType.getInteger(c, "amount");
                                                     return each(c, (source, player) ->
                                                             PlayerMagicHelper.setDust(player, element, PlayerMagicHelper.dust(player, element) + amount));
-                                                })))))
-                .then(Commands.literal("store")
-                        .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("types", IntegerArgumentType.integer(0))
-                                        .then(Commands.argument("capacity", IntegerArgumentType.integer(0))
-                                                .executes(c -> {
-                                                    int types = IntegerArgumentType.getInteger(c, "types");
-                                                    int capacity = IntegerArgumentType.getInteger(c, "capacity");
-                                                    return each(c, (source, player) ->
-                                                            PlayerMagicHelper.set(player, PlayerMagicHelper.get(player).withStoreSize(types, capacity)));
                                                 })))))
                 .then(Commands.literal("mana")
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -255,11 +244,11 @@ public class MagicCommand
         for (ServerPlayer player : targets) {
             PlayerMagic magic = PlayerMagicHelper.get(player);
             StringBuilder dust = new StringBuilder();
-            magic.dust().forEach((element, amount) -> dust.append(dust.isEmpty() ? "" : ", ").append(element.id().getPath()).append(' ').append(amount));
+            PlayerMagicHelper.carriedDust(player).forEach((element, amount) -> dust.append(dust.isEmpty() ? "" : ", ").append(element.id().getPath()).append(' ').append(amount));
             StringBuilder attuned = new StringBuilder();
             magic.attunements().forEach(element -> attuned.append(attuned.isEmpty() ? "" : ", ").append(element.id().getPath()));
             String text = player.getPlainTextName() + ": mana " + magic.mana() + "/" + magic.maxMana()
-                    + " | dust (" + magic.dust().size() + "/" + magic.dustTypes() + " types, up to " + magic.dustCapacity() + " each): "
+                    + " | dust (in what they wear): "
                     + (dust.isEmpty() ? "none" : dust) + " | attuned: " + (attuned.isEmpty() ? "none" : attuned);
             source.sendSuccess(() -> Component.literal(text), false);
         }

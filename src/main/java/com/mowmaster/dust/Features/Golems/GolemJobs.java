@@ -69,7 +69,7 @@ import java.util.UUID;
 //   Hunt      a fish, or a grown animal of a kind with more than golems.hunt_keep grown ones in the area
 //   Use       the block it's laid on (with an Area work card: every block in its area but air, its own space and its
 //             linked inventories), while a linked inventory holds something to click with (or none is linked: an empty
-//             hand); not a block resting after a click that did nothing (USE_REST)
+//             hand); not a block clicked in the last USE_INTERVAL
 // Jobs that need a tool (fishing, mining what needs one) go to golems holding one, or able to fetch one from the rune's
 // linked inventories.
 // A rune that's off (or its redstone setting not met), or that no working golem would take orders from, isn't looked
@@ -88,7 +88,9 @@ public final class GolemJobs
     public static final int REPAIR_JAR_RANGE = 8;
     public static final float REPAIR_HEALTH = 4.0F;
     public static final int SAPLING_SPACING = 2;
-    // How long a block a Use rune's golem clicked to no effect is left alone
+    // How long a block a Use rune's golem clicked is left alone before it's clicked again; and, with an Area work card, one
+    // clicked to no effect
+    public static final long USE_INTERVAL = 40;
     public static final long USE_REST = 20 * 10;
 
     // A level's jobs, by rune and key (GolemJob.key), and how far each rune's block scan has got
@@ -96,7 +98,7 @@ public final class GolemJobs
     {
         final Map<RuneRef, Map<Object, GolemJob>> jobs = new HashMap<>();
         final Map<RuneRef, Integer> cursors = new HashMap<>();
-        // Blocks a Use rune's click did nothing to, and until when they're left alone
+        // Blocks a Use rune's golem clicked, and until when they're left alone
         final Map<BlockPos, Long> resting = new HashMap<>();
     }
 
@@ -260,7 +262,7 @@ public final class GolemJobs
     }
 
     // A block a Use rune's golems click: without an Area work card the block it's laid on; with one, every block in its
-    // area but air, its own space and its linked inventories; not one resting after a click that did nothing
+    // area but air, its own space and its linked inventories; not one clicked just now
     public static boolean useTarget(Level level, WorkRune rune, BlockPos pos)
     {
         if (level.getBlockState(pos).isAir() || resting(level, pos)) return false;
@@ -268,10 +270,19 @@ public final class GolemJobs
         return !pos.equals(rune.space()) && !rune.links().contains(pos);
     }
 
-    // A click there did nothing: left alone for USE_REST
-    public static void rest(Level level, BlockPos pos)
+    // Clicked there: left alone for USE_INTERVAL, then its job is posted again (USE_REST if the click did nothing and the
+    // rune has a whole area to click)
+    public static void clicked(Level level, WorkRune rune, BlockPos pos, boolean worked)
     {
-        board(level).resting.put(pos.immutable(), level.getGameTime() + USE_REST);
+        board(level).resting.put(pos.immutable(), level.getGameTime() + (worked || !hasCard(rune) ? USE_INTERVAL : USE_REST));
+    }
+
+    // Whether a Use rune holds its orders: the block it's on is powered by redstone (not when that block is itself a source
+    // of power, like the lever being clicked, or when the rune's own redstone setting asks for power)
+    public static boolean heldByRedstone(Level level, WorkRune rune)
+    {
+        BlockPos pos = rune.attached();
+        return rune.redstone() != WorkRune.REDSTONE_POWERED && !level.getBlockState(pos).isSignalSource() && level.hasNeighborSignal(pos);
     }
 
     private static boolean resting(Level level, BlockPos pos)
@@ -494,6 +505,17 @@ public final class GolemJobs
         return TransportTypes.ITEMS.get().getBlockHandler(level, pos, null);
     }
 
+    // Where a Carry rune takes things from: its inventory's underside, where stations, furnaces and the like give out what
+    // they made (chests and barrels are the same from every side); the side the rune is laid on if there's nothing to take
+    // from underneath
+    public static @Nullable ResourceHandler<ItemResource> source(Level level, WorkRune rune)
+    {
+        BlockPos pos = rune.attached();
+        if (!level.isLoaded(pos)) return null;
+        ResourceHandler<ItemResource> below = TransportTypes.ITEMS.get().getBlockHandler(level, pos, net.minecraft.core.Direction.DOWN);
+        return below != null ? below : TransportTypes.ITEMS.get().getBlockHandler(level, pos, rune.side().getOpposite());
+    }
+
     // Where a Carry rune puts a stack: a linked inventory that already holds that item and has room, else the first with
     // room; null if none has
     public static @Nullable BlockPos carryTarget(ServerLevel level, WorkRune rune, ItemStack stack)
@@ -521,7 +543,7 @@ public final class GolemJobs
     // Whether its inventory holds something it may carry somewhere
     private static boolean somethingToCarry(ServerLevel level, WorkRune rune)
     {
-        ResourceHandler<ItemResource> source = handler(level, rune.attached());
+        ResourceHandler<ItemResource> source = source(level, rune);
         if (source == null) return false;
         for (int slot = 0; slot < source.size(); slot++) {
             ItemResource resource = source.getResource(slot);
@@ -798,7 +820,7 @@ public final class GolemJobs
     {
         // Planting and fertilising only while there's something to do it with; mining only with an area card
         if ((kind.needsSupply() && !hasSupply(level, rune, kind)) || ((kind == GolemJob.Kind.MINE || kind == GolemJob.Kind.BUILD) && !hasCard(rune))
-                || (kind == GolemJob.Kind.USE && usesSupply(rune) && !hasSupply(level, rune, kind))) {
+                || (kind == GolemJob.Kind.USE && (heldByRedstone(level, rune) || (usesSupply(rune) && !hasSupply(level, rune, kind))))) {
             jobs.values().removeIf(job -> job.claimedBy == null);
             return;
         }

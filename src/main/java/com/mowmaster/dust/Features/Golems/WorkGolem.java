@@ -86,6 +86,8 @@ public class WorkGolem extends PathfinderMob
 
     private static final EntityDataAccessor<String> MATERIAL = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> CARRYING = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.BOOLEAN);
+    // The first thing it carries (one of it), for clients to draw in its hands
+    private static final EntityDataAccessor<ItemStack> LOAD = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.ITEM_STACK);
     // A Wool Golem's dye (its place in DyeColor's order), or -1; a Copper Golem's oxidation (0-3) and whether it's waxed
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OXIDATION = SynchedEntityData.defineId(WorkGolem.class, EntityDataSerializers.INT);
@@ -164,6 +166,7 @@ public class WorkGolem extends PathfinderMob
         super.defineSynchedData(builder);
         builder.define(MATERIAL, GolemMaterial.WOOD.id);
         builder.define(CARRYING, false);
+        builder.define(LOAD, ItemStack.EMPTY);
         builder.define(COLOR, -1);
         builder.define(OXIDATION, 0);
         builder.define(WAXED, false);
@@ -881,7 +884,12 @@ public class WorkGolem extends PathfinderMob
     public void updateCarrying()
     {
         entityData.set(CARRYING, !inventory.isEmpty());
+        ItemStack first = inventory.getItems().stream().filter(stack -> !stack.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
+        if (!ItemStack.isSameItemSameComponents(first, load())) entityData.set(LOAD, first.isEmpty() ? ItemStack.EMPTY : first.copyWithCount(1));
     }
+
+    // The first thing it carries, as it's shown holding it
+    public ItemStack load() { return entityData.get(LOAD); }
 
     // ---- players ----
 

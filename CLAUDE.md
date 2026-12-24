@@ -67,6 +67,11 @@ Minecraft 26.3 (NeoForge 26.3.0.119, the main version) and 26.1.2 (NeoForge 26.1
 - To check 26.3 APIs, clone the public `neoforged/neoforge` repo (branch `26.3.x`) and read the 26.3 porting primer in `neoforged/.github` (`primers/26.3/index.md`; 26.1 and 26.2 primers cover earlier changes). NeoForge's docs are in the public `neoforged/Documentation` repo (`docs/`).
 
 ## Dust TODO
+- Players don't store dust themselves: `CarriedDust` finds the containers they wear (Curios), and `PlayerMagicHelper`'s dust
+  methods go through it. Without Curios, containers in the inventory count instead.
+  Only one container or belt counts, on purpose (one belt slot): players shouldn't carry too much dust.
+- Crystal tools and armor (`Features/Spells/SpellGear`) cast from dust of their own, not the player's: tools as they strike
+  (`SpellTools`, a Touch spell), armor always on while worn (`SpellArmor`, a Self spell). A spell or enchantments, never both.
 - Known gaps: the Crafter ignores the research gate on dust recipes; dust recipes don't show in the recipe book;
 instant-effect potions are only researched when drunk (not splash/lingering).
 
@@ -87,3 +92,8 @@ instant-effect potions are only researched when drunk (not splash/lingering).
   remember the result per origin until a network block is placed or removed, and send a "flowed along this path"
   particle message. Dust's Glass Dust Tubes do this for element dust (`Features/DustStorage/DustNetwork`,
   `DustTubeFlow`); other mods' pipes would need the same.
+- Suggestion: MowLib's `TimedOutlines.extract` never clears its render data, and render data stays from frame to frame, so
+  the last outlines drawn never go away. It should set its key to null first. Dust uses its own
+  `Features/Spells/Client/BlockOutlines` until then.
+- Suggestion: containers for a stored substance that players wear (Dust's sacks and belts: `Features/DustStorage/Pouches`,
+  with `CuriosCompat.worn` to change a worn item in place), if another mod wants the same.

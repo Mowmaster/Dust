@@ -124,6 +124,12 @@ public class DustBlockRegistry {
     static {
         DustItemRegistry.DUSTITEMS.registerItem("dust_jar", properties -> new com.mowmaster.dust.Features.DustStorage.DustJarItem(DUST_JAR.get(), properties.useBlockDescriptionPrefix()));
     }
+    // The Element Vat: a Dust Jar for 100,000 dust
+    public static final DeferredBlock<Block> ELEMENT_VAT = DUSTBLOCKS.registerBlock("element_vat", properties -> new com.mowmaster.dust.Features.DustStorage.ElementVatBlock(
+            properties.mapColor(MapColor.NONE).sound(SoundType.GLASS).strength(1.0F, 1200.0F).noOcclusion()));
+    static {
+        DustItemRegistry.DUSTITEMS.registerItem("element_vat", properties -> new com.mowmaster.dust.Features.DustStorage.DustJarItem(ELEMENT_VAT.get(), properties.useBlockDescriptionPrefix()));
+    }
     // The Void Pot (voids what's put in or falls in: VoidStorage) and the Abyssal Pot (automation pulls from the void)
     public static final DeferredBlock<Block> VOID_POT = registerBlock("void_pot", properties -> new com.mowmaster.dust.Features.VoidPots.VoidPotBlock(false,
             properties.mapColor(MapColor.COLOR_BLACK).sound(SoundType.STONE).strength(2.0F, 6.0F).noOcclusion()));

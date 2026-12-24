@@ -31,7 +31,8 @@ import java.util.Optional;
 // watching the brewing stand records what it's brewed with, and what lengthens or strengthens it.
 //
 // Enchantments show their icon from EnchantmentIcons in the list and an enchanted book elsewhere. Unlocked by holding
-// an item that has one, or enchanting something at an enchanting table.
+// an item that has one, or enchanting something at an enchanting table; what one is made of is worked out from an enchanted
+// book of just that enchantment, as any item is.
 // Their entry ids are the enchantment id with "enchantment/" in front of the path (minecraft:enchantment/sharpness),
 // so an enchantment can never be mistaken for an effect with the same name.
 public class EffectResearchTab extends ResearchTab
@@ -109,11 +110,23 @@ public class EffectResearchTab extends ResearchTab
     @Override
     public ItemStack icon(Identifier entry)
     {
-        if (isEnchantment(entry)) return new ItemStack(Items.ENCHANTED_BOOK);
+        if (isEnchantment(entry)) {
+            // A book of it, so it's made of what the enchantment is (DustCompositions)
+            return enchantment(entry).map(holder -> com.mowmaster.dust.Features.Research.EnchantmentTomeItem.book(holder, 1)).orElseGet(() -> new ItemStack(Items.ENCHANTED_BOOK));
+        }
         ItemStack bottle = new ItemStack(Items.POTION);
         int color = BuiltInRegistries.MOB_EFFECT.getValue(entry).getColor();
         bottle.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(color), List.of(), Optional.empty()));
         return bottle;
+    }
+
+    // A book of one enchantment belongs to that enchantment
+    @Override
+    public @Nullable Identifier entryForItem(ItemStack stack)
+    {
+        if (!com.mowmaster.dust.Features.DustComposition.EnchantmentElements.isBook(stack)) return null;
+        var enchantments = com.mowmaster.dust.Features.DustComposition.EnchantmentElements.on(stack);
+        return enchantments.size() == 1 ? enchantmentEntry(enchantments.keySet().iterator().next()) : null;
     }
 
     // In the list, each effect shows its status effect icon (the one beside the inventory) rather than a bottle.

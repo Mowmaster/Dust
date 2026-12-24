@@ -156,7 +156,10 @@ public class ElementCraftingRecipe implements Recipe<CraftingInput>
     @Override
     public ItemStack assemble(CraftingInput input)
     {
-        return result.create();
+        // A container made into a better one keeps what's in it
+        ItemStack made = result.create();
+        com.mowmaster.dust.Features.DustStorage.Pouches.DustPouchItem.keepContents(made, input.items());
+        return made;
     }
 
     // The research entry whoever crafts it must have unlocked, if any

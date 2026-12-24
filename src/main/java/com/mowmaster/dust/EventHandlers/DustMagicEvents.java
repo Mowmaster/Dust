@@ -166,13 +166,13 @@ public class DustMagicEvents {
 
     }
 
-    //Do i need these if im syncing my stuff in the registry with the custom methods????
+    // Mana itself isn't touched here or below: it's in PlayerMagic, which NeoForge copies and syncs on its own. (These
+    // used to copy the old, always empty mana attachment over it, so every dimension change emptied the player's mana.)
     @SubscribeEvent
     public static void setPlayersAttributesOnClone(PlayerEvent.Clone event) {
         Player newPlayer = event.getEntity();
         if(DustMagicAttachmentHelper.hasUnlockedMana(event.getOriginal())){DustMagicAttachmentHelper.unlockMana(newPlayer);}
         else{DustMagicAttachmentHelper.lockMana(newPlayer);}
-        DustMagicAttachmentHelper.setMana(newPlayer, event.getOriginal().getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA));
         newPlayer.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MAXMANA,event.getOriginal().getData(DustAttachmentTypeRegistry.DUSTMAGIC_MAXMANA));
         newPlayer.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYMULTIPLIER,event.getOriginal().getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYMULTIPLIER));
         newPlayer.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYINCREASE,event.getOriginal().getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYINCREASE));
@@ -205,7 +205,6 @@ public class DustMagicEvents {
         Player player = event.getEntity();
         if(DustMagicAttachmentHelper.hasUnlockedMana(player)){DustMagicAttachmentHelper.unlockMana(player);}
         else{DustMagicAttachmentHelper.lockMana(player);}
-        DustMagicAttachmentHelper.setMana(player, player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA));
         player.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MAXMANA,player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MAXMANA));
         player.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYMULTIPLIER,player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYMULTIPLIER));
         player.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYINCREASE,player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYINCREASE));
@@ -239,7 +238,6 @@ public class DustMagicEvents {
         Player player = event.getEntity();
         if(DustMagicAttachmentHelper.hasUnlockedMana(player)){DustMagicAttachmentHelper.unlockMana(player);}
         else{DustMagicAttachmentHelper.lockMana(player);}
-        DustMagicAttachmentHelper.setMana( player, player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA));
         player.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MAXMANA,player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MAXMANA));
         player.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYMULTIPLIER,player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYMULTIPLIER));
         player.setData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYINCREASE,player.getData(DustAttachmentTypeRegistry.DUSTMAGIC_MANA_CAPACITYINCREASE));

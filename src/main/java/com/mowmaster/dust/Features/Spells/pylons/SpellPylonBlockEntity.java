@@ -1329,19 +1329,15 @@ public class SpellPylonBlockEntity extends CBSyncedBlockEntity implements com.mo
     }
 
     // A Spell Scroll used on it: the spell as it stands is written onto the scroll, linked to this tree
-    // A spell tool used on it (SpellTools): it takes the spell as it stands, like a scroll, if it's a Touch spell.
+    // A spell tool or armor used on it (SpellGear): it takes the spell as it stands, like a scroll, if it's a Touch spell
+    // (a tool) or a Self spell (armor).
     // Returns null if it took it, otherwise why not (a translation key).
-    public @Nullable String recordTool(ItemStack tool)
+    public @Nullable String recordGear(ItemStack gear, net.minecraft.world.entity.player.Player player)
     {
         int[] pylons = new int[1];
         Spell spell = compile(pylons);
         if (spell == null) return "dust.pylon.cant_record";
-        // A spell with other shapes: its Touch one, if it has one
-        spell = spell.choose(SpellRegistries.TOUCH.getId()).withAlternates(List.of());
-        if (!spell.shape().equals(SpellRegistries.TOUCH.getId())) return "dust.pylon.tool_needs_touch";
-        tool.set(DustComponentDataRegistry.SPELL.get(), spell);
-        tool.set(DustComponentDataRegistry.SPELL_TREE.get(), new SpellTreeLink(tree, pylons[0]));
-        return null;
+        return com.mowmaster.dust.Features.Spells.SpellGear.bind(gear, spell, new SpellTreeLink(tree, pylons[0]), player);
     }
 
     public boolean record(ItemStack scroll)

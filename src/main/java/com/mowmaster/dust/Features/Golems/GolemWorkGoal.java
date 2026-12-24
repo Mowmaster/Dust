@@ -58,7 +58,7 @@ import java.util.List;
 //               use       clicks the block as a player would (the rune's action: right-click, sneak right-click,
 //                         left-click, sneak left-click) holding one of what it fetched, or nothing with no inventory
 //                         linked; what's in its hand after stays with it (a filled bucket...), and once what it fetched
-//                         is used up it fetches more. A click that does nothing rests the block (GolemJobs.USE_REST)
+//                         is used up it fetches more. It's clicked again every GolemJobs.USE_INTERVAL
 //               repair    stays by the hurt golem (which sits still meanwhile) mending REPAIR_HEALTH every REPAIR_EVERY
 //                         ticks for one Armor and one Tool dust from Dust Jars near the rune, until it's whole or the
 //                         dust runs out
@@ -132,7 +132,7 @@ public class GolemWorkGoal extends Goal
             rune = null;
         }
         if (golem.carrying() && workRune != null && !carriesSupplyFor(level, workRune)) {
-            startDeposit(level, workRune, workRune.type() == RuneType.CARRY ? workRune.attached() : null);
+            startDeposit(level, workRune, workRune.type() == RuneType.CARRY ? carryLeftovers(level, workRune) : null);
             if (step != null) return true;
         }
         if (!golem.canWork()) return false;
@@ -140,6 +140,16 @@ public class GolemWorkGoal extends Goal
         if (claimed == null) return false;
         start(level, claimed);
         return step != null;
+    }
+
+    // Where a Carry rune's load goes when it couldn't all be put away: another linked inventory with room, else back
+    private BlockPos carryLeftovers(ServerLevel level, WorkRune workRune)
+    {
+        for (ItemStack stack : golem.inventory().getItems()) {
+            BlockPos to = stack.isEmpty() ? null : GolemJobs.carryTarget(level, workRune, stack);
+            if (to != null) return to;
+        }
+        return workRune.attached();
     }
 
     @Override
@@ -368,7 +378,7 @@ public class GolemWorkGoal extends Goal
     private void pickUp(ServerLevel level)
     {
         WorkRune workRune = workRune(level);
-        ResourceHandler<ItemResource> source = GolemJobs.handler(level, goal);
+        ResourceHandler<ItemResource> source = workRune == null ? null : GolemJobs.source(level, workRune);
         if (workRune == null || source == null) {
             giveUp(level);
             return;
@@ -387,7 +397,11 @@ public class GolemWorkGoal extends Goal
                 if (amount <= 0) continue;
                 transaction.commit();
                 ItemStack left = golem.carry(resource.toStack(amount));
-                if (!left.isEmpty()) StorageInteractions.insertStack(source, left, false);
+                // What it can't carry goes back, or is left by the block if it won't take it back (a station's output)
+                if (!left.isEmpty()) {
+                    left.shrink(StorageInteractions.insertStack(source, left, false));
+                    if (!left.isEmpty()) Block.popResource(level, goal, left);
+                }
             }
         }
         if (job != null) GolemJobs.finish(level, job);
@@ -885,8 +899,8 @@ public class GolemWorkGoal extends Goal
     // protection mods treat it as theirs), holding one of what it fetched (or nothing, with no inventory linked), on the
     // block's face towards the golem. Right-clicks go through the block, then the item (a bucket scooping water); a
     // left-click is one punch (instantly broken blocks break). What's in the hand after goes back where it came from (an
-    // emptied or filled bucket); anything else the click gave it the golem carries, or drops. A click that did nothing
-    // rests the block (GolemJobs.USE_REST).
+    // emptied or filled bucket); anything else the click gave it the golem carries, or drops. The block
+    // then rests a moment before its next click (GolemJobs.clicked).
     private boolean use(ServerLevel level, WorkRune workRune, BlockPos pos)
     {
         int slot = -1;
@@ -930,7 +944,7 @@ public class GolemWorkGoal extends Goal
         else keepOrDrop(level, after);
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) keepOrDrop(level, player.getInventory().removeItemNoUpdate(i));
         used();
-        if (!worked) GolemJobs.rest(level, pos);
+        GolemJobs.clicked(level, workRune, pos, worked);
         return worked;
     }
 

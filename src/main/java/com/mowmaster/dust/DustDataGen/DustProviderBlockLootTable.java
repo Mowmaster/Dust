@@ -76,6 +76,11 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
                 LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(block)
                         .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                 .include(com.mowmaster.dust.DustRegistries.DustComponentDataRegistry.DUST_JAR.get()))))));
+        // The Element Vat the same (only something like a command breaks one with dust in it)
+        add(DustBlockRegistry.ELEMENT_VAT.get(), block -> LootTable.lootTable().withPool(applyExplosionCondition(block,
+                LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(block)
+                        .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                .include(com.mowmaster.dust.DustRegistries.DustComponentDataRegistry.DUST_JAR.get()))))));
         dropSelf(DustBlockRegistry.DUST_GRINDER.get());
         dropSelf(DustBlockRegistry.VOID_POT.get());
         dropSelf(DustBlockRegistry.ABYSSAL_POT.get());

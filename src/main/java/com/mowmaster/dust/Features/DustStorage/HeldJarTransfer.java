@@ -66,7 +66,8 @@ public final class HeldJarTransfer
 
     public static boolean isJar(ItemStack stack)
     {
-        return stack.getItem() instanceof DustJarItem;
+        // Not an Element Vat's item: it's only ever carried empty
+        return stack.getItem() instanceof DustJarItem && !stack.is(com.mowmaster.dust.DustRegistries.DustBlockRegistry.ELEMENT_VAT.asItem());
     }
 
     // The hand holding a Dust Jar (the main hand first), or null
@@ -139,6 +140,6 @@ public final class HeldJarTransfer
     // "In your jar: Fire: 512 / 1000"
     private static void showHeld(Player player, DustElement element, int amount)
     {
-        player.sendOverlayMessage(Component.translatable("dust.dust_jar.held", DustJarInteractions.describe(element, amount, player)));
+        player.sendOverlayMessage(Component.translatable("dust.dust_jar.held", DustJarInteractions.describe(element, amount, DustJarContents.CAPACITY, player)));
     }
 }

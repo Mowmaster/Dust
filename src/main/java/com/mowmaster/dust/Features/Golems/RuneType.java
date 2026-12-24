@@ -42,7 +42,8 @@ import java.util.Locale;
 //   USE       click blocks as a player would: right-click (or sneak right-click, left-click, sneak left-click: its
 //             action, WorkRune.action) the block it's laid on, or with an Area work card every block in its area, holding
 //             one of what a linked inventory holds (its filter: which; fetched again when it's used up), or with no
-//             inventory linked, an empty hand. A click that does nothing rests that block a while (GolemJobs.USE_REST)
+//             inventory linked, an empty hand. Clicked again every 2 seconds
+//             (GolemJobs.USE_INTERVAL) until the block it's on is powered by redstone
 //   REPAIR    mend hurt Work Golems in its area with Armor and Tool dust from Dust Jars near the rune (one of each for
 //             every REPAIR_HEALTH health); the golem being mended stops what it's doing and sits until it's done
 // Each rune also has settings (WorkRune: on/off, redstone control, priority, golem limit) set with a Golem Wand.

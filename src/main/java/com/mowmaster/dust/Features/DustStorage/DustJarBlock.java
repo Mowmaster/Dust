@@ -82,6 +82,16 @@ public class DustJarBlock extends Block implements EntityBlock, DustTubeConnecta
             if (!level.isClientSide()) HeldJarTransfer.pour(player, hand, HeldJarTransfer.of(jar), player.isShiftKeyDown(), pos);
             return InteractionResult.SUCCESS;
         }
+        // A crystal tool or armor with a spell: it fills up with the dust its spell uses
+        if (com.mowmaster.dust.Features.Spells.SpellGear.is(stack)) {
+            if (!level.isClientSide()) {
+                if (com.mowmaster.dust.Features.Spells.SpellGear.fillFrom(jar, stack) > 0) {
+                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.SAND_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.4F);
+                }
+                DustJarInteractions.showContents(jar, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
         // Labels on, and off with shears, on the clicked side
         if (stack.is(com.mowmaster.dust.DustRegistries.DustItemRegistry.JAR_LABEL.get())) {
             if (level.isClientSide()) return jar.labels().contains(hit.getDirection()) || !hit.getDirection().getAxis().isHorizontal() || jar.element() == null
@@ -142,6 +152,6 @@ public class DustJarBlock extends Block implements EntityBlock, DustTubeConnecta
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction direction)
     {
         if (!(level.getBlockEntity(pos) instanceof DustJarBlockEntity jar) || jar.amount() <= 0) return 0;
-        return 1 + jar.amount() * 14 / DustJarContents.CAPACITY;
+        return 1 + (int) (jar.amount() * 14L / jar.capacity());
     }
 }

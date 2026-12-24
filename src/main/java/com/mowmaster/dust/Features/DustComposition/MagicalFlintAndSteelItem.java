@@ -88,7 +88,7 @@ public class MagicalFlintAndSteelItem extends Item
         }
         struck(level, player, firePos, context.getItemInHand(), context.getHand());
         if (player instanceof ServerPlayer serverPlayer) {
-            DustResearch.noteBurned(serverPlayer, ResearchTabs.entryForItem(burned), composition.color());
+            DustResearch.noteBurned(serverPlayer, EnchantmentElements.researchable(burned) ? ResearchTabs.entryForItem(burned) : null, composition.color());
             // Alchemical Dust lets out one of its element's effects as it burns (Features/Magic/Awakening)
             DustElement alchemical = AlchemicalDust.of(burned);
             if (alchemical != null) Awakening.burnedDust(serverPlayer, firePos, alchemical);

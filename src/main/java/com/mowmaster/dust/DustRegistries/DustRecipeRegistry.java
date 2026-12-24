@@ -26,6 +26,14 @@ public class DustRecipeRegistry
     public static final Supplier<RecipeSerializer<com.mowmaster.dust.Features.Spells.SpellScrollRecipe>> SPELL_SCROLL_CRAFTING = RECIPE_SERIALIZERS.register("spell_scroll_crafting",
             () -> new RecipeSerializer<>(MapCodec.unit(com.mowmaster.dust.Features.Spells.SpellScrollRecipe.INSTANCE),
                     StreamCodec.unit(com.mowmaster.dust.Features.Spells.SpellScrollRecipe.INSTANCE)));
+    // A dust container labelled, or its label sheared off (Features/DustStorage/Pouches/PouchLabelRecipe)
+    public static final Supplier<RecipeSerializer<com.mowmaster.dust.Features.DustStorage.Pouches.PouchLabelRecipe>> POUCH_LABEL = RECIPE_SERIALIZERS.register("pouch_label",
+            () -> new RecipeSerializer<>(MapCodec.unit(com.mowmaster.dust.Features.DustStorage.Pouches.PouchLabelRecipe.INSTANCE),
+                    StreamCodec.unit(com.mowmaster.dust.Features.DustStorage.Pouches.PouchLabelRecipe.INSTANCE)));
+    // Spell gear made to hold more dust with a dust container (Features/Spells/SpellGearRecipe)
+    public static final Supplier<RecipeSerializer<com.mowmaster.dust.Features.Spells.SpellGearRecipe>> SPELL_GEAR = RECIPE_SERIALIZERS.register("spell_gear",
+            () -> new RecipeSerializer<>(MapCodec.unit(com.mowmaster.dust.Features.Spells.SpellGearRecipe.INSTANCE),
+                    StreamCodec.unit(com.mowmaster.dust.Features.Spells.SpellGearRecipe.INSTANCE)));
     // A Fruit Medley: a bowl and six elemental fruits (Features/Trees/FruitMedleyRecipe)
     public static final Supplier<RecipeSerializer<com.mowmaster.dust.Features.Trees.FruitMedleyRecipe>> FRUIT_MEDLEY = RECIPE_SERIALIZERS.register("fruit_medley",
             () -> new RecipeSerializer<>(MapCodec.unit(com.mowmaster.dust.Features.Trees.FruitMedleyRecipe.INSTANCE),

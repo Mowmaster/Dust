@@ -83,15 +83,15 @@ public class DustItemRegistry
     public static final DeferredItem<Item> CRYSTAL_SWORD = DUSTITEMS.registerItem("crystal_sword",
             properties -> new CrystalWeaponSword(properties.sword(DustMaterialTools.CRYSTAL, 3.0f,-2.4f)));
     public static final DeferredItem<Item> CRYSTAL_PICKAXE = DUSTITEMS.registerItem("crystal_pickaxe",
-            properties -> new Item(properties.pickaxe(DustMaterialTools.CRYSTAL, 1.0f,-2.8f)));
+            properties -> new com.mowmaster.dust.Features.CrystalTools.Item.SpellToolItem(properties.pickaxe(DustMaterialTools.CRYSTAL, 1.0f,-2.8f)));
     public static final DeferredItem<Item> CRYSTAL_AXE = DUSTITEMS.registerItem("crystal_axe",
-            properties -> new Item(properties.axe(DustMaterialTools.CRYSTAL, 6.0f,-3.2f)));
+            properties -> new com.mowmaster.dust.Features.CrystalTools.Item.SpellToolItem(properties.axe(DustMaterialTools.CRYSTAL, 6.0f,-3.2f)));
     public static final DeferredItem<Item> CRYSTAL_SHOVEL = DUSTITEMS.registerItem("crystal_shovel",
-            properties -> new Item(properties.shovel(DustMaterialTools.CRYSTAL, 1.5f,-3.0f)));
+            properties -> new com.mowmaster.dust.Features.CrystalTools.Item.SpellToolItem(properties.shovel(DustMaterialTools.CRYSTAL, 1.5f,-3.0f)));
     public static final DeferredItem<Item> CRYSTAL_HOE = DUSTITEMS.registerItem("crystal_hoe",
-            properties -> new Item(properties.hoe(DustMaterialTools.CRYSTAL, 0.0f,-3.0f)));
+            properties -> new com.mowmaster.dust.Features.CrystalTools.Item.SpellToolItem(properties.hoe(DustMaterialTools.CRYSTAL, 0.0f,-3.0f)));
     public static final DeferredItem<Item> CRYSTAL_SPEAR = DUSTITEMS.registerItem("crystal_spear",
-            properties -> new Item(properties.spear(DustMaterialTools.CRYSTAL, 1.05F, 1.075F, 0.5F, 3.0F, 10.0F, 6.5F, 5.1F, 10.0F, 4.6F)));
+            properties -> new com.mowmaster.dust.Features.CrystalTools.Item.SpellToolItem(properties.spear(DustMaterialTools.CRYSTAL, 1.05F, 1.075F, 0.5F, 3.0F, 10.0F, 6.5F, 5.1F, 10.0F, 4.6F)));
 
     public static final DeferredItem<Item> CRYSTAL_MATTOCK = DUSTITEMS.registerItem("crystal_mattock",
             properties -> new CrystalToolMattock(DustMaterialTools.CRYSTAL, 5.0f, -3.0f, properties));
@@ -126,8 +126,8 @@ public class DustItemRegistry
     // Research (Features/Research): your own notes, and a read-only copy of someone's notes
     public static final DeferredItem<Item> RESEARCH_NOTES = DUSTITEMS.registerItem("research_notes",
             properties -> new ResearchBookItem(properties.stacksTo(1), false));
-    // Enchantment Research Tome: takes one enchantment off an item in an anvil; read with Research Notes it researches
-    // that enchantment (Features/Research/EnchantmentTomeItem)
+    // Enchantment Research Tome: moves one enchantment off an item into a book, in an anvil; a book of one enchantment is how
+    // it is researched (Features/Research/EnchantmentTomeItem)
     public static final DeferredItem<Item> ENCHANTMENT_RESEARCH_TOME = DUSTITEMS.registerItem("enchantment_research_tome",
             com.mowmaster.dust.Features.Research.EnchantmentTomeItem::new, properties -> properties.stacksTo(16));
     public static final DeferredItem<Item> SHARED_RESEARCH_GUIDE = DUSTITEMS.registerItem("shared_research_guide",
@@ -195,6 +195,24 @@ public class DustItemRegistry
         // A fusion has no card of its own: it shows as the Fusion card
         if (card == null && modifier.getPath().startsWith("fusion_")) card = CARDS.get(net.minecraft.resources.Identifier.fromNamespaceAndPath(modifier.getNamespace(), "fusion"));
         return card == null ? ItemStack.EMPTY : new ItemStack(card.get());
+    }
+
+    // Dust containers, worn to carry dust, and belts to wear several (Features/DustStorage/Pouches)
+    public static final DeferredItem<Item> DUST_SACK = pouch("dust_sack", 100);
+    public static final DeferredItem<Item> DUST_BAG = pouch("dust_bag", 250);
+    public static final DeferredItem<Item> DUST_PACK = pouch("dust_pack", 1000);
+    public static final DeferredItem<Item> ALCHEMICAL_BELT = belt("alchemical_belt", 3);
+    public static final DeferredItem<Item> ELEMENT_BELT = belt("element_belt", 5);
+    public static final DeferredItem<Item> ELEMENTALIST_SASH = belt("elementalist_sash", 7);
+
+    private static DeferredItem<Item> pouch(String name, int capacity)
+    {
+        return DUSTITEMS.registerItem(name, properties -> new com.mowmaster.dust.Features.DustStorage.Pouches.DustPouchItem(properties, capacity), properties -> properties.stacksTo(1));
+    }
+
+    private static DeferredItem<Item> belt(String name, int slots)
+    {
+        return DUSTITEMS.registerItem(name, properties -> new com.mowmaster.dust.Features.DustStorage.Pouches.DustBeltItem(properties, slots), properties -> properties.stacksTo(1));
     }
 
     // Jar Label (Features/DustStorage): stuck on a Dust Jar's side, it shows the element and how much (scraped off with shears)

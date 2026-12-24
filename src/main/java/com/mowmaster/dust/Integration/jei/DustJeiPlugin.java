@@ -66,6 +66,22 @@ public class DustJeiPlugin implements IModPlugin
                 ElementCrafterCategory.dustCrafting(registration.getJeiHelpers().getGuiHelper()));
     }
 
+    // JEI keeps its item list off the Void Sack's trash slot
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration)
+    {
+        registration.addGlobalGuiHandler(new mezz.jei.api.gui.handlers.IGlobalGuiHandler()
+        {
+            @Override
+            public java.util.Collection<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas()
+            {
+                net.minecraft.client.gui.screens.Screen screen = Minecraft.getInstance().gui.screen();
+                int[] area = screen == null ? null : com.mowmaster.dust.Features.VoidPots.Client.TrashSlotClient.tabArea(screen);
+                return area == null ? List.of() : List.of(new net.minecraft.client.renderer.Rect2i(area[0], area[1], area[2], area[3]));
+            }
+        });
+    }
+
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration)
     {

@@ -87,6 +87,8 @@ public class ItemResearchTab extends ResearchTab
     @Override
     public @Nullable Identifier entryForItem(ItemStack stack)
     {
+        // An enchanted book is its enchantment's entry (EffectResearchTab), or no entry with several
+        if (com.mowmaster.dust.Features.DustComposition.EnchantmentElements.isBook(stack)) return null;
         Identifier shared = sharedEntry(stack);
         if (shared != null) return shared;
         return researchable(stack.getItem()) ? BuiltInRegistries.ITEM.getKey(stack.getItem()) : null;

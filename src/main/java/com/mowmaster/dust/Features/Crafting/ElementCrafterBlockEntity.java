@@ -188,7 +188,7 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
     {
         DustElement element = jarElements[jar];
         if (element == null) {
-            java.util.Set<DustElement> carried = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.get(player).dust().keySet();
+            java.util.Set<DustElement> carried = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.carriedDust(player).keySet();
             element = carried.stream().filter(e -> com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, e) > 0 && !jarSetTo(e)).findFirst()
                     .orElse(carried.stream().filter(e -> com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dust(player, e) > 0).findFirst().orElse(null));
             if (element == null) return 0;
@@ -289,7 +289,7 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
     {
         DustElement element = jarElements[jar];
         if (element == null || jarAmounts[jar] <= 0) return false;
-        int wanted = Math.max(minimum, com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dustCap(player) * percent / 100);
+        int wanted = Math.max(minimum, com.mowmaster.dust.Features.Magic.PlayerMagicHelper.dustCap(player, element) * percent / 100);
         int fits = com.mowmaster.dust.Features.Magic.PlayerMagicHelper.addDust(player, element, Math.min(wanted, jarAmounts[jar]), true);
         if (fits <= 0) {
             player.sendOverlayMessage(Component.translatable("dust.dust_jar.full_store", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(element, player)));
@@ -370,7 +370,9 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
 
     // The recipe for the grid. Several can share the same grid (the pylons: one pattern, a different element each), so of
     // those that match, the one the jars can pay for; if none can be paid for, the one the jars come nearest to paying
-    // (most of its dust there). Ties: by recipe id, so the same one always wins.
+    // (most of its dust there). When the jars can pay for several, the one using the most kinds of dust, then the most
+    // dust: Motion and Tool in the jars means the Use rune, not the Carry rune (Motion alone). Ties: by recipe id, so the
+    // same one always wins.
     private Optional<RecipeHolder<ElementCraftingRecipe>> findRecipe(ServerLevel level)
     {
         CraftingInput input = input();
@@ -380,12 +382,21 @@ public class ElementCrafterBlockEntity extends CBSyncedBlockEntity implements IM
         for (RecipeHolder<ElementCraftingRecipe> holder : level.recipeAccess().recipeMap().byType(DustRecipeRegistry.ELEMENT_CRAFTING_TYPE.get())) {
             if (!holder.value().matches(input, level)) continue;
             double score = paidShare(holder.value());
-            if (score > bestScore || (score == bestScore && best != null && holder.id().toString().compareTo(best.id().toString()) < 0)) {
+            int better = Double.compare(score, bestScore);
+            if (better == 0 && best != null) better = Integer.compare(holder.value().elements().size(), best.value().elements().size());
+            if (better == 0 && best != null) better = Integer.compare(totalCost(holder.value()), totalCost(best.value()));
+            if (better == 0 && best != null) better = best.id().toString().compareTo(holder.id().toString());
+            if (better > 0) {
                 best = holder;
                 bestScore = score;
             }
         }
         return Optional.ofNullable(best);
+    }
+
+    private static int totalCost(ElementCraftingRecipe recipe)
+    {
+        return recipe.elements().stream().mapToInt(ElementCraftingRecipe.ElementCost::amount).sum();
     }
 
     // How much of a recipe's dust the jars hold, 0 to 1 (1: all of it, or it needs none)

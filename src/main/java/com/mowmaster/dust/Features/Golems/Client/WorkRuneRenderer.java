@@ -10,6 +10,7 @@ import com.mowmaster.dust.Features.Golems.RuneType;
 import com.mowmaster.dust.Features.Golems.WorkRune;
 import com.mowmaster.dust.Features.Golems.WorkRunes;
 import com.mowmaster.dust.Features.Golems.WorkGolem;
+import com.mowmaster.dust.Features.Spells.Client.BlockOutlines;
 import com.mowmaster.mowlib.client.TimedOutlines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -40,7 +41,7 @@ import java.util.Map;
 // Work Runes, as the player sees them: only while a Golem Wand is in the hotbar or offhand, or a helmet grants reading
 // (GolemWandItem.showsRunes). Each is a glowing glyph (textures/golem/rune/<type>.png, in its dye's colour if it's been
 // dyed; faint while it gives no orders) laid against its side of its block space, 12 pixels across. With a wand held,
-// the picked rune is outlined, with the inventories and golems linked to it (MowLib's TimedOutlines, sparkle lines to
+// the picked rune is outlined, with the inventories and golems linked to it (BlockOutlines, sparkle lines to
 // the golems; onClientTick). Runes come from the chunks' synced data (WorkRunes); drawn in 26.x's two steps (extract,
 // then submit), as StickyPatchRenderer does.
 @EventBusSubscriber(modid = DustReferences.MODID, value = Dist.CLIENT)
@@ -69,6 +70,8 @@ public final class WorkRuneRenderer
     @SubscribeEvent
     public static void onExtract(ExtractLevelRenderStateEvent event)
     {
+        // Cleared first: the render state is kept between frames, so runes taken up (or a wand put away) would stay drawn
+        event.getRenderState().setRenderData(RUNES, null);
         if (!showingRunes()) return;
         ClientLevel level = event.getLevel();
         BlockPos camera = BlockPos.containing(event.getCamera().position());
@@ -157,7 +160,8 @@ public final class WorkRuneRenderer
                 sparkleLine(level, golem, link);
             }
         }
-        if (!outlines.isEmpty()) TimedOutlines.show(OUTLINES, level, outlines, 15);
+        if (outlines.isEmpty()) BlockOutlines.clear(OUTLINES);
+        else BlockOutlines.show(OUTLINES, level, outlines, 15);
     }
 
     private static final double LINK_RANGE = 48.0;

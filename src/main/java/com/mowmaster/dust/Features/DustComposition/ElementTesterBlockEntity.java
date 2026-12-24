@@ -64,6 +64,10 @@ public class ElementTesterBlockEntity extends CBSyncedBlockEntity implements IMo
             Vec3 plate = layout.plate();
             ModelSlot.Inserter examine = (stack, player) -> {
                 if (!item.isEmpty()) return 0;
+                if (!EnchantmentElements.researchable(stack)) {
+                    if (player instanceof ServerPlayer) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("dust.research_input.enchanted"));
+                    return 0;
+                }
                 setItem(stack.copyWithCount(1));
                 if (player instanceof ServerPlayer serverPlayer) ElementTesterBlock.report(serverPlayer, this, item);
                 return 1;

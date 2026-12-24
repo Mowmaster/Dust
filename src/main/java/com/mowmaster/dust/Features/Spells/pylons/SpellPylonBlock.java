@@ -37,6 +37,7 @@ import org.jspecify.annotations.Nullable;
 //   Right-click with a Spell Scroll        records the spell as it stands onto the scroll
 //   Right-click with a modifier card       lays it on top: its modifier goes straight into the deck (one per spell)
 //   Right-click with a spell tool          binds a Touch spell to it
+//   Right-click with crystal armor         puts a Self spell on it
 //   Right-click empty-handed               its element, level, experience, levels to spend, blessing and corruption
 // Broken, it takes its whole tree with it and drops remembering its element and a tenth of its levels.
 // active: has an element. facing: the side its connection arm points to, where the Shape Pylon goes (the way the
@@ -132,13 +133,13 @@ public class SpellPylonBlock extends Block implements EntityBlock
             }
             return InteractionResult.SUCCESS;
         }
-        // A spell tool (a crystal weapon or tool) takes a Touch spell
-        if (com.mowmaster.dust.Features.Spells.SpellTools.isSpellTool(stack)) {
+        // Spell gear: a crystal weapon or tool takes a Touch spell, crystal armor a Self spell
+        if (com.mowmaster.dust.Features.Spells.SpellGear.is(stack)) {
             if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-            String problem = pylon.recordTool(stack);
+            String problem = pylon.recordGear(stack, player);
             if (problem == null) {
                 level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.2F);
-                serverPlayer.sendOverlayMessage(Component.translatable("dust.pylon.tool_recorded"));
+                serverPlayer.sendOverlayMessage(Component.translatable(com.mowmaster.dust.Features.Spells.SpellGear.isArmor(stack) ? "dust.pylon.armor_recorded" : "dust.pylon.tool_recorded"));
             } else {
                 serverPlayer.sendOverlayMessage(Component.translatable(problem));
             }

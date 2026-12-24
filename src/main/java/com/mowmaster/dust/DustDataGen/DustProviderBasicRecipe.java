@@ -75,11 +75,13 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 .unlockedBy(getHasName(DustItemRegistry.RESEARCH_NOTES.get()), has(DustItemRegistry.RESEARCH_NOTES.get()))
                 .save(output);
 
-        // Enchantment Research Tome: a book, lapis and Ancient Ink
-        shapeless(RecipeCategory.MISC, DustItemRegistry.ENCHANTMENT_RESEARCH_TOME.get())
-                .requires(Items.BOOK)
-                .requires(Items.LAPIS_LAZULI)
-                .requires(DustItemRegistry.ANCIENT_INK.get())
+        // Enchantment Research Tomes: eight books round a bottle of Ancient Ink make eight
+        shaped(RecipeCategory.MISC, DustItemRegistry.ENCHANTMENT_RESEARCH_TOME.get(), 8)
+                .pattern("BBB")
+                .pattern("BIB")
+                .pattern("BBB")
+                .define('B', Items.BOOK)
+                .define('I', DustItemRegistry.ANCIENT_INK.get())
                 .unlockedBy(getHasName(DustItemRegistry.ANCIENT_INK.get()), has(DustItemRegistry.ANCIENT_INK.get()))
                 .save(output);
 
@@ -101,6 +103,12 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         // A Spell Scroll + a gold ingot -> locked; a written Spell Scroll alone -> a blank one (code-driven "special" recipe)
         SpecialRecipeBuilder.special(() -> com.mowmaster.dust.Features.Spells.SpellScrollRecipe.INSTANCE)
                 .save(output, DustReferences.MODID + ":spell_scroll_crafting");
+        // A dust container + a Jar Label -> labelled; + shears -> the label off (code-driven "special" recipe)
+        SpecialRecipeBuilder.special(() -> com.mowmaster.dust.Features.DustStorage.Pouches.PouchLabelRecipe.INSTANCE)
+                .save(output, DustReferences.MODID + ":pouch_label");
+        // A crystal tool or piece of armor + a bigger, empty dust container -> it holds as much dust (code-driven "special" recipe)
+        SpecialRecipeBuilder.special(() -> com.mowmaster.dust.Features.Spells.SpellGearRecipe.INSTANCE)
+                .save(output, DustReferences.MODID + ":spell_gear");
         // A bowl and six elemental fruits of up to three kinds -> a Fruit Medley of them (code-driven "special" recipe)
         SpecialRecipeBuilder.special(() -> com.mowmaster.dust.Features.Trees.FruitMedleyRecipe.INSTANCE)
                 .save(output, DustReferences.MODID + ":fruit_medley");
@@ -195,6 +203,12 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 .unlockedBy(getHasName(tester), has(tester)).save(output);
 
         // Alchemical Soot gates it till after some research has happened
+        // The Dust Sack: a bundle, with soot
+        shaped(RecipeCategory.MISC, DustItemRegistry.DUST_SACK.get())
+                .pattern("S").pattern("L").pattern("A")
+                .define('S', Items.STRING).define('L', Items.LEATHER).define('A', soot)
+                .unlockedBy(getHasName(Items.LEATHER), has(Items.LEATHER))
+                .save(output);
         shaped(RecipeCategory.MISC, DustBlockRegistry.DUST_JAR.get())
                 .pattern("SSS")
                 .pattern("GDG")
@@ -271,6 +285,24 @@ public class DustProviderBasicRecipe extends RecipeProvider {
         // Void Sack: a bundle, with Void dust
         elementShaped(DustItemRegistry.VOID_SACK.get(), "void_sack", Optional.empty(), java.util.Map.of('B', Ingredient.of(Items.BUNDLE)),
                 List.of("B"), cost(DustElements.VOID, 20));
+        // Dust containers and the belts for them (the Dust Sack is made at a crafting table: survivalTableRecipes). Each made from
+        // the one before keeps what's in it (DustPouchItem.keepContents), as the Element Vat does its jar's dust.
+        Ingredient leather = Ingredient.of(Items.LEATHER), shell = Ingredient.of(Items.SHULKER_SHELL);
+        elementShaped(DustItemRegistry.DUST_BAG.get(), "dust_bag", Optional.empty(), java.util.Map.of('S', Ingredient.of(Items.STRING), 'L', leather),
+                List.of("S", "L"), cost(DustElements.VACUUM, 100));
+        elementShaped(DustItemRegistry.DUST_PACK.get(), "dust_pack", Optional.empty(), java.util.Map.of('B', Ingredient.of(DustItemRegistry.DUST_BAG.get()), 'S', shell),
+                List.of(" S ", "SBS", " S "), cost(DustElements.VOID, 100));
+        elementShaped(DustItemRegistry.ALCHEMICAL_BELT.get(), "alchemical_belt", Optional.empty(), java.util.Map.of('L', leather),
+                List.of(" L ", "L L", " L "), cost(DustElements.VACUUM, 100));
+        elementShaped(DustItemRegistry.ELEMENT_BELT.get(), "element_belt", Optional.empty(),
+                java.util.Map.of('L', leather, 'B', Ingredient.of(DustItemRegistry.ALCHEMICAL_BELT.get())), List.of(" L ", "LBL", " L "),
+                cost(DustElements.FIRE, 500), cost(DustElements.WATER, 500), cost(DustElements.EARTH, 500), cost(DustElements.VACUUM, 500));
+        elementShaped(DustItemRegistry.ELEMENTALIST_SASH.get(), "elementalist_sash", Optional.empty(),
+                java.util.Map.of('S', shell, 'B', Ingredient.of(DustItemRegistry.ELEMENT_BELT.get())), List.of(" S ", "SBS", " S "),
+                cost(DustElements.FIRE, 1000), cost(DustElements.WATER, 1000), cost(DustElements.EARTH, 1000), cost(DustElements.VOID, 1000));
+        elementShaped(DustBlockRegistry.ELEMENT_VAT.asItem(), "element_vat", Optional.empty(),
+                java.util.Map.of('S', shell, 'J', Ingredient.of(DustBlockRegistry.DUST_JAR.asItem())), List.of("SSS", "SJS", "SSS"),
+                cost(DustElements.VACUUM, 1000), cost(DustElements.VOID, 1000), cost(DustElements.ABYSS, 1000));
         // The Dust Crystalizer: copper round a Dust Jar, an amethyst shard on top where the crystal grows
         elementShaped(DustBlockRegistry.DUST_CRYSTALIZER.asItem(), "dust_crystalizer", Optional.empty(),
                 java.util.Map.of('C', Ingredient.of(Items.COPPER_INGOT), 'A', Ingredient.of(Items.AMETHYST_SHARD),

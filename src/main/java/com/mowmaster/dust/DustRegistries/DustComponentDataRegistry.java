@@ -89,6 +89,25 @@ public class DustComponentDataRegistry
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<DustElement>> ALCHEMICAL_ELEMENT = register("alchemical_element",
             builder -> builder.persistent(DustElements.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(DustElements.CODEC)));
 
+    // Dust containers (Features/DustStorage/Pouches): the dust in one, the element it's labelled with, and the containers on a
+    // belt
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mowmaster.dust.Features.DustStorage.Pouches.PouchContents>> POUCH = register("pouch",
+            builder -> builder.persistent(com.mowmaster.dust.Features.DustStorage.Pouches.PouchContents.CODEC)
+                    .networkSynchronized(com.mowmaster.dust.Features.DustStorage.Pouches.PouchContents.STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DustElement>> POUCH_LABEL = register("pouch_label",
+            builder -> builder.persistent(DustElements.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(DustElements.CODEC)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.component.ItemContainerContents>> BELT = register("belt",
+            builder -> builder.persistent(net.minecraft.world.item.component.ItemContainerContents.CODEC)
+                    .networkSynchronized(net.minecraft.world.item.component.ItemContainerContents.STREAM_CODEC));
+
+    // Spell gear (Features/Spells/SpellGear): the dust in it, and how much it holds (missing: SpellGear.DEFAULT_CAPACITY).
+    // ignoreSwapAnimation: the held item doesn't dip as its dust goes down.
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mowmaster.dust.Features.DustStorage.Pouches.PouchContents>> GEAR_DUST = register("gear_dust",
+            builder -> builder.persistent(com.mowmaster.dust.Features.DustStorage.Pouches.PouchContents.CODEC)
+                    .networkSynchronized(com.mowmaster.dust.Features.DustStorage.Pouches.PouchContents.STREAM_CODEC).ignoreSwapAnimation());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GEAR_CAPACITY = register("gear_capacity",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     // What a Dust Jar holds (element and amount), on its item: see Features/DustStorage/DustJarContents
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mowmaster.dust.Features.DustStorage.DustJarContents>> DUST_JAR = register("dust_jar",
             builder -> builder.persistent(com.mowmaster.dust.Features.DustStorage.DustJarContents.CODEC)

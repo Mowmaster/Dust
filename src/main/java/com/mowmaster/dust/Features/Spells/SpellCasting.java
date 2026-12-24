@@ -96,10 +96,23 @@ public final class SpellCasting
     }
 
     // A spell tool's cast (SpellTools): it lands where the tool struck (landing: on the creature or block hit; true if it
-    // did), and the tool pays the mana in durability (one point per mana, at least 1). The dust is paid as usual.
+    // did), and the tool pays the mana in durability (one point per mana, at least 1). The dust is the tool's own (SpellGear).
     public static boolean castWithTool(ServerPlayer player, Spell spell, ItemStack tool, EquipmentSlot slot, Predicate<SpellCast> landing)
     {
         return perform(player, spell, 0, tool, slot, landing);
+    }
+
+    // Worn armor's cast (SpellArmor): the spell on its wearer, for the armor's own dust and nothing else. Says nothing if it
+    // can't be cast.
+    public static boolean castWithArmor(ServerPlayer player, Spell spell, ItemStack armor, EquipmentSlot slot)
+    {
+        return perform(player, spell, 0, armor, slot, null);
+    }
+
+    // The dust there is to pay with: the player's, or the tool's or armor's own
+    private static int dustFor(ServerPlayer player, @Nullable ItemStack gear, DustElement element)
+    {
+        return gear == null ? PlayerMagicHelper.dust(player, element) : SpellGear.contents(gear).of(element);
     }
 
     private static boolean perform(ServerPlayer player, Spell spell, int costReduction, @Nullable ItemStack tool, @Nullable EquipmentSlot slot,
@@ -119,6 +132,8 @@ public final class SpellCasting
             player.sendOverlayMessage(Component.translatable("dust.spell.silenced"));
             return false;
         }
+        // Armor (always on): it says nothing itself when it can't be cast (SpellArmor does, once)
+        boolean worn = tool != null && landing == null;
         // Creative players, and casts from the Akashic, pay nothing
         boolean free = player.hasInfiniteMaterials() || AKASHIC.get();
         // Riftborn armor: now and then a cast costs nothing
@@ -136,20 +151,20 @@ public final class SpellCasting
             boolean transmute = spell.modifiers().contains(SpellRegistries.TRANSMUTATION.getId());
             Map<DustElement, Integer> pay = new LinkedHashMap<>();
             for (Map.Entry<DustElement, Integer> need : cost.entrySet()) {
-                int have = PlayerMagicHelper.dust(player, need.getKey()) - pay.getOrDefault(need.getKey(), 0);
+                int have = dustFor(player, tool, need.getKey()) - pay.getOrDefault(need.getKey(), 0);
                 int shortBy = need.getValue() - Math.max(0, have);
                 pay.merge(need.getKey(), Math.min(need.getValue(), Math.max(0, have)), Integer::sum);
                 if (shortBy <= 0) continue;
                 if (transmute && !need.getKey().parts().isEmpty()) {
                     for (DustElement parent : need.getKey().parts()) pay.merge(parent, shortBy, Integer::sum);
                 } else {
-                    player.sendOverlayMessage(Component.translatable("dust.spell.not_enough_dust", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(need.getKey(), player), need.getValue()));
+                    if (!worn) player.sendOverlayMessage(Component.translatable("dust.spell.not_enough_dust", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(need.getKey(), player), need.getValue()));
                     return false;
                 }
             }
             for (Map.Entry<DustElement, Integer> part : pay.entrySet()) {
-                if (PlayerMagicHelper.dust(player, part.getKey()) < part.getValue()) {
-                    player.sendOverlayMessage(Component.translatable("dust.spell.not_enough_dust", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(part.getKey(), player), part.getValue()));
+                if (dustFor(player, tool, part.getKey()) < part.getValue()) {
+                    if (!worn) player.sendOverlayMessage(Component.translatable("dust.spell.not_enough_dust", com.mowmaster.dust.Features.DustComposition.ElementNames.forViewer(part.getKey(), player), part.getValue()));
                     return false;
                 }
             }
@@ -173,7 +188,7 @@ public final class SpellCasting
             delivered = deliver(cast, shape);
         }
         if (!delivered) {
-            player.sendOverlayMessage(Component.translatable("dust.spell.no_target"));
+            if (!worn) player.sendOverlayMessage(Component.translatable("dust.spell.no_target"));
             return false;
         }
         // A Spell Stack: the spells stacked after it follow, STACK_DELAY ticks apart (already paid for)
@@ -184,7 +199,8 @@ public final class SpellCasting
         if (!free) {
             int total = 0;
             for (Map.Entry<DustElement, Integer> need : cost.entrySet()) {
-                PlayerMagicHelper.removeDust(player, need.getKey(), need.getValue(), false);
+                if (tool == null) PlayerMagicHelper.removeDust(player, need.getKey(), need.getValue(), false);
+                else SpellGear.take(tool, need.getKey(), need.getValue());
                 total += need.getValue();
             }
             // Mana Reduction: a flat saving (Spell.manaReduction), never below 1
@@ -194,7 +210,8 @@ public final class SpellCasting
             mana = mana * (100 - costReduction) / 100;
             mana = Math.max(0, mana + mana * stats.manaPercent() / 100);
             if (mana > 0) mana = Math.max(1, mana - spell.manaReduction());
-            // A spell tool pays in durability instead
+            // A spell tool pays in durability instead; worn armor pays none
+            if (worn) return true;
             if (tool != null && slot != null) tool.hurtAndBreak(Math.max(1, mana), player, slot);
             else PlayerMagicHelper.spendMana(player, mana);
         }

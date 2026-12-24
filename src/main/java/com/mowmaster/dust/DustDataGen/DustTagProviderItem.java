@@ -33,9 +33,10 @@ public class DustTagProviderItem extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         // Dyeable in a crafting grid with MowLib's dyes (ColorableItemDyeRecipe): the crafter and replicator keep the
-        // colour when placed
+        // colour when placed; dust containers show it
         tag(com.mowmaster.mowlib.recipes.ColorableItemDyeRecipe.DYEABLE_IN_CRAFTING).add(blockItem(DustBlockRegistry.ELEMENT_CRAFTER))
-                .add(blockItem(DustBlockRegistry.ELEMENT_REPLICATOR));
+                .add(blockItem(DustBlockRegistry.ELEMENT_REPLICATOR))
+                .add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key());
 
         // Spell tools: the crystal weapons cast on a hit, the crystal tools on striking a block (SpellTools)
         tag(DustTags.Items.SPELL_WEAPONS).add(DustItemRegistry.CRYSTAL_SWORD.key()).add(DustItemRegistry.CRYSTAL_SPEAR.key());
@@ -43,13 +44,21 @@ public class DustTagProviderItem extends ItemTagsProvider {
                 .add(DustItemRegistry.CRYSTAL_SHOVEL.key()).add(DustItemRegistry.CRYSTAL_HOE.key())
                 .add(DustItemRegistry.CRYSTAL_MATTOCK.key()).add(DustItemRegistry.CRYSTAL_HAMMER.key());
 
-        // Curios slots (an optional dependency: Compat/Curios): the Archon trinkets as charms, the Void Locket as a
-        // necklace, Grimoires and the Void Sack on a belt. The slots themselves: data/dust/curios/entities/dust.json
+        tag(DustTags.Items.SPELL_ARMOR).add(DustItemRegistry.CRYSTAL_HELMET.key()).add(DustItemRegistry.CRYSTAL_CHESTPLATE.key())
+                .add(DustItemRegistry.CRYSTAL_LEGGINGS.key()).add(DustItemRegistry.CRYSTAL_BOOTS.key());
+
+        // Curios slots (an optional dependency: Compat/Curios): the Archon trinkets and Grimoires as charms, the Void
+        // Locket as a necklace, the Void Sack, dust containers and their belts on the belt. The slots themselves: data/dust/curios/entities/dust.json
         var charms = tag(curios("charm"));
         com.mowmaster.dust.Features.Bosses.Archons.SIGILS.values().forEach(sigil -> charms.add(sigil.key()));
-        charms.add(com.mowmaster.dust.Features.Bosses.Archons.PRISM.key()).add(com.mowmaster.dust.Features.Bosses.Archons.MANA_HEART.key());
+        charms.add(com.mowmaster.dust.Features.Bosses.Archons.PRISM.key()).add(com.mowmaster.dust.Features.Bosses.Archons.MANA_HEART.key()).add(DustItemRegistry.GRIMOIRE.key());
         tag(curios("necklace")).add(com.mowmaster.dust.Features.Bosses.Archons.VOID_LOCKET.key());
-        tag(curios("belt")).add(DustItemRegistry.GRIMOIRE.key()).add(DustItemRegistry.VOID_SACK.key());
+        tag(curios("belt")).add(DustItemRegistry.VOID_SACK.key())
+                .add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key())
+                .add(DustItemRegistry.ALCHEMICAL_BELT.key()).add(DustItemRegistry.ELEMENT_BELT.key()).add(DustItemRegistry.ELEMENTALIST_SASH.key());
+
+        // The dust containers' colour washes off in a water cauldron, like leather armour's
+        tag(ItemTags.CAULDRON_CAN_REMOVE_DYE).add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key());
 
         // Every element's dust (the five primals' and the rest: DustItemRegistry.DUSTS)
         var dusts = tag(DustTags.Items.MAGICAL_DUST_ITEMS);

@@ -29,6 +29,9 @@ public class DustCreativeTabRegistry {
                         output.accept(DustBlockRegistry.ELEMENT_REPLICATOR.asItem());
                         output.accept(DustBlockRegistry.DUST_JAR.asItem());
                         output.accept(DustItemRegistry.JAR_LABEL.asItem());
+                        output.accept(DustBlockRegistry.ELEMENT_VAT.asItem());
+                        for (var item : java.util.List.of(DustItemRegistry.DUST_SACK, DustItemRegistry.DUST_BAG, DustItemRegistry.DUST_PACK,
+                                DustItemRegistry.ALCHEMICAL_BELT, DustItemRegistry.ELEMENT_BELT, DustItemRegistry.ELEMENTALIST_SASH)) output.accept(item.get());
                         output.accept(DustBlockRegistry.DUST_GRINDER.asItem());
                         output.accept(DustBlockRegistry.VOID_POT.asItem());
                         output.accept(DustItemRegistry.VOID_SACK.asItem());

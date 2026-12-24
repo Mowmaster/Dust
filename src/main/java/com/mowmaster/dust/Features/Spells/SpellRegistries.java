@@ -604,7 +604,7 @@ public final class SpellRegistries
             () -> new BasicEffect().reads(SpellTarget.SELF, SpellStat.DURATION).reads(SpellTarget.BLOCK).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.INSTANT, EffectType.DOT).self(BasicEffect.give(DustEffectsRegistry.SLIPPERY)).entity(BasicEffect.inflict(DustEffectsRegistry.SLIPPERY)).block(com.mowmaster.dust.Features.Spells.blocks.Sticking::stick));
 
     public static final DeferredHolder<ElementEffect, ElementEffect> SPIRIT_EFFECT = element(DustElements.SPIRIT,
-            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::phase).self(BasicEffect.give(DustEffectsRegistry.SPIRIT_FORM)).entity(MovementParts::ghost));
+            () -> new BasicEffect().reads(SpellTarget.BLOCK, SpellStat.DURATION, SpellStat.POTENCY).reads(SpellTarget.ENTITY, SpellStat.DURATION).types(EffectType.DOT, EffectType.DOT, EffectType.DOT).block(SpecialBlockParts::phase).self(BasicEffect.give(DustEffectsRegistry.SPIRIT_FORM)).entity(MovementParts::ghost));
 
     // Registers a LeveledModifier and gives it its own id (for its "once per branch" / "every N levels" counts)
     // A shape modifier: from level 30, one per spell, and not in a spell with any of the others named (incompatible)

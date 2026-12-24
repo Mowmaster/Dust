@@ -25,7 +25,7 @@ import java.util.Optional;
 // An item can only hold one transformer, so the mattock looks up vanilla's axe and shovel transformers itself and
 // tries them in order. Using vanilla's entries means datapacks (and NeoForge data maps) that add strippable or
 // flattenable blocks work with the mattock too.
-public class CrystalToolMattock extends Item {
+public class CrystalToolMattock extends SpellToolItem {
 
     // Tried in this order; the first one that changes the block wins (same order as the old code: strip, then path)
     //? if >=26.3

@@ -33,10 +33,19 @@ public final class SpecialBlockParts
         PhantomBlock.make(cast.level(), pos, true, lifetime(cast, cast.stats().duration() * TIME_SCALE));
     }
 
-    // Spirit: the block can be walked through for a while
+    // Spirit: a way through for a while: the block hit and the ones behind it, straight in from the side it was hit on, can
+    // be walked through. PHASE_DEPTH blocks deep, and PHASE_PER_LEVEL more for each Potency level (a quarter of potency)
+    private static final int PHASE_DEPTH = 8;
+    private static final int PHASE_PER_LEVEL = 4;
+
     public static void phase(SpellCast cast, BlockPos pos, Direction face)
     {
-        PhantomBlock.make(cast.level(), pos, false, lifetime(cast, cast.stats().duration() * TIME_SCALE));
+        int depth = PHASE_DEPTH + PHASE_PER_LEVEL * Math.max(0, Math.round((cast.stats().potency() - 1) * 4));
+        int ticks = lifetime(cast, cast.stats().duration() * TIME_SCALE);
+        for (int i = 0; i < depth; i++) {
+            BlockPos at = pos.relative(face.getOpposite(), i);
+            if (cast.level().isLoaded(at)) PhantomBlock.make(cast.level(), at, false, ticks);
+        }
     }
 
     // Armor: the block is warded (for good)

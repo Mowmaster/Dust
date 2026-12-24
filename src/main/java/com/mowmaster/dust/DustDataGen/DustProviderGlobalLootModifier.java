@@ -2,19 +2,13 @@ package com.mowmaster.dust.DustDataGen;
 
 import com.mowmaster.dust.DustLoot.AddAncientTabletModifier;
 import com.mowmaster.dust.DustLoot.AddItemStackModifier;
-import com.mowmaster.dust.DustLoot.AddRandomItemStackModifier;
 import com.mowmaster.dust.DustReferences;
 import com.mowmaster.dust.DustRegistries.DustItemRegistry;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 
@@ -28,19 +22,7 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
 
     @Override
     protected void start() {
-        // 26.3: LootItemBlockStatePropertyCondition was replaced by MatchBlock, which needs a block lookup.
-        // `registries` is filled in by GlobalLootModifierProvider before start() runs.
-        HolderGetter<Block> blocks = this.registries.lookupOrThrow(Registries.BLOCK);
-
-        // Crop dust only for a player who has unlocked mana and harvested the crop (themselves, or by golem or spell)
-        add("cropdustdrop_beetroot_fire",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.BEETROOTS), DustItemRegistry.DUST_RED, 1, 3, true));
-        add("cropdustdrop_wheat_water",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.WHEAT), DustItemRegistry.DUST_BLUE, 1, 3, true));
-        add("cropdustdrop_carrot_chaos",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.CARROTS), DustItemRegistry.DUST_BLACK, 1, 3, true));
-        add("cropdustdrop_potato_order",
-                new AddRandomItemStackModifier(brokenBlock(blocks, Blocks.POTATOES), DustItemRegistry.DUST_WHITE, 1, 3, true));
+        // No element dust from crops or mobs: they give their dust as orbs (Features/DustComposition/DustOrbDrops)
 
         add("earth_crystal_in_jungle_loot",
                 new AddItemStackModifier(lootTable("chests/jungle_temple"), new ItemStackTemplate(DustItemRegistry.CRYSTAL_GREEN)));
@@ -50,9 +32,6 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
             add("water_crystal_in_" + shipwreck, new AddItemStackModifier(chance("chests/" + shipwreck, 0.33F),
                     new ItemStackTemplate(DustItemRegistry.CRYSTAL_BLUE.get())));
         }
-
-        add("fire_dust_from_blaze",
-                new AddItemStackModifier(lootTable("entities/blaze"), new ItemStackTemplate(DustItemRegistry.DUST_RED, 1)));
 
         // Ancient Tablets in structure chests: (loot table, chance per chest)
         tablet("chests/simple_dungeon", 0.25F);
@@ -79,9 +58,6 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
         }
         voidSack("chests/simple_dungeon", 0.25F);
         voidSack("chests/abandoned_mineshaft", 0.25F);
-
-        add("slime_dustdrop_water",
-                new AddRandomItemStackModifier(lootTable("entities/slime"), DustItemRegistry.DUST_BLUE, 1, 3));
     }
 
     // This vanilla loot table, chance of the time (the table and a random chance, both)
@@ -108,10 +84,6 @@ public class DustProviderGlobalLootModifier extends GlobalLootModifierProvider {
                 new AddAncientTabletModifier(lootTable(vanillaChest), chance));
     }
 
-    // Matches when this block (any age/state) is broken
-    private static LootItemCondition brokenBlock(HolderGetter<Block> blocks, Block block) {
-        return MatchBlock.blockMatches(blocks, block).build();
-    }
 
     // Matches one vanilla loot table, e.g. "entities/blaze"
     private static LootItemCondition lootTable(String vanillaPath) {

@@ -18,6 +18,7 @@ import java.util.List;
 
 // What the research machines after the crusher (the Separation, Evaporation and Distillation Tables) take, and what
 // they see in it:
+//   - Nothing enchanted, but a book of a single enchantment (EnchantmentElements.researchable).
 //   - Items only: a block has to go through the Research Crusher first (its pebbles are an item and go in fine).
 //   - Elements are taken out by kind: all of one element at once (a compound keeps how many there were).
 //   - An item or pebbles holding a single element (mixed or primal) is first turned into that element's compound
@@ -32,7 +33,7 @@ public final class ResearchInput
 
     public static boolean accepts(ItemStack stack)
     {
-        return !(stack.getItem() instanceof BlockItem);
+        return !(stack.getItem() instanceof BlockItem) && com.mowmaster.dust.Features.DustComposition.EnchantmentElements.researchable(stack);
     }
 
     // The elements the machines work with (repeats kept), or an empty list if it has no dust
@@ -71,11 +72,12 @@ public final class ResearchInput
         return stack.has(DustComponentDataRegistry.COMPOUND.get()) || AlchemicalDust.is(stack);
     }
 
-    // Right-clicking a machine's input with a block: tells the player to crush it first. True if it was a block there.
+    // Right-clicking a machine's input with something it won't take: tells the player why (a block must be crushed first; an
+    // enchanted thing can't be researched). True if it was one.
     public static boolean refuseBlock(ItemStack stack, Level level, BlockPos pos, Player player, BlockHitResult hit, CBPixelBox inputArea)
     {
         if (accepts(stack) || !ModelSlotInteractions.inArea(level, pos, hit, inputArea)) return false;
-        if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("dust.research_input.block"));
+        if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable(stack.getItem() instanceof BlockItem ? "dust.research_input.block" : "dust.research_input.enchanted"));
         return true;
     }
 }

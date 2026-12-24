@@ -53,7 +53,7 @@ public class DustCollectorBlock extends Block implements EntityBlock, DustTubeCo
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        if (!(stack.getItem() instanceof DustJarItem) || !(level.getBlockEntity(pos) instanceof DustCollectorBlockEntity collector)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!HeldJarTransfer.isJar(stack) || !(level.getBlockEntity(pos) instanceof DustCollectorBlockEntity collector)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         return collector.fillJar(player, hand) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }

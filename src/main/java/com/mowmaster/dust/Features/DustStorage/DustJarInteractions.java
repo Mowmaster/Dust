@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 //   right-click with element dust    pours it in (as much as fits)
 //   right-click with a Jar Label     sticks it on that side (it shows the element and amount: Client/DustJarRenderer)
 //   right-click with shears          scrapes that side's label off (the label is lost)
+//   (your dust store: the dust containers you wear, Pouches/CarriedDust)
 //   right-click, empty hand          empties your dust store of the jar's element into it (as much as fits); an
 //                                    empty jar with no element takes the first element you carry
 //   left-click                       takes 1% of how much of an element you can carry into your dust store (at least 1)
@@ -54,7 +55,7 @@ public final class DustJarInteractions
     {
         DustElement element = jar.element();
         if (element == null || jar.amount() <= 0) return;
-        int wanted = Math.max(minimum, PlayerMagicHelper.dustCap(player) * percent / 100);
+        int wanted = Math.max(minimum, PlayerMagicHelper.dustCap(player, element) * percent / 100);
         int fits = PlayerMagicHelper.addDust(player, element, Math.min(wanted, jar.amount()), true);
         if (fits <= 0) {
             player.sendOverlayMessage(Component.translatable("dust.dust_jar.full_store", elementName(element, player)));
@@ -71,7 +72,7 @@ public final class DustJarInteractions
     public static void storeFromPlayer(DustJarBlockEntity jar, Player player)
     {
         DustElement element = jar.element();
-        if (element == null) element = PlayerMagicHelper.get(player).dust().keySet().stream().findFirst().orElse(null);
+        if (element == null) element = PlayerMagicHelper.carriedDust(player).keySet().stream().findFirst().orElse(null);
         // Carrying none of it: what the jar holds instead ([icon]512 / 1000)
         if (element == null || PlayerMagicHelper.dust(player, element) <= 0) {
             showContents(jar, player);
@@ -91,14 +92,14 @@ public final class DustJarInteractions
     // "Fire: 512 / 1000" over the hotbar
     public static void showContents(DustJarBlockEntity jar, Player player)
     {
-        player.sendOverlayMessage(describe(jar.element(), jar.amount(), player));
+        player.sendOverlayMessage(describe(jar.element(), jar.amount(), jar.capacity(), player));
     }
 
     // "Fire: 512 / 1000", or "Empty"
-    public static Component describe(@org.jspecify.annotations.Nullable DustElement element, int amount, Player viewer)
+    public static Component describe(@org.jspecify.annotations.Nullable DustElement element, int amount, int capacity, Player viewer)
     {
         return element == null ? Component.translatable("dust.dust_jar.empty")
-                : Component.translatable("dust.dust_jar.contents", com.mowmaster.dust.Features.DustComposition.ElementNames.icon(element), amount, DustJarContents.CAPACITY);
+                : Component.translatable("dust.dust_jar.contents", com.mowmaster.dust.Features.DustComposition.ElementNames.icon(element), amount, capacity);
     }
 
     // An element's name as this player knows it (ElementNames: icon and name once discovered, else the ancient script)

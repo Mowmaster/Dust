@@ -1162,23 +1162,21 @@ public final class ResearchBook
         int x = RIGHT_X + 4;
         int y = NOTES_TOP;
         int bottom = FOOTER_Y - 2;
-        // An enchantment: what one level of it holds, once read from an Enchantment Research Tome
+        // An enchantment: found out from a book of it (its icon), like any item
         if (entry.tab() == ResearchTabs.EFFECTS && EffectResearchTab.isEnchantment(entry.id())) {
             if (!dust.anyMeasured()) {
                 drawLines(graphics, font, font.split(Component.translatable("research.dust.research.enchantment_unknown"), PAGE_W - 8), x, y, bottom, INK);
                 return;
             }
-            Paper.ink(graphics, font, Component.translatable("research.dust.research.per_level"), x, y, INK);
-            y += font.lineHeight + 2;
-            for (Map.Entry<DustElement, Integer> held : dust.measured().entrySet()) {
-                if (y + 10 > bottom) break;
-                DustElement element = held.getKey();
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, element.icon(), x + 1, y - 1, 10, 10, 0xFFFFFFFF);
-                Paper.ink(graphics, font, Component.translatable("research.dust.research.amount",
-                        com.mowmaster.dust.Features.DustComposition.ElementNames.forClient(element), held.getValue()), x + 14, y, INK);
-                y += 11;
+            // Worked out in full: what copying it costs, at the foot of the page
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            var enchantment = EffectResearchTab.enchantment(entry.id()).orElse(null);
+            if (player != null && enchantment != null && com.mowmaster.dust.Features.DustComposition.EnchantmentElements.studied(player, enchantment)) {
+                List<FormattedCharSequence> cost = font.split(Component.translatable("research.dust.research.per_level",
+                        com.mowmaster.dust.Features.DustComposition.EnchantmentElements.of(enchantment).perLevel()), PAGE_W - 8);
+                bottom -= cost.size() * font.lineHeight;
+                drawLines(graphics, font, cost, x, bottom, FOOTER_Y - 2, FADED);
             }
-            return;
         }
         DustComposition madeOf = DustCompositions.of(entry.icon());
         // Only elements that are there (0% isn't noted; older notes may still have some, so they're skipped too) and
@@ -1206,7 +1204,10 @@ public final class ResearchBook
             if (y + 10 > bottom) continue;
             DustElement element = measured.getKey();
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, element.icon(), x + 1, y - 1, 10, 10, 0xFFFFFFFF);
-            Paper.ink(graphics, font, Component.translatable("research.dust.research.percent", element.name(), measured.getValue()), x + 14, y, INK);
+            // An enchantment's readings from before it was researched from books weren't percentages: worked out afresh
+            int percent = entry.tab() == ResearchTabs.EFFECTS && madeOf != null
+                    ? com.mowmaster.dust.Features.DustComposition.ElementTesterBlockEntity.percentOf(madeOf, element) : measured.getValue();
+            Paper.ink(graphics, font, Component.translatable("research.dust.research.percent", element.name(), percent), x + 14, y, INK);
             y += 11;
         }
     }
