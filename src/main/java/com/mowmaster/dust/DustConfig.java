@@ -11,6 +11,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 // [worldgen]: how rare Dust's geodes, ore boulders, flowers and trees are in new terrain (Features/Worldgen), and whether
 // sanctums generate (off by default).
 // [aura]: how fast chunks' aura changes (Features/Magic/ChunkAura).
+// [foundry]: how fast the Elemental Foundry works, the dust it takes, and what Air and Fracture add (Features/Foundry/FoundryWork).
 public final class DustConfig
 {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -50,6 +51,14 @@ public final class DustConfig
     public static final ModConfigSpec.IntValue GOLEM_FISH_SECONDS;
     public static final ModConfigSpec.DoubleValue GOLEM_EXPERIENCE_SCALE;
     public static final ModConfigSpec.DoubleValue FELLED_LEAF_DECAY_SPEED;
+    public static final ModConfigSpec.IntValue FOUNDRY_BREATH_TICKS;
+    public static final ModConfigSpec.IntValue FOUNDRY_ITEMS_PER_BREATH;
+    public static final ModConfigSpec.IntValue FOUNDRY_DUST_HELD;
+    public static final ModConfigSpec.IntValue FOUNDRY_FIRE_PER_ITEM;
+    public static final ModConfigSpec.IntValue FOUNDRY_AIR_PER_ITEM;
+    public static final ModConfigSpec.IntValue FOUNDRY_FRACTURE_PER_ORE;
+    public static final ModConfigSpec.IntValue FOUNDRY_NUGGETS;
+    public static final ModConfigSpec.IntValue FOUNDRY_FORTUNE;
     public static final ModConfigSpec.BooleanValue TRANSACTION_LEAK_CHECK;
 
     static {
@@ -154,6 +163,26 @@ public final class DustConfig
                 .defineInRange("felled_leaf_decay_speed", 4.0, 1.0, 50.0);
         BUILDER.pop();
 
+        BUILDER.comment("The Elemental Foundry (Features/Foundry)").push("foundry");
+        FOUNDRY_BREATH_TICKS = BUILDER.comment("How long each of its breaths is, in ticks: it smelts once a breath")
+                .defineInRange("breath_ticks", 40, 10, 1200);
+        FOUNDRY_ITEMS_PER_BREATH = BUILDER.comment("How many things it smelts with each breath")
+                .defineInRange("items_per_breath", 16, 1, 1024);
+        FOUNDRY_DUST_HELD = BUILDER.comment("How much dust of each element it holds, drawn from the tubes under it")
+                .defineInRange("dust_held", 500, 10, 100000);
+        FOUNDRY_FIRE_PER_ITEM = BUILDER.comment("Fire dust used for each thing smelted")
+                .defineInRange("fire_per_item", 1, 0, 1000);
+        FOUNDRY_AIR_PER_ITEM = BUILDER.comment("Air dust used for each ore, raw metal or food smelted, for its nuggets")
+                .defineInRange("air_per_item", 1, 0, 1000);
+        FOUNDRY_FRACTURE_PER_ORE = BUILDER.comment("Fracture dust used to break up each ore")
+                .defineInRange("fracture_per_ore", 1, 0, 1000);
+        FOUNDRY_NUGGETS = BUILDER.comment("How many nuggets more each ore, raw metal or food gives with Air (something with no nugget gives",
+                        "another one of itself this many ninths of the time)")
+                .defineInRange("nuggets_per_item", 3, 0, 9);
+        FOUNDRY_FORTUNE = BUILDER.comment("The level of Fortune ores are broken up with, with Fracture")
+                .defineInRange("fortune_level", 5, 0, 255);
+        BUILDER.pop();
+
         BUILDER.comment("For tracking down problems (Compat/TransactionLeakCheck)").push("debug");
         TRANSACTION_LEAK_CHECK = BUILDER.comment("Log an error when any mod leaves an item/fluid/energy transfer transaction open on the server",
                         "(\"A root transaction ... is already active on this thread\" crashes), naming the class that opened it")
@@ -176,6 +205,11 @@ public final class DustConfig
     }
 
     public static double number(ModConfigSpec.DoubleValue value)
+    {
+        return com.mowmaster.mowlib.util.SafeConfig.get(value);
+    }
+
+    public static int number(ModConfigSpec.IntValue value)
     {
         return com.mowmaster.mowlib.util.SafeConfig.get(value);
     }

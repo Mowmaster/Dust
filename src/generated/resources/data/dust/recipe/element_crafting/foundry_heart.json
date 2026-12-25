@@ -1,0 +1,36 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 1000,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 250,
+      "element": "dust:air"
+    },
+    {
+      "amount": 250,
+      "element": "dust:fracture"
+    }
+  ],
+  "research": {
+    "entry": "dust:unlock_elemental_foundry",
+    "tab": "dust:research"
+  },
+  "result": {
+    "id": "dust:foundry_heart"
+  },
+  "shaped": {
+    "key": {
+      "F": "dust:fire_crystal_block",
+      "I": "minecraft:iron_block",
+      "R": "minecraft:blaze_rod"
+    },
+    "pattern": [
+      "IRI",
+      "RFR",
+      "IRI"
+    ]
+  }
+}

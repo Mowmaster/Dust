@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#c:chests",
+    "#minecraft:beds",
+    "#minecraft:all_signs",
+    "#minecraft:banners",
+    "#minecraft:shulker_boxes",
+    "minecraft:conduit",
+    "minecraft:decorated_pot",
+    "dust:dust_tube",
+    "dust:elemental_foundry",
+    "dust:foundry_part"
+  ]
+}

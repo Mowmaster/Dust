@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "dust:block/foundry/part_13",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "dust:block/foundry/part_13"
+    },
+    "facing=south": {
+      "model": "dust:block/foundry/part_13",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dust:block/foundry/part_13",
+      "y": 270
+    }
+  }
+}

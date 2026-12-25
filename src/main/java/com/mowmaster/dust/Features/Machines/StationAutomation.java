@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 //                                             (StationBlockEntity.activate; one durability). Facing anything else it
 //                                             does nothing (a click, like an empty dispenser)
 //   a fire spell landing on a station         the same: FireEffect calls activate
+//                                             A finished Elemental Foundry comes to life the same two ways
 //   a redstone pulse                          only stirs a station that's being stirred (StationBlockEntity.pulse,
 //                                             from each station block's neighborChanged). It never starts one.
 public final class StationAutomation
@@ -36,10 +37,12 @@ public final class StationAutomation
         if (station.newPulse(level.hasNeighborSignal(pos))) station.pulse(serverLevel);
     }
 
-    // Starts the station at pos (or stirs it) if there is one and it can. True if it did something.
+    // Starts the station at pos (or stirs it) if there is one and it can, or lights the Elemental Foundry this block is part
+    // of. True if it did something.
     public static boolean activate(ServerLevel level, BlockPos pos, @Nullable Player by)
     {
-        return level.getBlockEntity(pos) instanceof StationBlockEntity station && station.activate(level, by);
+        if (level.getBlockEntity(pos) instanceof StationBlockEntity station) return station.activate(level, by);
+        return com.mowmaster.dust.Features.Foundry.FoundryForming.light(level, pos);
     }
 
     // The dispenser behaviour is registered once the game has set up (enqueueWork: on the main thread, since the

@@ -72,7 +72,7 @@ made in the Element Crafter from a Glyph Stone and Alchemical Soot, with 100 of 
 | Guard | Protection | fight monsters in its area |
 | Breed | Creature | feed animals that could breed (up to `golems.breed_limit` of a kind) |
 | Fish | Water | fish with a rod from a linked inventory; fish are reeled in alive onto the shore |
-| Smelt | Fire | laid on a furnace: fill its input and fuel, empty its output onto the ground |
+| Smelt | Fire | laid on a furnace: fill its input and fuel, empty its output onto the ground. Laid on any block of an Elemental Foundry: only keep it fed (it lives on dust, and spits out what it makes) |
 | Mine | Fracture | with an Area work card: dig its area top down (tools from a linked inventory) |
 | Woodcut | Trees | fell grown trees (any shape, the elemental trees too); their leaves fall away fast |
 | Hunt | Damage | kill fish, and grown animals past `golems.hunt_keep` of a kind (never babies, pets, named) |

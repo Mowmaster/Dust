@@ -1,0 +1,26 @@
+{
+  "type": "dust:foundry",
+  "elements": [
+    {
+      "amount": 9,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 9,
+      "element": "dust:air"
+    }
+  ],
+  "experience": 6.3,
+  "ingredients": [
+    "minecraft:raw_copper_block"
+  ],
+  "results": [
+    {
+      "id": "minecraft:copper_block"
+    },
+    {
+      "count": 3,
+      "id": "minecraft:copper_ingot"
+    }
+  ]
+}

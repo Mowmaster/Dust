@@ -1,0 +1,823 @@
+{
+  "title": {
+    "translate": "guide.dust.elemental_foundry_feeding.title"
+  },
+  "items": [
+    "dust:foundry_heart"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 7,
+    "depth": 7
+  },
+  "camera": {
+    "yaw": 35,
+    "pitch": 22,
+    "zoom": 1.35
+  },
+  "blocks": [
+    {
+      "pos": [
+        4,
+        2,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=0]"
+    },
+    {
+      "pos": [
+        3,
+        2,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=1]"
+    },
+    {
+      "pos": [
+        2,
+        2,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=2]"
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=3]"
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=4]"
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=5]"
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=6]"
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=7]"
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=8]"
+    },
+    {
+      "pos": [
+        4,
+        3,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=9]"
+    },
+    {
+      "pos": [
+        3,
+        3,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=10]"
+    },
+    {
+      "pos": [
+        2,
+        3,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=11]"
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=12]"
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3
+      ],
+      "state": "dust:elemental_foundry[facing=south]",
+      "data": {
+        "dust": {}
+      }
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=14]"
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=15]"
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=16]"
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=17]"
+    },
+    {
+      "pos": [
+        4,
+        4,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=18]"
+    },
+    {
+      "pos": [
+        3,
+        4,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=19]"
+    },
+    {
+      "pos": [
+        2,
+        4,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=20]"
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=21]"
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=22]"
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=23]"
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=24]"
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=25]"
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=26]"
+    },
+    {
+      "pos": [
+        4,
+        5,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=27]"
+    },
+    {
+      "pos": [
+        3,
+        5,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=28]"
+    },
+    {
+      "pos": [
+        2,
+        5,
+        4
+      ],
+      "state": "dust:foundry_part[facing=south,part=29]"
+    },
+    {
+      "pos": [
+        4,
+        5,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=30]"
+    },
+    {
+      "pos": [
+        3,
+        5,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=31]"
+    },
+    {
+      "pos": [
+        2,
+        5,
+        3
+      ],
+      "state": "dust:foundry_part[facing=south,part=32]"
+    },
+    {
+      "pos": [
+        4,
+        5,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=33]"
+    },
+    {
+      "pos": [
+        3,
+        5,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=34]"
+    },
+    {
+      "pos": [
+        2,
+        5,
+        2
+      ],
+      "state": "dust:foundry_part[facing=south,part=35]"
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:polished_blackstone"
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "state": "minecraft:polished_blackstone"
+    },
+    {
+      "pos": [
+        2,
+        1,
+        4
+      ],
+      "state": "minecraft:polished_blackstone"
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "minecraft:polished_blackstone"
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3
+      ],
+      "state": "minecraft:polished_blackstone"
+    },
+    {
+      "pos": [
+        3,
+        1,
+        4
+      ],
+      "state": "minecraft:polished_blackstone"
+    }
+  ],
+  "steps": [
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        6,
+        1,
+        3
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 6,
+      "data": {
+        "contents": {
+          "element": "dust:fire",
+          "amount": 700
+        }
+      }
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        3
+      ],
+      "state": "dust:dust_tube[west=tube,east=block]",
+      "ticks": 4
+    },
+    {
+      "type": "show",
+      "pos": [
+        4,
+        1,
+        3
+      ],
+      "state": "dust:dust_tube[east=tube,up=tube]",
+      "ticks": 4
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.elemental_foundry_feeding.1"
+      },
+      "ticks": 120,
+      "point": [
+        4.8,
+        1.5,
+        3.5
+      ],
+      "side": "right"
+    },
+    {
+      "type": "place",
+      "pos": [
+        5,
+        1,
+        3
+      ],
+      "state": "dust:dust_tube[west=tube,east=block,filled=true]",
+      "tint": "#FF0000"
+    },
+    {
+      "type": "place",
+      "pos": [
+        4,
+        1,
+        3
+      ],
+      "state": "dust:dust_tube[east=tube,up=tube,filled=true]",
+      "tint": "#FF0000"
+    },
+    {
+      "type": "data",
+      "pos": [
+        3,
+        3,
+        3
+      ],
+      "data": {
+        "dust": {
+          "dust:fire": 500
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.elemental_foundry_feeding.2"
+      },
+      "ticks": 110,
+      "point": [
+        3.5,
+        6.0,
+        3.5
+      ],
+      "side": "right"
+    },
+    {
+      "type": "item",
+      "id": "in",
+      "item": {
+        "id": "minecraft:raw_iron",
+        "count": 16
+      },
+      "from": [
+        3.5,
+        7.6,
+        3.4
+      ],
+      "at": [
+        3.5,
+        5.7,
+        3.4
+      ],
+      "ticks": 14
+    },
+    {
+      "type": "remove",
+      "id": "in"
+    },
+    {
+      "type": "data",
+      "pos": [
+        3,
+        3,
+        3
+      ],
+      "data": {
+        "dust": {
+          "dust:fire": 480
+        },
+        "chewing": {
+          "id": "minecraft:raw_iron",
+          "count": 1
+        },
+        "breath": 0
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 32
+    },
+    {
+      "type": "item",
+      "id": "o1",
+      "item": {
+        "id": "minecraft:iron_ingot",
+        "count": 16
+      },
+      "from": [
+        3.5,
+        2.5,
+        5.1
+      ],
+      "at": [
+        3.1,
+        1.15,
+        6.3
+      ],
+      "ticks": 8,
+      "wait": 2
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.elemental_foundry_feeding.3"
+      },
+      "ticks": 120,
+      "point": [
+        3.5,
+        2.5,
+        5.1
+      ],
+      "side": "left"
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "show",
+      "pos": [
+        6,
+        1,
+        4
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 6,
+      "data": {
+        "contents": {
+          "element": "dust:air",
+          "amount": 700
+        }
+      }
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        4
+      ],
+      "state": "dust:dust_tube[west=tube,east=block]",
+      "ticks": 4
+    },
+    {
+      "type": "show",
+      "pos": [
+        4,
+        1,
+        4
+      ],
+      "state": "dust:dust_tube[east=tube,up=tube]",
+      "ticks": 4
+    },
+    {
+      "type": "place",
+      "pos": [
+        5,
+        1,
+        4
+      ],
+      "state": "dust:dust_tube[west=tube,east=block,filled=true]",
+      "tint": "#FF00FF"
+    },
+    {
+      "type": "place",
+      "pos": [
+        4,
+        1,
+        4
+      ],
+      "state": "dust:dust_tube[east=tube,up=tube,filled=true]",
+      "tint": "#FF00FF"
+    },
+    {
+      "type": "data",
+      "pos": [
+        3,
+        3,
+        3
+      ],
+      "data": {
+        "dust": {
+          "dust:fire": 440,
+          "dust:air": 400
+        },
+        "chewing": {
+          "id": "minecraft:raw_iron",
+          "count": 1
+        },
+        "breath": 0
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.elemental_foundry_feeding.4"
+      },
+      "ticks": 130,
+      "point": [
+        5.0,
+        3.8,
+        3.5
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 34
+    },
+    {
+      "type": "item",
+      "id": "o2",
+      "item": {
+        "id": "minecraft:iron_ingot",
+        "count": 16
+      },
+      "from": [
+        3.5,
+        2.5,
+        5.1
+      ],
+      "at": [
+        2.6,
+        1.15,
+        6.3
+      ],
+      "ticks": 8,
+      "wait": 2
+    },
+    {
+      "type": "item",
+      "id": "o3",
+      "item": {
+        "id": "minecraft:iron_nugget",
+        "count": 48
+      },
+      "from": [
+        3.5,
+        2.5,
+        5.1
+      ],
+      "at": [
+        4.2,
+        1.15,
+        6.3
+      ],
+      "ticks": 8,
+      "wait": 2
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "show",
+      "pos": [
+        6,
+        1,
+        2
+      ],
+      "state": "dust:dust_jar",
+      "ticks": 6,
+      "data": {
+        "contents": {
+          "element": "dust:fracture",
+          "amount": 700
+        }
+      }
+    },
+    {
+      "type": "show",
+      "pos": [
+        5,
+        1,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=block]",
+      "ticks": 4
+    },
+    {
+      "type": "show",
+      "pos": [
+        4,
+        1,
+        2
+      ],
+      "state": "dust:dust_tube[east=tube,up=tube]",
+      "ticks": 4
+    },
+    {
+      "type": "place",
+      "pos": [
+        5,
+        1,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=block,filled=true]",
+      "tint": "#AA5500"
+    },
+    {
+      "type": "place",
+      "pos": [
+        4,
+        1,
+        2
+      ],
+      "state": "dust:dust_tube[east=tube,up=tube,filled=true]",
+      "tint": "#AA5500"
+    },
+    {
+      "type": "data",
+      "pos": [
+        3,
+        3,
+        3
+      ],
+      "data": {
+        "dust": {
+          "dust:fire": 400,
+          "dust:air": 350,
+          "dust:fracture": 400
+        },
+        "chewing": {
+          "id": "minecraft:iron_ore",
+          "count": 1
+        },
+        "breath": 0
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.elemental_foundry_feeding.5"
+      },
+      "ticks": 150,
+      "point": [
+        3.5,
+        5.9,
+        3.5
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 34
+    },
+    {
+      "type": "item",
+      "id": "o4",
+      "item": {
+        "id": "minecraft:iron_ingot",
+        "count": 50
+      },
+      "from": [
+        3.5,
+        2.5,
+        5.1
+      ],
+      "at": [
+        2.2,
+        1.15,
+        6.3
+      ],
+      "ticks": 8,
+      "wait": 2
+    },
+    {
+      "type": "item",
+      "id": "o5",
+      "item": {
+        "id": "minecraft:iron_nugget",
+        "count": 64
+      },
+      "from": [
+        3.5,
+        2.5,
+        5.1
+      ],
+      "at": [
+        4.7,
+        1.15,
+        6.3
+      ],
+      "ticks": 8,
+      "wait": 2
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

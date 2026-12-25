@@ -1,0 +1,414 @@
+{
+  "title": {
+    "translate": "guide.dust.facades.title"
+  },
+  "items": [
+    "dust:facade",
+    "dust:dust_tube"
+  ],
+  "order": 5,
+  "plate": {
+    "width": 7,
+    "depth": 5
+  },
+  "camera": {
+    "yaw": 25,
+    "pitch": 18,
+    "zoom": 1
+  },
+  "blocks": [
+    {
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        1,
+        2
+      ],
+      "state": "minecraft:stone_bricks"
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2
+      ],
+      "to": [
+        5,
+        3,
+        2
+      ],
+      "state": "minecraft:stone_bricks"
+    },
+    {
+      "pos": [
+        0,
+        2,
+        2
+      ],
+      "state": "dust:dust_jar",
+      "data": {
+        "contents": {
+          "element": "dust:fire",
+          "amount": 600
+        }
+      }
+    },
+    {
+      "pos": [
+        6,
+        2,
+        2
+      ],
+      "state": "dust:dust_jar",
+      "data": {
+        "contents": {
+          "element": "dust:fire",
+          "amount": 80
+        }
+      }
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "state": "dust:dust_tube[west=pull,east=tube]"
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=tube]"
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=tube]"
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=tube]"
+    },
+    {
+      "pos": [
+        5,
+        2,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=block]"
+    }
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "minecraft:stick",
+        "minecraft:paper",
+        "minecraft:stick",
+        "minecraft:paper",
+        [],
+        "minecraft:paper",
+        "minecraft:stick",
+        "minecraft:paper",
+        "minecraft:stick"
+      ],
+      "result": {
+        "id": "dust:facade",
+        "count": 8
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "click",
+      "point": [
+        3.5,
+        2.5,
+        2.9
+      ],
+      "button": "right",
+      "ticks": 36,
+      "item": "dust:facade"
+    },
+    {
+      "type": "idle",
+      "ticks": 16
+    },
+    {
+      "type": "place",
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "dust:facade",
+      "wait": 0
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.2"
+      },
+      "ticks": 120,
+      "point": [
+        3.5,
+        2.5,
+        3.0
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 115
+    },
+    {
+      "type": "click",
+      "point": [
+        3.5,
+        2.5,
+        3.0
+      ],
+      "button": "right",
+      "ticks": 36,
+      "item": "minecraft:stone_bricks"
+    },
+    {
+      "type": "idle",
+      "ticks": 16
+    },
+    {
+      "type": "place",
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "minecraft:stone_bricks",
+      "wait": 0
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.3"
+      },
+      "ticks": 90,
+      "point": [
+        3.5,
+        2.5,
+        3.0
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        3.0
+      ],
+      "button": "right",
+      "sneak": true,
+      "ticks": 36,
+      "item": "dust:facade"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.4"
+      },
+      "ticks": 130,
+      "point": [
+        2.5,
+        1.5,
+        3.0
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "place",
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "state": "minecraft:stone_bricks",
+      "wait": 14
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "minecraft:stone_bricks",
+      "wait": 14
+    },
+    {
+      "type": "place",
+      "pos": [
+        4,
+        2,
+        2
+      ],
+      "state": "minecraft:stone_bricks",
+      "wait": 14
+    },
+    {
+      "type": "place",
+      "pos": [
+        5,
+        2,
+        2
+      ],
+      "state": "minecraft:stone_bricks",
+      "wait": 14
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "place",
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "minecraft:glass",
+      "wait": 0
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.5"
+      },
+      "ticks": 70,
+      "point": [
+        3.5,
+        2.5,
+        3.0
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "place",
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "minecraft:stone_bricks",
+      "wait": 0
+    },
+    {
+      "type": "highlight",
+      "ticks": 90,
+      "color": "#FFC24A",
+      "from": [
+        1,
+        2.34,
+        2.34
+      ],
+      "to": [
+        6,
+        2.66,
+        2.66
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.6"
+      },
+      "ticks": 90,
+      "point": [
+        4.5,
+        2.5,
+        3.0
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 95
+    },
+    {
+      "type": "click",
+      "point": [
+        3.5,
+        2.5,
+        3.0
+      ],
+      "button": "left",
+      "ticks": 36
+    },
+    {
+      "type": "idle",
+      "ticks": 16
+    },
+    {
+      "type": "place",
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "dust:dust_tube[west=tube,east=tube]",
+      "wait": 0
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.dust.facades.7"
+      },
+      "ticks": 110,
+      "point": [
+        3.5,
+        2.5,
+        3.0
+      ],
+      "side": "right"
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

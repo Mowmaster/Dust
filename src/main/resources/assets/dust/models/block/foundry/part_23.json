@@ -1,0 +1,11 @@
+{
+ "textures": {
+  "0": "dust:block/foundry/body",
+  "particle": "dust:block/foundry/plate"
+ },
+ "elements": [
+  {"from":[7,0,0],"to":[7,14,16],"faces":{"east":{"uv":[7.125,2,8.125,3.75],"texture":"#0"}}},
+  {"from":[16,14,0],"to":[16,16,16],"faces":{"east":{"uv":[11.6875,11.875,12.6875,12.125],"texture":"#0","cullface":"east"}}},
+  {"from":[7,14,0],"to":[16,14,16],"faces":{"down":{"uv":[10.5625,0,11.125,2],"texture":"#0"}}}
+ ]
+}

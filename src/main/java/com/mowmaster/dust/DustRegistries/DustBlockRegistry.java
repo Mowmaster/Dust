@@ -199,6 +199,41 @@ public class DustBlockRegistry {
             properties.mapColor(MapColor.NONE).sound(SoundType.GLASS).strength(2.0F, 6.0F).noOcclusion()));
     public static final DeferredBlock<Block> DUST_CENTRIFUGE = registerBlock("dust_centrifuge", properties -> new com.mowmaster.dust.Features.Apparatus.centrifuge.DustCentrifugeBlock(
             properties.mapColor(MapColor.STONE).sound(SoundType.STONE).strength(2.5F, 6.0F).requiresCorrectToolForDrops().noOcclusion()));
+    // The Elemental Foundry (Features/Foundry): the Foundry Heart it's built round, and what a finished one's blocks turn into
+    // when it's lit: its heart and the 35 blocks round it. Those two have no items and no loot tables: broken, they're the
+    // blocks they were built from.
+    public static final DeferredBlock<Block> FOUNDRY_HEART = registerBlock("foundry_heart", properties -> new com.mowmaster.dust.Features.Foundry.FoundryHeartBlock(
+            properties.mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 7)));
+    public static final DeferredBlock<Block> ELEMENTAL_FOUNDRY = DUSTBLOCKS.registerBlock("elemental_foundry", properties -> new com.mowmaster.dust.Features.Foundry.FoundryBlock(
+            foundryProperties(properties)));
+    public static final DeferredBlock<Block> FOUNDRY_PART = DUSTBLOCKS.registerBlock("foundry_part", properties -> new com.mowmaster.dust.Features.Foundry.FoundryPartBlock(
+            foundryProperties(properties)));
+
+    private static BlockBehaviour.Properties foundryProperties(BlockBehaviour.Properties properties)
+    {
+        return unmoved(properties.mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 6.0F).noOcclusion().noLootTable()
+                .lightLevel(state -> state.getValue(com.mowmaster.dust.Features.Foundry.FoundryCellBlock.LIT) ? 12 : 0));
+    }
+
+    // A block pistons can't move (26.3 renamed PushReaction.BLOCK)
+    private static BlockBehaviour.Properties unmoved(BlockBehaviour.Properties properties)
+    {
+        //? if >=26.3 {
+        return properties.pushReaction(PushReaction.IMMOVEABLE);
+        //?} else {
+        /*return properties.pushReaction(PushReaction.BLOCK);
+        *///?}
+    }
+
+    // The Facade (Features/Facades): hides a Glass Dust Tube inside a block that takes the look of any other. dynamicShape:
+    // its shape isn't in its block state (it's its look's), so the game mustn't work it out once and keep it; forceSolidOn:
+    // water doesn't wash it away for all that.
+    public static final DeferredBlock<Block> FACADE = DUSTBLOCKS.registerBlock("facade", properties -> new com.mowmaster.dust.Features.Facades.FacadeBlock(
+            properties.mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(0.4F, 3.0F).dynamicShape().forceSolidOn()));
+    static {
+        DustItemRegistry.DUSTITEMS.registerItem("facade", properties -> new com.mowmaster.dust.Features.Facades.FacadeItem(FACADE.get(), properties.useBlockDescriptionPrefix()));
+    }
+
     // The Crystal Display: a stand for a Large Crystal, giving off its element's effect (Features/Crystals)
     public static final DeferredBlock<Block> CRYSTAL_DISPLAY = registerBlock("crystal_display", properties -> new com.mowmaster.dust.Features.Crystals.CrystalDisplayBlock(
             properties.mapColor(MapColor.STONE).sound(SoundType.STONE).strength(2.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion()

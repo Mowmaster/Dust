@@ -49,6 +49,15 @@ public class DustBlockEntityRegistry
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Crystals.crystalizer.DustCrystalizerBlockEntity>> DUST_CRYSTALIZER = BLOCK_ENTITIES.register("dust_crystalizer",
             () -> new BlockEntityType<>(com.mowmaster.dust.Features.Crystals.crystalizer.DustCrystalizerBlockEntity::new, Set.of(DustBlockRegistry.DUST_CRYSTALIZER.get())));
 
+    // The Elemental Foundry (Features/Foundry): its heart before it's lit (showing the plan), and after (all it does)
+    public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Foundry.FoundryHeartBlockEntity>> FOUNDRY_HEART = BLOCK_ENTITIES.register("foundry_heart",
+            () -> new BlockEntityType<>(com.mowmaster.dust.Features.Foundry.FoundryHeartBlockEntity::new, Set.of(DustBlockRegistry.FOUNDRY_HEART.get())));
+    public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Foundry.FoundryBlockEntity>> ELEMENTAL_FOUNDRY = BLOCK_ENTITIES.register("elemental_foundry",
+            () -> new BlockEntityType<>(com.mowmaster.dust.Features.Foundry.FoundryBlockEntity::new, Set.of(DustBlockRegistry.ELEMENTAL_FOUNDRY.get())));
+    // A facade's look and the tube inside it (Features/Facades)
+    public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Facades.FacadeBlockEntity>> FACADE = BLOCK_ENTITIES.register("facade",
+            () -> new BlockEntityType<>(com.mowmaster.dust.Features.Facades.FacadeBlockEntity::new, Set.of(DustBlockRegistry.FACADE.get())));
+
     // Lamps (Features/Lamps)
     public static final Supplier<BlockEntityType<com.mowmaster.dust.Features.Lamps.GrowthLampBlockEntity>> GROWTH_LAMP = BLOCK_ENTITIES.register("growth_lamp",
             () -> new BlockEntityType<>(com.mowmaster.dust.Features.Lamps.GrowthLampBlockEntity::new, Set.of(DustBlockRegistry.GROWTH_LAMP.get())));

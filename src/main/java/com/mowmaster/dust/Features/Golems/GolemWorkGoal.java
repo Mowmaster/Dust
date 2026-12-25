@@ -785,6 +785,7 @@ public class GolemWorkGoal extends Goal
     // Puts what it fetched for this furnace slot (0: input, 1: fuel) into it, as much as fits
     private boolean fillFurnace(ServerLevel level, WorkRune workRune, BlockPos pos, int slot)
     {
+        if (slot == 0 && GolemJobs.foundry(level, pos) != null) return fillFoundry(level, workRune, pos);
         var furnace = GolemJobs.furnace(level, pos);
         if (furnace == null) return false;
         GolemJob.Kind kind = slot == 0 ? GolemJob.Kind.SMELT_FILL : GolemJob.Kind.SMELT_FUEL;
@@ -803,6 +804,25 @@ public class GolemWorkGoal extends Goal
         }
         if (!any) return false;
         furnace.setChanged();
+        used();
+        level.playSound(null, pos, SoundEvents.BUNDLE_INSERT, SoundSource.BLOCKS, 0.6F, 1.0F);
+        return true;
+    }
+
+    // Puts what it fetched into an Elemental Foundry, as much as fits
+    private boolean fillFoundry(ServerLevel level, WorkRune workRune, BlockPos pos)
+    {
+        var foundry = GolemJobs.foundry(level, pos);
+        boolean any = false;
+        for (int i = 0; foundry != null && i < golem.inventory().getContainerSize(); i++) {
+            ItemStack stack = golem.inventory().getItem(i);
+            if (stack.isEmpty() || !GolemJobs.supplyFor(GolemJob.Kind.SMELT_FILL, workRune, stack, level, pos)) continue;
+            int moved = foundry.putIn(stack);
+            if (moved <= 0) continue;
+            stack.shrink(moved);
+            any = true;
+        }
+        if (!any) return false;
         used();
         level.playSound(null, pos, SoundEvents.BUNDLE_INSERT, SoundSource.BLOCKS, 0.6F, 1.0F);
         return true;

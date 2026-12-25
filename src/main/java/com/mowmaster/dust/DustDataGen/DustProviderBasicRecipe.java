@@ -437,6 +437,16 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 primals(1000));
         crystalToolRecipes();
         golemRecipes(soot);
+        // The Foundry Heart (Features/Foundry): a block of Fire crystal caged in iron and blaze rods, for players with a lot of
+        // Fire dust. Facades (Features/Facades): sticks and paper, eight at a time, with Change dust
+        elementShaped(DustBlockRegistry.FOUNDRY_HEART.asItem(), "foundry_heart", unlock("elemental_foundry"),
+                java.util.Map.of('I', Ingredient.of(Items.IRON_BLOCK), 'R', Ingredient.of(Items.BLAZE_ROD),
+                        'F', Ingredient.of(com.mowmaster.dust.Features.Crystals.ElementCrystals.BLOCK_ITEMS.get(DustElements.FIRE).get())),
+                List.of("IRI", "RFR", "IRI"), cost(DustElements.FIRE, 1000), cost(DustElements.AIR, 250), cost(DustElements.FRACTURE, 250));
+        elementShaped(DustBlockRegistry.FACADE.asItem(), 8, "facade", Optional.empty(),
+                java.util.Map.of('S', Ingredient.of(Items.STICK), 'P', Ingredient.of(Items.PAPER)),
+                List.of("SPS", "P P", "SPS"), cost(DustElements.CHANGE, 10));
+        foundryRecipes();
         // Spell Scroll: shapeless, paper and soot
         elementShapeless(DustItemRegistry.SPELL_SCROLL.get(), 1, "spell_scroll", Optional.empty(),
                 List.of(Ingredient.of(Items.PAPER), Ingredient.of(soot)),
@@ -572,6 +582,25 @@ public class DustProviderBasicRecipe extends RecipeProvider {
                 cost(DustElements.FIRE, amount), cost(DustElements.WATER, amount), cost(DustElements.EARTH, amount)};
     }
 
+    // The Elemental Foundry's own recipes (Features/Foundry/FoundryRecipe): blocks of raw metal, which no furnace takes, each
+    // for the Fire of nine; and with nine Air as well, the 27 nuggets those nine would have given, as three ingots
+    private void foundryRecipes() {
+        rawBlock("iron", Items.RAW_IRON_BLOCK, Items.IRON_BLOCK, Items.IRON_INGOT, 6.3F);
+        rawBlock("gold", Items.RAW_GOLD_BLOCK, Items.GOLD_BLOCK, Items.GOLD_INGOT, 9F);
+        rawBlock("copper", Items.RAW_COPPER_BLOCK, Items.COPPER_BLOCK.weathering().unaffected(), Items.COPPER_INGOT, 6.3F);
+    }
+
+    private void rawBlock(String metal, Item raw, Item block, Item ingot, float experience) {
+        List<net.neoforged.neoforge.common.crafting.SizedIngredient> in = List.of(net.neoforged.neoforge.common.crafting.SizedIngredient.of(raw, 1));
+        var out = new com.mowmaster.dust.Features.Foundry.FoundryRecipe.Result(new ItemStackTemplate(block), 1F);
+        var more = new com.mowmaster.dust.Features.Foundry.FoundryRecipe.Result(new ItemStackTemplate(ingot, 3), 1F);
+        SpecialRecipeBuilder.special(() -> new com.mowmaster.dust.Features.Foundry.FoundryRecipe(in, List.of(cost(DustElements.FIRE, 9)), List.of(out), experience))
+                .save(output, DustReferences.MODID + ":foundry/" + metal + "_block");
+        SpecialRecipeBuilder.special(() -> new com.mowmaster.dust.Features.Foundry.FoundryRecipe(in, List.of(cost(DustElements.FIRE, 9), cost(DustElements.AIR, 9)),
+                        List.of(out, more), experience))
+                .save(output, DustReferences.MODID + ":foundry/" + metal + "_block_with_air");
+    }
+
     private static com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.ElementCost cost(DustElement element, int amount) {
         return new com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.ElementCost(element, amount);
     }
@@ -579,7 +608,13 @@ public class DustProviderBasicRecipe extends RecipeProvider {
     private void elementShaped(Item result, String name, Optional<DustRecipe.ResearchKey> research,
                                java.util.Map<Character, Ingredient> key, List<String> rows,
                                com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.ElementCost... costs) {
-        SpecialRecipeBuilder.special(() -> com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.shaped(new ItemStackTemplate(result), key, rows, List.of(costs), research))
+        elementShaped(result, 1, name, research, key, rows, costs);
+    }
+
+    private void elementShaped(Item result, int count, String name, Optional<DustRecipe.ResearchKey> research,
+                               java.util.Map<Character, Ingredient> key, List<String> rows,
+                               com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.ElementCost... costs) {
+        SpecialRecipeBuilder.special(() -> com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.shaped(new ItemStackTemplate(result, count), key, rows, List.of(costs), research))
                 .save(output, DustReferences.MODID + ":element_crafting/" + name);
     }
 

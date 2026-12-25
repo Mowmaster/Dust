@@ -1,0 +1,26 @@
+{
+  "type": "dust:foundry",
+  "elements": [
+    {
+      "amount": 9,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 9,
+      "element": "dust:air"
+    }
+  ],
+  "experience": 6.3,
+  "ingredients": [
+    "minecraft:raw_iron_block"
+  ],
+  "results": [
+    {
+      "id": "minecraft:iron_block"
+    },
+    {
+      "count": 3,
+      "id": "minecraft:iron_ingot"
+    }
+  ]
+}

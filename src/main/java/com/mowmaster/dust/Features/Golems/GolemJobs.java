@@ -57,7 +57,8 @@ import java.util.UUID;
 //   Breed     a grown animal ready to breed, with another of its kind ready too, fewer than golems.breed_limit of its
 //             kind in the area, and its food in a linked inventory
 //   Fish      water open to the sky above it (up to golems.fish_spots spots at once)
-//   Smelt     its furnace's output to take out; its input empty while a linked inventory holds something it smelts; its
+//   Smelt     (an Elemental Foundry: only filling it, it fuels itself and spits out what's done)
+//             its furnace's output to take out; its input empty while a linked inventory holds something it smelts; its
 //             fuel empty while it has something to smelt and a linked inventory holds fuel
 //   Mine      (with an Area work card) a block open from above that a golem may dig (mineable)
 //   Woodcut   the bottom log of a grown tree (its joined logs touch leaves that grew there: treeBase)
@@ -422,10 +423,18 @@ public final class GolemJobs
         return level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace ? furnace : null;
     }
 
-    // Whether the furnace at pos has a recipe for this (a smoker's or blast furnace's own recipes for those)
+    // The Elemental Foundry a rune is laid on (on any of its blocks), or null
+    public static com.mowmaster.dust.Features.Foundry.@Nullable FoundryBlockEntity foundry(Level level, BlockPos pos)
+    {
+        return level.isLoaded(pos) ? com.mowmaster.dust.Features.Foundry.FoundryCellBlock.foundry(level, pos) : null;
+    }
+
+    // Whether the furnace at pos has a recipe for this (a smoker's or blast furnace's own recipes for those; anything an
+    // Elemental Foundry has a use for)
     public static boolean smeltable(ServerLevel level, BlockPos pos, ItemStack stack)
     {
         if (stack.isEmpty()) return false;
+        if (foundry(level, pos) != null) return com.mowmaster.dust.Features.Foundry.FoundryWork.uses(level, stack);
         net.minecraft.world.item.crafting.SingleRecipeInput input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack.copyWithCount(1));
         var block = level.getBlockEntity(pos);
         if (block instanceof net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity) {
@@ -511,7 +520,8 @@ public final class GolemJobs
     public static @Nullable ResourceHandler<ItemResource> source(Level level, WorkRune rune)
     {
         BlockPos pos = rune.attached();
-        if (!level.isLoaded(pos)) return null;
+        // Nothing comes out of an Elemental Foundry but what it spits out
+        if (!level.isLoaded(pos) || foundry(level, pos) != null) return null;
         ResourceHandler<ItemResource> below = TransportTypes.ITEMS.get().getBlockHandler(level, pos, net.minecraft.core.Direction.DOWN);
         return below != null ? below : TransportTypes.ITEMS.get().getBlockHandler(level, pos, rune.side().getOpposite());
     }
@@ -647,7 +657,8 @@ public final class GolemJobs
             case COMPOST_FILL, COMPOST_EMPTY -> compostWork(level, job.target, job.kind);
             case BUILD -> rune != null && hasCard(rune) && buildSpot(level, rune, job.target);
             case USE -> rune != null && useTarget(level, rune, job.target);
-            case SMELT_EMPTY, SMELT_FILL, SMELT_FUEL -> rune != null && smeltWork(level, rune, job.kind);
+            case SMELT_EMPTY, SMELT_FILL, SMELT_FUEL -> rune != null && smeltWork(level, rune, job.kind,
+                    job.claimedBy != null && level.getEntity(job.claimedBy) instanceof WorkGolem golem ? golem : null);
             default -> false;
         };
     }
@@ -943,7 +954,7 @@ public final class GolemJobs
         BlockPos at = rune.attached();
         for (GolemJob.Kind kind : new GolemJob.Kind[] {GolemJob.Kind.SMELT_EMPTY, GolemJob.Kind.SMELT_FILL, GolemJob.Kind.SMELT_FUEL}) {
             Object key = GolemJob.key(kind, at);
-            if (smeltWork(level, rune, kind)) jobs.computeIfAbsent(key, k -> new GolemJob(ref, kind, at, null));
+            if (smeltWork(level, rune, kind, null)) jobs.computeIfAbsent(key, k -> new GolemJob(ref, kind, at, null));
             else {
                 GolemJob job = jobs.get(key);
                 if (job != null && job.claimedBy == null) jobs.remove(key);
@@ -952,18 +963,32 @@ public final class GolemJobs
     }
 
     // Whether its furnace needs this done: emptying (something done), filling (input empty, something to smelt linked),
-    // fuelling (fuel empty, something in it or coming, fuel linked)
-    static boolean smeltWork(ServerLevel level, WorkRune rune, GolemJob.Kind kind)
+    // fuelling (fuel empty, something in it or coming, fuel linked). doing: the golem on its way to do it, if one is: what it's
+    // carrying counts as well as what's linked (it may have fetched the last of it)
+    static boolean smeltWork(ServerLevel level, WorkRune rune, GolemJob.Kind kind, @Nullable WorkGolem doing)
     {
+        var foundry = foundry(level, rune.attached());
+        if (foundry != null) return kind == GolemJob.Kind.SMELT_FILL && foundry.hasRoom() && smeltSupply(level, rune, kind, doing);
         var furnace = furnace(level, rune.attached());
         if (furnace == null) return false;
         return switch (kind) {
             case SMELT_EMPTY -> !furnace.getItem(2).isEmpty();
-            case SMELT_FILL -> furnace.getItem(0).isEmpty() && supplyAt(level, rune, kind, rune.attached()) != null;
+            case SMELT_FILL -> furnace.getItem(0).isEmpty() && smeltSupply(level, rune, kind, doing);
             case SMELT_FUEL -> furnace.getItem(1).isEmpty() && (!furnace.getItem(0).isEmpty() || supplyAt(level, rune, GolemJob.Kind.SMELT_FILL, rune.attached()) != null)
-                    && supplyAt(level, rune, kind, rune.attached()) != null;
+                    && smeltSupply(level, rune, kind, doing);
             default -> false;
         };
+    }
+
+    // Whether there's something for a furnace's input or fuel: in a linked inventory, or already carried by the golem doing it
+    private static boolean smeltSupply(ServerLevel level, WorkRune rune, GolemJob.Kind kind, @Nullable WorkGolem doing)
+    {
+        if (doing != null) {
+            for (ItemStack stack : doing.inventory().getItems()) {
+                if (!stack.isEmpty() && supplyFor(kind, rune, stack, level, rune.attached())) return true;
+            }
+        }
+        return supplyAt(level, rune, kind, rune.attached()) != null;
     }
 
     // Dropped items (Collect), sheep, cows and goats (Tend), hurt golems (Repair), monsters (Guard) or animals (Breed) in

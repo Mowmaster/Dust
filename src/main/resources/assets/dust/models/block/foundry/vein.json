@@ -1,0 +1,9 @@
+{
+ "textures": {
+  "0": "dust:block/apparatus/tube_dust",
+  "particle": "dust:block/apparatus/tube_dust"
+ },
+ "elements": [
+  {"from":[0,0,0],"to":[3,10,0],"light_emission":12,"faces":{"north":{"uv":[0,0,3,10],"texture":"#0","tintindex":0}}}
+ ]
+}

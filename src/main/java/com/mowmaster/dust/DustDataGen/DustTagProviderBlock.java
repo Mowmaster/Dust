@@ -56,6 +56,32 @@ public class DustTagProviderBlock extends BlockTagsProvider {
                 .add(DustBlockRegistry.CRACKED_GLYPH_STONE.key())
                 .add(DustBlockRegistry.INERT_CRYSTAL_ORE.key())
                 .add(DustBlockRegistry.INERT_CRYSTAL_ORE_DEEPSLATE.key());
+        // The Elemental Foundry (Features/Foundry): mined with a pickaxe; spells can't pick its blocks up. What it's built from
+        // (FoundryPattern): any bricks, a metal for the frame, pistons, a blast furnace, any glass, a hopper. What muffles it: wool
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(DustBlockRegistry.FOUNDRY_HEART.key()).add(DustBlockRegistry.ELEMENTAL_FOUNDRY.key()).add(DustBlockRegistry.FOUNDRY_PART.key());
+        tag(net.neoforged.neoforge.common.Tags.Blocks.RELOCATION_NOT_SUPPORTED).add(DustBlockRegistry.ELEMENTAL_FOUNDRY.key()).add(DustBlockRegistry.FOUNDRY_PART.key());
+        var bricks = tag(DustTags.Blocks.FOUNDRY_BRICKS).addTag(BlockTags.STONE_BRICKS);
+        for (net.minecraft.world.level.block.Block brick : java.util.List.of(net.minecraft.world.level.block.Blocks.BRICKS, net.minecraft.world.level.block.Blocks.MUD_BRICKS,
+                net.minecraft.world.level.block.Blocks.NETHER_BRICKS, net.minecraft.world.level.block.Blocks.CRACKED_NETHER_BRICKS, net.minecraft.world.level.block.Blocks.CHISELED_NETHER_BRICKS,
+                net.minecraft.world.level.block.Blocks.RED_NETHER_BRICKS, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS,
+                net.minecraft.world.level.block.Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS,
+                net.minecraft.world.level.block.Blocks.CRACKED_DEEPSLATE_BRICKS, net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES, net.minecraft.world.level.block.Blocks.CRACKED_DEEPSLATE_TILES,
+                net.minecraft.world.level.block.Blocks.TUFF_BRICKS, net.minecraft.world.level.block.Blocks.CHISELED_TUFF_BRICKS, net.minecraft.world.level.block.Blocks.RESIN_BRICKS,
+                net.minecraft.world.level.block.Blocks.CHISELED_RESIN_BRICKS, net.minecraft.world.level.block.Blocks.PRISMARINE_BRICKS, net.minecraft.world.level.block.Blocks.END_STONE_BRICKS,
+                net.minecraft.world.level.block.Blocks.QUARTZ_BRICKS)) bricks.add(key(brick));
+        tag(DustTags.Blocks.FOUNDRY_METAL).add(key(net.minecraft.world.level.block.Blocks.IRON_BLOCK), key(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),
+                key(net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK)).addTag(BlockTags.COPPER);
+        tag(DustTags.Blocks.FOUNDRY_BELLOWS).add(key(net.minecraft.world.level.block.Blocks.PISTON), key(net.minecraft.world.level.block.Blocks.STICKY_PISTON));
+        tag(DustTags.Blocks.FOUNDRY_MOUTH).add(key(net.minecraft.world.level.block.Blocks.BLAST_FURNACE));
+        tag(DustTags.Blocks.FOUNDRY_WINDOW).addTag(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS);
+        tag(DustTags.Blocks.FOUNDRY_HOPPER).add(key(net.minecraft.world.level.block.Blocks.HOPPER));
+        tag(DustTags.Blocks.FOUNDRY_MUFFLING).addTag(BlockTags.WOOL);
+        // Facades (Features/Facades): quick to take off with an axe. They can't look like what's drawn by a block entity.
+        tag(BlockTags.MINEABLE_WITH_AXE).add(DustBlockRegistry.FACADE.key());
+        tag(DustTags.Blocks.NOT_FOR_FACADES).addTag(net.neoforged.neoforge.common.Tags.Blocks.CHESTS).addTag(BlockTags.BEDS).addTag(BlockTags.ALL_SIGNS)
+                .addTag(BlockTags.BANNERS).addTag(BlockTags.SHULKER_BOXES)
+                .add(key(net.minecraft.world.level.block.Blocks.CONDUIT), key(net.minecraft.world.level.block.Blocks.DECORATED_POT))
+                .add(DustBlockRegistry.DUST_TUBE.key()).add(DustBlockRegistry.ELEMENTAL_FOUNDRY.key()).add(DustBlockRegistry.FOUNDRY_PART.key());
         // The primal ores: mined like the inert ores (deepslate ones need iron)
         DustBlockRegistry.PRIMAL_ORES.values().forEach(ore -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ore.key()));
         DustBlockRegistry.PRIMAL_ORES_DEEPSLATE.values().forEach(ore -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ore.key()));

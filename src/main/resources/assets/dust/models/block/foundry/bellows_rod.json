@@ -1,0 +1,14 @@
+{
+ "textures": {
+  "0": "dust:block/foundry/parts",
+  "particle": "dust:block/foundry/plate"
+ },
+ "elements": [
+  {"from":[-1,0,-1],"to":[-1,16,1],"faces":{"west":{"uv":[3.375,0,3.625,4],"texture":"#0"}}},
+  {"from":[1,0,-1],"to":[1,16,1],"faces":{"east":{"uv":[3.625,0,3.875,4],"texture":"#0"}}},
+  {"from":[-1,0,-1],"to":[1,0,1],"faces":{"down":{"uv":[14.25,7.25,14.5,7.75],"texture":"#0"}}},
+  {"from":[-1,16,-1],"to":[1,16,1],"faces":{"up":{"uv":[14.5,7.25,14.75,7.75],"texture":"#0"}}},
+  {"from":[-1,0,-1],"to":[1,16,-1],"faces":{"north":{"uv":[3.875,0,4.125,4],"texture":"#0"}}},
+  {"from":[-1,0,1],"to":[1,16,1],"faces":{"south":{"uv":[4.125,0,4.375,4],"texture":"#0"}}}
+ ]
+}

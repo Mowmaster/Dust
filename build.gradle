@@ -59,6 +59,7 @@ stonecutter {
         // The JEI plugin: JEI is only a dependency of the 26.3 build (jei_version in versions/26.3/gradle.properties)
         disable(current.parsed.matches('<26.3'), 'com/mowmaster/dust/Integration/jei/DustJeiPlugin.java')
         disable(current.parsed.matches('<26.3'), 'com/mowmaster/dust/Integration/jei/ElementCrafterCategory.java')
+        disable(current.parsed.matches('<26.3'), 'com/mowmaster/dust/Integration/jei/FoundryCategory.java')
         ['DustDataGenerator', 'DustEquipmentAssets', 'DustProviderBasicRecipe', 'DustProviderBlockLootTable',
          'DustProviderGlobalLootModifier', 'DustProviderModel', 'DustProviderSpellConversions',
          'DustTagProviderBlock', 'DustTagProviderItem', 'DustWorldgen', 'DustWoodFamilies', 'DustFuels',

@@ -1,0 +1,24 @@
+{
+  "type": "dust:element_crafting",
+  "elements": [
+    {
+      "amount": 10,
+      "element": "dust:change"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "dust:facade"
+  },
+  "shaped": {
+    "key": {
+      "P": "minecraft:paper",
+      "S": "minecraft:stick"
+    },
+    "pattern": [
+      "SPS",
+      "P P",
+      "SPS"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "dust:foundry",
+  "elements": [
+    {
+      "amount": 9,
+      "element": "dust:fire"
+    }
+  ],
+  "experience": 9.0,
+  "ingredients": [
+    "minecraft:raw_gold_block"
+  ],
+  "results": [
+    {
+      "id": "minecraft:gold_block"
+    }
+  ]
+}

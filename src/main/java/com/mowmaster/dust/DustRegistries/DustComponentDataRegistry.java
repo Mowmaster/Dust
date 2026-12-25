@@ -31,6 +31,11 @@ public class DustComponentDataRegistry
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.Identifier>> FUSION = register("fusion",
             builder -> builder.persistent(net.minecraft.resources.Identifier.CODEC).networkSynchronized(net.minecraft.resources.Identifier.STREAM_CODEC));
 
+    // The block a Facade has taken the look of, in the hand (Features/Facades/FacadeItem)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.level.block.state.BlockState>> FACADE_LOOK = register("facade_look",
+            builder -> builder.persistent(net.minecraft.world.level.block.state.BlockState.CODEC)
+                    .networkSynchronized(ByteBufCodecs.idMapper(net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY)));
+
     // The ancient word written on a tablet or transcription (lowercase a-z)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ANCIENT_WORD = register("ancient_word",
             builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));

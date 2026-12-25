@@ -120,6 +120,9 @@ public class DustClient {
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_MIXER_WET.get(), com.mowmaster.dust.Features.Apparatus.mixer.Client.DustWetMixerRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.DUST_CENTRIFUGE.get(), com.mowmaster.dust.Features.Apparatus.centrifuge.Client.DustCentrifugeRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.CRYSTAL_DISPLAY.get(), com.mowmaster.dust.Features.Crystals.Client.CrystalDisplayRenderer::new);
+        // The Elemental Foundry's bellows, heart, rollers, jaws, flywheel and dust; an unlit Foundry Heart's plan
+        event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENTAL_FOUNDRY.get(), com.mowmaster.dust.Features.Foundry.Client.FoundryRenderer::new);
+        event.registerBlockEntityRenderer(DustBlockEntityRegistry.FOUNDRY_HEART.get(), com.mowmaster.dust.Features.Foundry.Client.FoundryHeartRenderer::new);
         // The elemental woods' chests, each in its wood's texture
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENTAL_CHEST.get(), com.mowmaster.mowlib.client.BlockTexturedChestRenderer::new);
         event.registerBlockEntityRenderer(DustBlockEntityRegistry.ELEMENT_REPLICATOR.get(), com.mowmaster.dust.Features.Machines.Client.ElementReplicatorRenderer::new);
@@ -155,6 +158,7 @@ public class DustClient {
         com.mowmaster.dust.Features.Apparatus.mixer.Client.DustWetMixerRenderer.registerModels(event);
         com.mowmaster.dust.Features.Apparatus.centrifuge.Client.DustCentrifugeRenderer.registerModels(event);
         com.mowmaster.dust.Features.Crystals.Client.CrystalDisplayRenderer.registerModels(event);
+        com.mowmaster.dust.Features.Foundry.Client.FoundryRenderer.registerModels(event);
         ResearchCrusherRenderer.registerModels(event);
         com.mowmaster.dust.Features.DustStorage.Client.DustGrinderRenderer.registerModels(event);
         ResearchEvaporationRenderer.registerModels(event);
@@ -189,6 +193,20 @@ public class DustClient {
         event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "pouch_fill"), com.mowmaster.dust.Features.DustStorage.Pouches.Client.PouchFillProperty.MAP_CODEC);
     }
 
+    // Item models: "dust:facade", a Facade showing the block it looks like (Features/Facades/Client/FacadeItemModel)
+    @SubscribeEvent
+    public static void registerItemModels(RegisterItemModelsEvent event)
+    {
+        event.register(Identifier.fromNamespaceAndPath(DustReferences.MODID, "facade"), com.mowmaster.dust.Features.Facades.Client.FacadeItemModel.Unbaked.MAP_CODEC);
+    }
+
+    // The facade block's model, drawing whatever it looks like (Features/Facades/Client/FacadeModel)
+    @SubscribeEvent
+    public static void changeBakedModels(ModelEvent.ModifyBakingResult event)
+    {
+        com.mowmaster.dust.Features.Facades.Client.FacadeModel.wrap(event);
+    }
+
     // The element row in item tooltips (ElementTooltip -> ClientElementTooltip)
     @SubscribeEvent
     public static void registerTooltips(RegisterClientTooltipComponentFactoriesEvent event)
@@ -211,6 +229,8 @@ public class DustClient {
         event.register(com.mowmaster.dust.Features.DustStorage.Client.DustJarTint.all(), DustBlockRegistry.DUST_JAR.get(), DustBlockRegistry.ELEMENT_VAT.get());
         // A Glass Dust Tube's dust core in the colour that last ran through it (tint index 0)
         event.register(List.of(new com.mowmaster.dust.Features.DustStorage.Client.DustTubeTint()), DustBlockRegistry.DUST_TUBE.get());
+        // A facade in the colours of the block it looks like
+        event.register(com.mowmaster.dust.Features.Facades.Client.FacadeTint.all(), DustBlockRegistry.FACADE.get());
         // A Dust Pile in the mix of its elements' colours (tint index 0)
         event.register(List.of(new com.mowmaster.dust.Features.DustStorage.Client.DustPileTint()), DustBlockRegistry.DUST_PILE.get());
         // Every element's crystals (small, medium, large), crystal blocks and budding crystals: their element's colour

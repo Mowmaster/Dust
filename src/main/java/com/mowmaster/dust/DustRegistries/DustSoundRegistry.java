@@ -20,6 +20,29 @@ public final class DustSoundRegistry
     public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_EXPLOSION = SOUND_EVENTS.register("spell_explosion",
             id -> SoundEvent.createVariableRangeEvent(id));
 
+    // The Elemental Foundry's (Features/Foundry/Client/FoundryEffects): coming to life; its roar, going round for as long as
+    // it's lit (dust's own sound, sounds/foundry/roar.ogg: it ends the way it starts); its bellows filling and emptying, and the
+    // fire they blow on; its heart; machinery; ores being crushed; its jaws; spitting things out, swallowing them; and the
+    // rumble of a foundry that has eaten well. All but the roar are the game's own sounds, played lower and quieter.
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_BORN = foundry("born");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_ROAR = foundry("roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_BREATHE_IN = foundry("breathe_in");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_BREATHE_OUT = foundry("breathe_out");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_FIRE = foundry("fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_HEARTBEAT = foundry("heartbeat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_CLANK = foundry("clank");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_CRUNCH = foundry("crunch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_JAW_OPEN = foundry("jaw_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_JAW_SHUT = foundry("jaw_shut");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_SPIT = foundry("spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_GULP = foundry("gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOUNDRY_CONTENT = foundry("content");
+
+    private static DeferredHolder<SoundEvent, SoundEvent> foundry(String name)
+    {
+        return SOUND_EVENTS.register("foundry." + name, id -> SoundEvent.createVariableRangeEvent(id));
+    }
+
     private DustSoundRegistry() {}
 
     public static void register(IEventBus eventBus)

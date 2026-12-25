@@ -34,6 +34,7 @@ import java.util.List;
 //   Right-click a block   burns one dropped item lying where the fire would go, or else one item from the offhand (not
 //                         off a block with a block entity, and never Research Notes, the guide or a Grimoire)
 //   Right-click lava      burns the lava itself (none is used up): the fire burns on its surface
+//   Right-click an Elemental Foundry  one that's finished comes to life; one that isn't shows what's missing (Features/Foundry)
 // Something with no readable dust (not in DustCompositions) won't catch: a puff of smoke and nothing is used.
 // A player carrying Research Notes notes the colour on the burned thing's entry (DustResearch).
 public class MagicalFlintAndSteelItem extends Item
@@ -41,6 +42,22 @@ public class MagicalFlintAndSteelItem extends Item
     public MagicalFlintAndSteelItem(Properties properties)
     {
         super(properties);
+    }
+
+    // Before the block that's clicked gets a say (a blast furnace would open its screen): a block of an Elemental Foundry being
+    // built round its heart lights it, or shows what's still missing
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context)
+    {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Player player = context.getPlayer();
+        if (player == null || com.mowmaster.dust.Features.Foundry.FoundryForming.heartNear(level, pos) == null) return InteractionResult.PASS;
+        if (level instanceof ServerLevel server) {
+            if (com.mowmaster.dust.Features.Foundry.FoundryForming.light(server, pos)) struck(level, player, pos, stack, context.getHand());
+            else com.mowmaster.dust.Features.Foundry.FoundryForming.showPlan(server, pos, player);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     // Clicking a block (or lava in front of it)

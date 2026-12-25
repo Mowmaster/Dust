@@ -1,0 +1,18 @@
+{
+  "type": "dust:foundry",
+  "elements": [
+    {
+      "amount": 9,
+      "element": "dust:fire"
+    }
+  ],
+  "experience": 6.3,
+  "ingredients": [
+    "minecraft:raw_iron_block"
+  ],
+  "results": [
+    {
+      "id": "minecraft:iron_block"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type": "dust:foundry",
+  "elements": [
+    {
+      "amount": 9,
+      "element": "dust:fire"
+    },
+    {
+      "amount": 9,
+      "element": "dust:air"
+    }
+  ],
+  "experience": 9.0,
+  "ingredients": [
+    "minecraft:raw_gold_block"
+  ],
+  "results": [
+    {
+      "id": "minecraft:gold_block"
+    },
+    {
+      "count": 3,
+      "id": "minecraft:gold_ingot"
+    }
+  ]
+}

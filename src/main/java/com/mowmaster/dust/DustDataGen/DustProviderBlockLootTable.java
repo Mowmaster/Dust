@@ -44,6 +44,9 @@ public class DustProviderBlockLootTable extends BlockLootSubProvider {
                 block -> createMultipleOreDrops(block, DustItemRegistry.CRYSTALS.get(com.mowmaster.dust.Features.DustComposition.DustElements.of(primal)).get(), 2, 5)));
 
         dropSelf(DustBlockRegistry.CRYSTAL_DISPLAY.get());
+        // (An Elemental Foundry's own blocks have none: broken, they drop what they were built from. FoundryCellBlock.)
+        dropSelf(DustBlockRegistry.FOUNDRY_HEART.get());
+        dropSelf(DustBlockRegistry.FACADE.get());
         // Element crystals: with Silk Touch, the crystal's own item; without, nothing
         // here: CrystalNodeBlock gives an orb of its dust instead. Crystal blocks drop themselves; budding ones nothing.
         for (com.mowmaster.dust.Features.DustComposition.DustElement element : com.mowmaster.dust.Features.DustComposition.DustElements.all()) {

@@ -78,6 +78,17 @@ Minecraft 26.3 (NeoForge 26.3.0.119, the main version) and 26.1.2 (NeoForge 26.1
   textures in `block/crystal/habit`, near grey, tinted in `ElementCrystalTint`). A new element needs no texture.
 - Crystal tools and armor (`Features/Spells/SpellGear`) cast from dust of their own, not the player's: tools as they strike
   (`SpellTools`, a Touch spell), armor always on while worn (`SpellArmor`, a Self spell). A spell or enchantments, never both.
+- The Elemental Foundry (`Features/Foundry`) is 3x3x4 blocks. `FoundryLayout` numbers its cells; the heart cell has the
+  block entity, the others (`foundry_part`) have none and find it from their number and facing.
+  - What it's built from: block tags `dust:foundry/*` (`FoundryPattern`). Numbers: `[foundry]` in the config.
+  - What it makes (`FoundryWork`), in this order: `dust:foundry` recipes (`data/<namespace>/recipe`, `FoundryRecipe`); with
+    Fracture, blocks in `#dust:foundry_ores` broken with Fortune; any smelting, blasting or smoking recipe. With Air, the
+    nuggets of what came out (data map `dust:foundry_nuggets`, else `#c:ingots/x` gives `#c:nuggets/x`).
+  - `models/block/foundry` came out of a script: every element is a box on a one-pixel grid, too many to edit by hand. To
+    change the shape, read them back into a grid with a script and write them out again.
+- Facades (`Features/Facades`) hide a Glass Dust Tube: it's kept in the facade's block entity. Anything that looks for tubes
+  asks `DustTubeBlock.seen(level, pos)`, never the block state, or it misses the covered ones. Blocks that can't be copied:
+  `#dust:not_for_facades`.
 - Known gaps: the Crafter ignores the research gate on dust recipes; dust recipes don't show in the recipe book;
 instant-effect potions are only researched when drunk (not splash/lingering).
 
@@ -107,3 +118,8 @@ instant-effect potions are only researched when drunk (not splash/lingering).
   item doesn't stick.
 - Suggestion: containers for a stored substance that players wear (Dust's sacks and belts: `Features/DustStorage/Pouches`,
   with `CuriosCompat.worn` to change a worn item in place), if another mod wants the same.
+- Suggestion: a multiblock kit, from Dust's Elemental Foundry (`Features/Foundry`): a pattern of blocks by tag for each cell,
+  ghosts of what's still missing (`Client/FoundryHeartRenderer`), turning the blocks into parts that find their heart
+  (`FoundryCellBlock`), passing capabilities on to it, and giving every block back when it's broken (`FoundryForming`).
+- Suggestion: a facade block for pipes (`Features/Facades`): draws any block's model with its tint, light and hidden faces.
+  Dust's covers its own tubes; in MowLib what's covered would be up to the mod.

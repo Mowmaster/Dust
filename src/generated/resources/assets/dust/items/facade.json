@@ -1,0 +1,13 @@
+{
+  "model": {
+    "type": "dust:facade",
+    "blank": {
+      "type": "minecraft:model",
+      "model": "dust:block/facade"
+    },
+    "frame": {
+      "type": "minecraft:model",
+      "model": "dust:block/facade_frame"
+    }
+  }
+}

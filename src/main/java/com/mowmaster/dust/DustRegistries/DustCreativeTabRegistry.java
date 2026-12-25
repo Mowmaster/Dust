@@ -38,6 +38,8 @@ public class DustCreativeTabRegistry {
                         output.accept(DustBlockRegistry.ABYSSAL_POT.asItem());
                         output.accept(DustBlockRegistry.DUST_CRYSTALIZER.asItem());
                         output.accept(DustBlockRegistry.DUST_TUBE.asItem());
+                        output.accept(DustBlockRegistry.FACADE.asItem());
+                        output.accept(DustBlockRegistry.FOUNDRY_HEART.asItem());
                         output.accept(DustBlockRegistry.STILL_FIREBOX.asItem());
                         output.accept(DustBlockRegistry.STILL_POT.asItem());
                         output.accept(DustBlockRegistry.STILL_TOWER.asItem());
@@ -54,6 +56,8 @@ public class DustCreativeTabRegistry {
                         output.accept(DustBlockRegistry.GROWTH_LAMP.asItem());
                         output.accept(DustBlockRegistry.LOVELY_LAMP.asItem());
                         output.accept(DustBlockRegistry.LUMINANCE_LAMP.asItem());
+                        for (var nugget : java.util.List.of(DustItemRegistry.BEEF_NUGGET, DustItemRegistry.PORK_NUGGET, DustItemRegistry.CHICKEN_NUGGET,
+                                DustItemRegistry.MUTTON_NUGGET, DustItemRegistry.RABBIT_NUGGET, DustItemRegistry.FISH_NUGGET)) output.accept(nugget.get());
                         // Work Golems (Features/Golems)
                         output.accept(com.mowmaster.dust.Features.Golems.Golems.CORE.get());
                         com.mowmaster.dust.Features.Golems.Golems.ITEMS.values().forEach(item -> output.accept(item.get()));

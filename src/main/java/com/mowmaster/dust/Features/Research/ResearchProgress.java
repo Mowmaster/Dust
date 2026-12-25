@@ -27,6 +27,7 @@ import java.util.function.Supplier;
 //   the first Golem Core crafted                      Work Golems (every golem, the Golem Wand, the Golem Ledger)
 //   the first Golem Wand crafted                      Work Runes
 //   the first golem crafted                           golem accessories
+//   a Burnable Firebox crafted                        the Foundry Heart (Features/Foundry)
 // All of them count as made while research.all_unlocked is on (its default: ResearchData.get).
 // Granted whether or not the player carries Research Notes (a locked recipe would otherwise be lost for good).
 @EventBusSubscriber(modid = DustReferences.MODID)
@@ -65,6 +66,8 @@ public final class ResearchProgress
     public static final ResearchUnlocks.Unlock GOLEM_ACCESSORIES = machine("golem_accessories",
             () -> com.mowmaster.dust.Features.Golems.Golems.ACCESSORIES.get(com.mowmaster.dust.Features.Golems.GolemAccessory.RESTING).get());
 
+    public static final ResearchUnlocks.Unlock ELEMENTAL_FOUNDRY = machine("elemental_foundry", DustBlockRegistry.FOUNDRY_HEART);
+
     // Makes sure the class (and so its unlocks) is loaded on both sides from the mod constructor (DustMain)
     public static void init() {}
 
@@ -94,6 +97,8 @@ public final class ResearchProgress
             grant(serverPlayer, WORK_RUNES);
         } else if (item instanceof com.mowmaster.dust.Features.Golems.GolemItem) {
             grant(serverPlayer, GOLEM_ACCESSORIES);
+        } else if (item == DustBlockRegistry.STILL_FIREBOX.get().asItem()) {
+            grant(serverPlayer, ELEMENTAL_FOUNDRY);
         } else if (item == DustBlockRegistry.NEUTRAL_PYLON.get().asItem()) {
             for (ResearchUnlocks.Unlock unlock : List.of(DAMAGE_PYLON, EXPERIENCED_PYLON, THRIFTY_PYLON, GIANT_PYLON, PREVENTION_PYLON)) grant(serverPlayer, unlock);
         }

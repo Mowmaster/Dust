@@ -1,0 +1,8 @@
+{
+  "values": [
+    "minecraft:iron_block",
+    "minecraft:gold_block",
+    "minecraft:netherite_block",
+    "#minecraft:copper"
+  ]
+}

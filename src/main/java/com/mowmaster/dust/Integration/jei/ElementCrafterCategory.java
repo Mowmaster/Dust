@@ -32,7 +32,8 @@ public class ElementCrafterCategory implements IRecipeCategory<RecipeRecord>
     // JEI's crafting page doesn't know: made at a crafting table, no jar dust
     public static final IRecipeType<RecipeRecord> DUST_CRAFTING = IRecipeType.create(DustReferences.MODID, "dust_crafting", RecipeRecord.class);
 
-    private static final int WIDTH = 176;
+    // Wide enough for the longest cost, as written before its element is researched (JEI widens its window to fit)
+    private static final int WIDTH = 210;
     private static final int HEIGHT = 56;
     private static final int OUTPUT_X = 90;
     private static final int COSTS_X = 116;

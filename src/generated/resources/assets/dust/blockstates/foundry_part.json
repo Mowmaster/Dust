@@ -1,0 +1,544 @@
+{
+  "variants": {
+    "facing=east,part=0": {
+      "model": "dust:block/foundry/part_0",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "dust:block/foundry/part_1",
+      "y": 90
+    },
+    "facing=east,part=10": {
+      "model": "dust:block/foundry/part_10",
+      "y": 90
+    },
+    "facing=east,part=11": {
+      "model": "dust:block/foundry/part_11",
+      "y": 90
+    },
+    "facing=east,part=12": {
+      "model": "dust:block/foundry/part_12",
+      "y": 90
+    },
+    "facing=east,part=13": {
+      "model": "dust:block/foundry/part_13",
+      "y": 90
+    },
+    "facing=east,part=14": {
+      "model": "dust:block/foundry/part_14",
+      "y": 90
+    },
+    "facing=east,part=15": {
+      "model": "dust:block/foundry/part_15",
+      "y": 90
+    },
+    "facing=east,part=16": {
+      "model": "dust:block/foundry/part_16",
+      "y": 90
+    },
+    "facing=east,part=17": {
+      "model": "dust:block/foundry/part_17",
+      "y": 90
+    },
+    "facing=east,part=18": {
+      "model": "dust:block/foundry/part_18",
+      "y": 90
+    },
+    "facing=east,part=19": {
+      "model": "dust:block/foundry/part_19",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "dust:block/foundry/part_2",
+      "y": 90
+    },
+    "facing=east,part=20": {
+      "model": "dust:block/foundry/part_20",
+      "y": 90
+    },
+    "facing=east,part=21": {
+      "model": "dust:block/foundry/part_21",
+      "y": 90
+    },
+    "facing=east,part=22": {
+      "model": "dust:block/foundry/part_22",
+      "y": 90
+    },
+    "facing=east,part=23": {
+      "model": "dust:block/foundry/part_23",
+      "y": 90
+    },
+    "facing=east,part=24": {
+      "model": "dust:block/foundry/part_24",
+      "y": 90
+    },
+    "facing=east,part=25": {
+      "model": "dust:block/foundry/part_25",
+      "y": 90
+    },
+    "facing=east,part=26": {
+      "model": "dust:block/foundry/part_26",
+      "y": 90
+    },
+    "facing=east,part=27": {
+      "model": "dust:block/foundry/part_27",
+      "y": 90
+    },
+    "facing=east,part=28": {
+      "model": "dust:block/foundry/part_28",
+      "y": 90
+    },
+    "facing=east,part=29": {
+      "model": "dust:block/foundry/part_29",
+      "y": 90
+    },
+    "facing=east,part=3": {
+      "model": "dust:block/foundry/part_3",
+      "y": 90
+    },
+    "facing=east,part=30": {
+      "model": "dust:block/foundry/part_30",
+      "y": 90
+    },
+    "facing=east,part=31": {
+      "model": "dust:block/foundry/part_31",
+      "y": 90
+    },
+    "facing=east,part=32": {
+      "model": "dust:block/foundry/part_32",
+      "y": 90
+    },
+    "facing=east,part=33": {
+      "model": "dust:block/foundry/part_33",
+      "y": 90
+    },
+    "facing=east,part=34": {
+      "model": "dust:block/foundry/part_34",
+      "y": 90
+    },
+    "facing=east,part=35": {
+      "model": "dust:block/foundry/part_35",
+      "y": 90
+    },
+    "facing=east,part=4": {
+      "model": "dust:block/foundry/part_4",
+      "y": 90
+    },
+    "facing=east,part=5": {
+      "model": "dust:block/foundry/part_5",
+      "y": 90
+    },
+    "facing=east,part=6": {
+      "model": "dust:block/foundry/part_6",
+      "y": 90
+    },
+    "facing=east,part=7": {
+      "model": "dust:block/foundry/part_7",
+      "y": 90
+    },
+    "facing=east,part=8": {
+      "model": "dust:block/foundry/part_8",
+      "y": 90
+    },
+    "facing=east,part=9": {
+      "model": "dust:block/foundry/part_9",
+      "y": 90
+    },
+    "facing=north,part=0": {
+      "model": "dust:block/foundry/part_0"
+    },
+    "facing=north,part=1": {
+      "model": "dust:block/foundry/part_1"
+    },
+    "facing=north,part=10": {
+      "model": "dust:block/foundry/part_10"
+    },
+    "facing=north,part=11": {
+      "model": "dust:block/foundry/part_11"
+    },
+    "facing=north,part=12": {
+      "model": "dust:block/foundry/part_12"
+    },
+    "facing=north,part=13": {
+      "model": "dust:block/foundry/part_13"
+    },
+    "facing=north,part=14": {
+      "model": "dust:block/foundry/part_14"
+    },
+    "facing=north,part=15": {
+      "model": "dust:block/foundry/part_15"
+    },
+    "facing=north,part=16": {
+      "model": "dust:block/foundry/part_16"
+    },
+    "facing=north,part=17": {
+      "model": "dust:block/foundry/part_17"
+    },
+    "facing=north,part=18": {
+      "model": "dust:block/foundry/part_18"
+    },
+    "facing=north,part=19": {
+      "model": "dust:block/foundry/part_19"
+    },
+    "facing=north,part=2": {
+      "model": "dust:block/foundry/part_2"
+    },
+    "facing=north,part=20": {
+      "model": "dust:block/foundry/part_20"
+    },
+    "facing=north,part=21": {
+      "model": "dust:block/foundry/part_21"
+    },
+    "facing=north,part=22": {
+      "model": "dust:block/foundry/part_22"
+    },
+    "facing=north,part=23": {
+      "model": "dust:block/foundry/part_23"
+    },
+    "facing=north,part=24": {
+      "model": "dust:block/foundry/part_24"
+    },
+    "facing=north,part=25": {
+      "model": "dust:block/foundry/part_25"
+    },
+    "facing=north,part=26": {
+      "model": "dust:block/foundry/part_26"
+    },
+    "facing=north,part=27": {
+      "model": "dust:block/foundry/part_27"
+    },
+    "facing=north,part=28": {
+      "model": "dust:block/foundry/part_28"
+    },
+    "facing=north,part=29": {
+      "model": "dust:block/foundry/part_29"
+    },
+    "facing=north,part=3": {
+      "model": "dust:block/foundry/part_3"
+    },
+    "facing=north,part=30": {
+      "model": "dust:block/foundry/part_30"
+    },
+    "facing=north,part=31": {
+      "model": "dust:block/foundry/part_31"
+    },
+    "facing=north,part=32": {
+      "model": "dust:block/foundry/part_32"
+    },
+    "facing=north,part=33": {
+      "model": "dust:block/foundry/part_33"
+    },
+    "facing=north,part=34": {
+      "model": "dust:block/foundry/part_34"
+    },
+    "facing=north,part=35": {
+      "model": "dust:block/foundry/part_35"
+    },
+    "facing=north,part=4": {
+      "model": "dust:block/foundry/part_4"
+    },
+    "facing=north,part=5": {
+      "model": "dust:block/foundry/part_5"
+    },
+    "facing=north,part=6": {
+      "model": "dust:block/foundry/part_6"
+    },
+    "facing=north,part=7": {
+      "model": "dust:block/foundry/part_7"
+    },
+    "facing=north,part=8": {
+      "model": "dust:block/foundry/part_8"
+    },
+    "facing=north,part=9": {
+      "model": "dust:block/foundry/part_9"
+    },
+    "facing=south,part=0": {
+      "model": "dust:block/foundry/part_0",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "dust:block/foundry/part_1",
+      "y": 180
+    },
+    "facing=south,part=10": {
+      "model": "dust:block/foundry/part_10",
+      "y": 180
+    },
+    "facing=south,part=11": {
+      "model": "dust:block/foundry/part_11",
+      "y": 180
+    },
+    "facing=south,part=12": {
+      "model": "dust:block/foundry/part_12",
+      "y": 180
+    },
+    "facing=south,part=13": {
+      "model": "dust:block/foundry/part_13",
+      "y": 180
+    },
+    "facing=south,part=14": {
+      "model": "dust:block/foundry/part_14",
+      "y": 180
+    },
+    "facing=south,part=15": {
+      "model": "dust:block/foundry/part_15",
+      "y": 180
+    },
+    "facing=south,part=16": {
+      "model": "dust:block/foundry/part_16",
+      "y": 180
+    },
+    "facing=south,part=17": {
+      "model": "dust:block/foundry/part_17",
+      "y": 180
+    },
+    "facing=south,part=18": {
+      "model": "dust:block/foundry/part_18",
+      "y": 180
+    },
+    "facing=south,part=19": {
+      "model": "dust:block/foundry/part_19",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "dust:block/foundry/part_2",
+      "y": 180
+    },
+    "facing=south,part=20": {
+      "model": "dust:block/foundry/part_20",
+      "y": 180
+    },
+    "facing=south,part=21": {
+      "model": "dust:block/foundry/part_21",
+      "y": 180
+    },
+    "facing=south,part=22": {
+      "model": "dust:block/foundry/part_22",
+      "y": 180
+    },
+    "facing=south,part=23": {
+      "model": "dust:block/foundry/part_23",
+      "y": 180
+    },
+    "facing=south,part=24": {
+      "model": "dust:block/foundry/part_24",
+      "y": 180
+    },
+    "facing=south,part=25": {
+      "model": "dust:block/foundry/part_25",
+      "y": 180
+    },
+    "facing=south,part=26": {
+      "model": "dust:block/foundry/part_26",
+      "y": 180
+    },
+    "facing=south,part=27": {
+      "model": "dust:block/foundry/part_27",
+      "y": 180
+    },
+    "facing=south,part=28": {
+      "model": "dust:block/foundry/part_28",
+      "y": 180
+    },
+    "facing=south,part=29": {
+      "model": "dust:block/foundry/part_29",
+      "y": 180
+    },
+    "facing=south,part=3": {
+      "model": "dust:block/foundry/part_3",
+      "y": 180
+    },
+    "facing=south,part=30": {
+      "model": "dust:block/foundry/part_30",
+      "y": 180
+    },
+    "facing=south,part=31": {
+      "model": "dust:block/foundry/part_31",
+      "y": 180
+    },
+    "facing=south,part=32": {
+      "model": "dust:block/foundry/part_32",
+      "y": 180
+    },
+    "facing=south,part=33": {
+      "model": "dust:block/foundry/part_33",
+      "y": 180
+    },
+    "facing=south,part=34": {
+      "model": "dust:block/foundry/part_34",
+      "y": 180
+    },
+    "facing=south,part=35": {
+      "model": "dust:block/foundry/part_35",
+      "y": 180
+    },
+    "facing=south,part=4": {
+      "model": "dust:block/foundry/part_4",
+      "y": 180
+    },
+    "facing=south,part=5": {
+      "model": "dust:block/foundry/part_5",
+      "y": 180
+    },
+    "facing=south,part=6": {
+      "model": "dust:block/foundry/part_6",
+      "y": 180
+    },
+    "facing=south,part=7": {
+      "model": "dust:block/foundry/part_7",
+      "y": 180
+    },
+    "facing=south,part=8": {
+      "model": "dust:block/foundry/part_8",
+      "y": 180
+    },
+    "facing=south,part=9": {
+      "model": "dust:block/foundry/part_9",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "dust:block/foundry/part_0",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "dust:block/foundry/part_1",
+      "y": 270
+    },
+    "facing=west,part=10": {
+      "model": "dust:block/foundry/part_10",
+      "y": 270
+    },
+    "facing=west,part=11": {
+      "model": "dust:block/foundry/part_11",
+      "y": 270
+    },
+    "facing=west,part=12": {
+      "model": "dust:block/foundry/part_12",
+      "y": 270
+    },
+    "facing=west,part=13": {
+      "model": "dust:block/foundry/part_13",
+      "y": 270
+    },
+    "facing=west,part=14": {
+      "model": "dust:block/foundry/part_14",
+      "y": 270
+    },
+    "facing=west,part=15": {
+      "model": "dust:block/foundry/part_15",
+      "y": 270
+    },
+    "facing=west,part=16": {
+      "model": "dust:block/foundry/part_16",
+      "y": 270
+    },
+    "facing=west,part=17": {
+      "model": "dust:block/foundry/part_17",
+      "y": 270
+    },
+    "facing=west,part=18": {
+      "model": "dust:block/foundry/part_18",
+      "y": 270
+    },
+    "facing=west,part=19": {
+      "model": "dust:block/foundry/part_19",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "dust:block/foundry/part_2",
+      "y": 270
+    },
+    "facing=west,part=20": {
+      "model": "dust:block/foundry/part_20",
+      "y": 270
+    },
+    "facing=west,part=21": {
+      "model": "dust:block/foundry/part_21",
+      "y": 270
+    },
+    "facing=west,part=22": {
+      "model": "dust:block/foundry/part_22",
+      "y": 270
+    },
+    "facing=west,part=23": {
+      "model": "dust:block/foundry/part_23",
+      "y": 270
+    },
+    "facing=west,part=24": {
+      "model": "dust:block/foundry/part_24",
+      "y": 270
+    },
+    "facing=west,part=25": {
+      "model": "dust:block/foundry/part_25",
+      "y": 270
+    },
+    "facing=west,part=26": {
+      "model": "dust:block/foundry/part_26",
+      "y": 270
+    },
+    "facing=west,part=27": {
+      "model": "dust:block/foundry/part_27",
+      "y": 270
+    },
+    "facing=west,part=28": {
+      "model": "dust:block/foundry/part_28",
+      "y": 270
+    },
+    "facing=west,part=29": {
+      "model": "dust:block/foundry/part_29",
+      "y": 270
+    },
+    "facing=west,part=3": {
+      "model": "dust:block/foundry/part_3",
+      "y": 270
+    },
+    "facing=west,part=30": {
+      "model": "dust:block/foundry/part_30",
+      "y": 270
+    },
+    "facing=west,part=31": {
+      "model": "dust:block/foundry/part_31",
+      "y": 270
+    },
+    "facing=west,part=32": {
+      "model": "dust:block/foundry/part_32",
+      "y": 270
+    },
+    "facing=west,part=33": {
+      "model": "dust:block/foundry/part_33",
+      "y": 270
+    },
+    "facing=west,part=34": {
+      "model": "dust:block/foundry/part_34",
+      "y": 270
+    },
+    "facing=west,part=35": {
+      "model": "dust:block/foundry/part_35",
+      "y": 270
+    },
+    "facing=west,part=4": {
+      "model": "dust:block/foundry/part_4",
+      "y": 270
+    },
+    "facing=west,part=5": {
+      "model": "dust:block/foundry/part_5",
+      "y": 270
+    },
+    "facing=west,part=6": {
+      "model": "dust:block/foundry/part_6",
+      "y": 270
+    },
+    "facing=west,part=7": {
+      "model": "dust:block/foundry/part_7",
+      "y": 270
+    },
+    "facing=west,part=8": {
+      "model": "dust:block/foundry/part_8",
+      "y": 270
+    },
+    "facing=west,part=9": {
+      "model": "dust:block/foundry/part_9",
+      "y": 270
+    }
+  }
+}

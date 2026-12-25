@@ -7,5 +7,137 @@
       {"name": "minecraft:random/explode3", "volume": 0.1},
       {"name": "minecraft:random/explode4", "volume": 0.1}
     ]
+  },
+  "foundry.born": {
+    "subtitle": "subtitles.dust.foundry.born",
+    "sounds": [
+      {"name": "minecraft:mob/ravager/roar1", "volume": 0.8, "pitch": 0.62},
+      {"name": "minecraft:mob/ravager/roar2", "volume": 0.8, "pitch": 0.62},
+      {"name": "minecraft:mob/ravager/roar3", "volume": 0.8, "pitch": 0.62},
+      {"name": "minecraft:mob/ravager/roar4", "volume": 0.8, "pitch": 0.62}
+    ]
+  },
+  "foundry.roar": {
+    "subtitle": "subtitles.dust.foundry.roar",
+    "sounds": [
+      {"name": "dust:foundry/roar", "stream": false}
+    ]
+  },
+  "foundry.breathe_in": {
+    "subtitle": "subtitles.dust.foundry.breathe",
+    "sounds": [
+      {"name": "minecraft:mob/breeze/inhale1", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/breeze/inhale2", "volume": 0.45, "pitch": 0.55}
+    ]
+  },
+  "foundry.breathe_out": {
+    "subtitle": "subtitles.dust.foundry.breathe",
+    "sounds": [
+      {"name": "minecraft:mob/enderdragon/wings1", "volume": 0.35, "pitch": 0.62},
+      {"name": "minecraft:mob/enderdragon/wings2", "volume": 0.35, "pitch": 0.62},
+      {"name": "minecraft:mob/enderdragon/wings3", "volume": 0.35, "pitch": 0.62},
+      {"name": "minecraft:mob/enderdragon/wings4", "volume": 0.35, "pitch": 0.62},
+      {"name": "minecraft:mob/enderdragon/wings5", "volume": 0.35, "pitch": 0.62},
+      {"name": "minecraft:mob/enderdragon/wings6", "volume": 0.35, "pitch": 0.62}
+    ]
+  },
+  "foundry.fire": {
+    "subtitle": "subtitles.dust.foundry.fire",
+    "sounds": [
+      {"name": "minecraft:mob/blaze/breathe1", "volume": 0.4, "pitch": 0.6},
+      {"name": "minecraft:mob/blaze/breathe2", "volume": 0.4, "pitch": 0.6},
+      {"name": "minecraft:mob/blaze/breathe3", "volume": 0.4, "pitch": 0.6},
+      {"name": "minecraft:mob/blaze/breathe4", "volume": 0.4, "pitch": 0.6}
+    ]
+  },
+  "foundry.heartbeat": {
+    "subtitle": "subtitles.dust.foundry.heartbeat",
+    "sounds": [
+      {"name": "minecraft:mob/warden/heartbeat_1", "volume": 0.8, "pitch": 0.85},
+      {"name": "minecraft:mob/warden/heartbeat_2", "volume": 0.8, "pitch": 0.85},
+      {"name": "minecraft:mob/warden/heartbeat_3", "volume": 0.8, "pitch": 0.85},
+      {"name": "minecraft:mob/warden/heartbeat_4", "volume": 0.8, "pitch": 0.85}
+    ]
+  },
+  "foundry.clank": {
+    "subtitle": "subtitles.dust.foundry.clank",
+    "sounds": [
+      {"name": "minecraft:block/iron_trapdoor/close1", "volume": 0.45, "pitch": 0.62},
+      {"name": "minecraft:block/iron_trapdoor/close2", "volume": 0.45, "pitch": 0.62},
+      {"name": "minecraft:block/iron_trapdoor/close3", "volume": 0.45, "pitch": 0.62},
+      {"name": "minecraft:block/iron_trapdoor/close4", "volume": 0.45, "pitch": 0.62},
+      {"name": "minecraft:block/chain/step1", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/chain/step2", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/chain/step3", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/chain/step4", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/chain/step5", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/chain/step6", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/smithing_table/smithing_table1", "volume": 0.35, "pitch": 0.7},
+      {"name": "minecraft:block/smithing_table/smithing_table3", "volume": 0.35, "pitch": 0.7},
+      {"name": "minecraft:tile/piston/in", "volume": 0.3, "pitch": 0.62},
+      {"name": "minecraft:block/crafter/craft", "volume": 0.5, "pitch": 0.7}
+    ]
+  },
+  "foundry.crunch": {
+    "subtitle": "subtitles.dust.foundry.crunch",
+    "sounds": [
+      {"name": "minecraft:block/grindstone/grindstone1", "volume": 0.4, "pitch": 0.6},
+      {"name": "minecraft:block/grindstone/grindstone2", "volume": 0.4, "pitch": 0.6},
+      {"name": "minecraft:block/grindstone/grindstone3", "volume": 0.4, "pitch": 0.6},
+      {"name": "minecraft:block/dripstone/break1", "volume": 0.7, "pitch": 0.6},
+      {"name": "minecraft:block/dripstone/break2", "volume": 0.7, "pitch": 0.6},
+      {"name": "minecraft:block/dripstone/break3", "volume": 0.7, "pitch": 0.6},
+      {"name": "minecraft:block/dripstone/break4", "volume": 0.7, "pitch": 0.6},
+      {"name": "minecraft:block/dripstone/break5", "volume": 0.7, "pitch": 0.6}
+    ]
+  },
+  "foundry.jaw_open": {
+    "subtitle": "subtitles.dust.foundry.jaw",
+    "sounds": [
+      {"name": "minecraft:block/iron_door/open1", "volume": 0.6, "pitch": 0.62},
+      {"name": "minecraft:block/iron_door/open2", "volume": 0.6, "pitch": 0.62},
+      {"name": "minecraft:block/iron_door/open3", "volume": 0.6, "pitch": 0.62},
+      {"name": "minecraft:block/iron_door/open4", "volume": 0.6, "pitch": 0.62}
+    ]
+  },
+  "foundry.jaw_shut": {
+    "subtitle": "subtitles.dust.foundry.jaw",
+    "sounds": [
+      {"name": "minecraft:block/iron_door/close1", "volume": 0.8, "pitch": 0.6},
+      {"name": "minecraft:block/iron_door/close2", "volume": 0.8, "pitch": 0.6},
+      {"name": "minecraft:block/iron_door/close3", "volume": 0.8, "pitch": 0.6},
+      {"name": "minecraft:block/iron_door/close4", "volume": 0.8, "pitch": 0.6},
+      {"name": "minecraft:random/anvil_land", "volume": 0.18, "pitch": 0.55}
+    ]
+  },
+  "foundry.spit": {
+    "subtitle": "subtitles.dust.foundry.spit",
+    "sounds": [
+      {"name": "minecraft:block/vault/eject1", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/vault/eject2", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:block/vault/eject3", "volume": 0.6, "pitch": 0.7},
+      {"name": "minecraft:random/fizz", "volume": 0.25, "pitch": 0.75}
+    ]
+  },
+  "foundry.gulp": {
+    "subtitle": "subtitles.dust.foundry.gulp",
+    "sounds": [
+      {"name": "minecraft:random/eat1", "volume": 0.6, "pitch": 0.5},
+      {"name": "minecraft:random/eat2", "volume": 0.6, "pitch": 0.5},
+      {"name": "minecraft:random/eat3", "volume": 0.6, "pitch": 0.5}
+    ]
+  },
+  "foundry.content": {
+    "subtitle": "subtitles.dust.foundry.content",
+    "sounds": [
+      {"name": "minecraft:mob/ravager/idle1", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle2", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle3", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle4", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle5", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle6", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle7", "volume": 0.45, "pitch": 0.55},
+      {"name": "minecraft:mob/ravager/idle8", "volume": 0.45, "pitch": 0.55}
+    ]
   }
 }

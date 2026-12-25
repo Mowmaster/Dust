@@ -23,6 +23,10 @@ public class DustTags
         public static final TagKey<Item> CRYSTALS_OR_AMETHYST = createTag("crystals_or_amethyst");
         public static final TagKey<Item> CRYSTAL_REPAIRABLES = createTag("crystal_repairables");
         public static final TagKey<Item> CRYSTAL_BLOCK_REPAIRABLES = createTag("crystal_block_repairables");
+        // The Elemental Foundry (Features/Foundry/FoundryWork): ores Fracture breaks up, and raw metals; Air gets nuggets out
+        // of both (and out of food)
+        public static final TagKey<Item> FOUNDRY_ORES = createTag("foundry_ores");
+        public static final TagKey<Item> FOUNDRY_RAW_METALS = createTag("foundry_raw_metals");
 
         // What repairs an elemental armor set (dust:repairs/<set>): its element's crystal blocks
         public static TagKey<Item> armorRepair(com.mowmaster.dust.Features.Armor.ElementalArmorSet set)
@@ -52,6 +56,16 @@ public class DustTags
         // and crafted blocks that are worth noting anyway because they also generate (snow, packed ice)
         public static final TagKey<Block> NO_BIOME_NOTES = createTag("no_biome_notes");
         public static final TagKey<Block> BIOME_NOTES = createTag("biome_notes");
+        // What an Elemental Foundry is built from (Features/Foundry/FoundryPattern), and what muffles it from underneath
+        public static final TagKey<Block> FOUNDRY_BRICKS = createTag("foundry/bricks");
+        public static final TagKey<Block> FOUNDRY_METAL = createTag("foundry/metal");
+        public static final TagKey<Block> FOUNDRY_BELLOWS = createTag("foundry/bellows");
+        public static final TagKey<Block> FOUNDRY_MOUTH = createTag("foundry/mouth");
+        public static final TagKey<Block> FOUNDRY_WINDOW = createTag("foundry/window");
+        public static final TagKey<Block> FOUNDRY_HOPPER = createTag("foundry/hopper");
+        public static final TagKey<Block> FOUNDRY_MUFFLING = createTag("foundry/muffling");
+        // Blocks a Facade can't take the look of (Features/Facades): ones drawn by their block entities
+        public static final TagKey<Block> NOT_FOR_FACADES = createTag("not_for_facades");
         // One Research family (Blocks tab) for every element crystal, crystal block and budding crystal
         public static final TagKey<Block> RESEARCH_FAMILY_CRYSTALS = createTag("research_family/element_crystals");
 

@@ -108,6 +108,8 @@ public class DustProviderModel extends ModelProvider {
         createDustPile(blockModels);
         createLamps(blockModels);
         createApparatus(blockModels);
+        createFoundry(blockModels, itemModels);
+        createFacade(blockModels);
         createSpellScroll(itemModels);
         createDustContainers(itemModels);
         // Work Golems (Features/Golems): flat items (textures/item/<name>.png)
@@ -877,6 +879,39 @@ public class DustProviderModel extends ModelProvider {
         }
         blockModels.blockStateOutput.accept(parts);
         blockModels.itemModelOutput.accept(tube.asItem(), ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/apparatus/dust_tube_item")));
+    }
+
+    // The Elemental Foundry (Features/Foundry): each of its 36 blocks draws its own slice of it (models/block/foundry/part_<cell>
+    // .json, made facing north, turned by FACING; the parts that move are drawn by Client/FoundryRenderer). The Foundry Heart
+    // before it's lit (heart.json, its front to the north), also its item. The food nuggets: flat icons.
+    private void createFoundry(BlockModelGenerators blockModels, ItemModelGenerators itemModels)
+    {
+        java.util.function.IntFunction<MultiVariant> slice = cell -> BlockModelGenerators.plainVariant(
+                Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/foundry/part_" + cell));
+        Map<Direction, VariantMutator> turns = Map.of(
+                Direction.NORTH, BlockModelGenerators.NOP, Direction.EAST, BlockModelGenerators.Y_ROT_90,
+                Direction.SOUTH, BlockModelGenerators.Y_ROT_180, Direction.WEST, BlockModelGenerators.Y_ROT_270);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.FOUNDRY_PART.get()).with(
+                PropertyDispatch.initial(com.mowmaster.dust.Features.Foundry.FoundryPartBlock.PART, com.mowmaster.dust.Features.Foundry.FoundryCellBlock.FACING)
+                        .generate((cell, facing) -> slice.apply(cell).with(turns.get(facing)))));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.ELEMENTAL_FOUNDRY.get(),
+                slice.apply(com.mowmaster.dust.Features.Foundry.FoundryLayout.HEART)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        Identifier heart = Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/foundry/heart");
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.FOUNDRY_HEART.get(), BlockModelGenerators.plainVariant(heart))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blockModels.itemModelOutput.accept(DustBlockRegistry.FOUNDRY_HEART.asItem(), ItemModelUtils.plainModel(heart));
+        for (var nugget : List.of(DustItemRegistry.BEEF_NUGGET, DustItemRegistry.PORK_NUGGET, DustItemRegistry.CHICKEN_NUGGET,
+                DustItemRegistry.MUTTON_NUGGET, DustItemRegistry.RABBIT_NUGGET, DustItemRegistry.FISH_NUGGET)) itemModels.generateFlatItem(nugget.get(), ModelTemplates.FLAT_ITEM);
+    }
+
+    // The Facade (Features/Facades): a plain panelled block (block/facade.json) until it has a look, when its model is swapped
+    // for that block's (Client/FacadeModel). The item shows its look inside the facade's frame (block/facade_frame.json).
+    private void createFacade(BlockModelGenerators blockModels)
+    {
+        Identifier facade = Identifier.fromNamespaceAndPath(DustReferences.MODID, "block/facade");
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(DustBlockRegistry.FACADE.get(), BlockModelGenerators.plainVariant(facade)));
+        blockModels.itemModelOutput.accept(DustBlockRegistry.FACADE.asItem(), new com.mowmaster.dust.Features.Facades.Client.FacadeItemModel.Unbaked(
+                ItemModelUtils.plainModel(facade), ItemModelUtils.plainModel(facade.withSuffix("_frame"))));
     }
 
     private void station(BlockModelGenerators blockModels, Block block, String blockModel, String itemModel)

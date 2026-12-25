@@ -45,11 +45,17 @@ public class DustRecipeRegistry
     public static final Supplier<RecipeSerializer<com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe>> ELEMENT_CRAFTING = RECIPE_SERIALIZERS.register("element_crafting",
             () -> new RecipeSerializer<>(com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.MAP_CODEC, com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe.STREAM_CODEC));
 
+    // The Elemental Foundry's own recipes (Features/Foundry/FoundryRecipe): several things in, several out, element dust
+    public static final Supplier<RecipeSerializer<com.mowmaster.dust.Features.Foundry.FoundryRecipe>> FOUNDRY = RECIPE_SERIALIZERS.register("foundry",
+            () -> new RecipeSerializer<>(com.mowmaster.dust.Features.Foundry.FoundryRecipe.MAP_CODEC, com.mowmaster.dust.Features.Foundry.FoundryRecipe.STREAM_CODEC));
+
     // Recipe types: what a recipe is for. RecipeType.simple names one by its id.
     public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeType<?>> RECIPE_TYPES =
             DeferredRegister.create(Registries.RECIPE_TYPE, DustReferences.MODID);
     public static final Supplier<net.minecraft.world.item.crafting.RecipeType<com.mowmaster.dust.Features.Crafting.ElementCraftingRecipe>> ELEMENT_CRAFTING_TYPE =
             RECIPE_TYPES.register("element_crafting", id -> net.minecraft.world.item.crafting.RecipeType.simple(id));
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeType<com.mowmaster.dust.Features.Foundry.FoundryRecipe>> FOUNDRY_TYPE =
+            RECIPE_TYPES.register("foundry", id -> net.minecraft.world.item.crafting.RecipeType.simple(id));
 
     public static void register(IEventBus eventBus)
     {

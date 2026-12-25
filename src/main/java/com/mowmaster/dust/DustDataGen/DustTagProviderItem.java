@@ -57,6 +57,20 @@ public class DustTagProviderItem extends ItemTagsProvider {
         tag(curios("belt")).add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key())
                 .add(DustItemRegistry.ALCHEMICAL_BELT.key()).add(DustItemRegistry.ELEMENT_BELT.key()).add(DustItemRegistry.ELEMENTALIST_SASH.key());
 
+        // The Elemental Foundry (Features/Foundry): the ores Fracture dust breaks up in it (every ore, and Dust's own crystal
+        // ores), and the raw metals; the nuggets it gets out of meat are cooked meat
+        var ores = tag(DustTags.Items.FOUNDRY_ORES).addTag(net.neoforged.neoforge.common.Tags.BlockItems.ORES.item())
+                .add(blockItem(DustBlockRegistry.INERT_CRYSTAL_ORE)).add(blockItem(DustBlockRegistry.INERT_CRYSTAL_ORE_DEEPSLATE));
+        DustBlockRegistry.PRIMAL_ORES.values().forEach(ore -> ores.add(blockItem(ore)));
+        DustBlockRegistry.PRIMAL_ORES_DEEPSLATE.values().forEach(ore -> ores.add(blockItem(ore)));
+        tag(DustTags.Items.FOUNDRY_RAW_METALS).addTag(net.neoforged.neoforge.common.Tags.Items.RAW_MATERIALS);
+        for (var nugget : java.util.List.of(DustItemRegistry.BEEF_NUGGET, DustItemRegistry.PORK_NUGGET, DustItemRegistry.CHICKEN_NUGGET,
+                DustItemRegistry.MUTTON_NUGGET, DustItemRegistry.RABBIT_NUGGET)) {
+            tag(net.neoforged.neoforge.common.Tags.Items.FOODS_COOKED_MEAT).add(nugget.key());
+            tag(ItemTags.MEAT).add(nugget.key());
+        }
+        tag(net.neoforged.neoforge.common.Tags.Items.FOODS_COOKED_FISH).add(DustItemRegistry.FISH_NUGGET.key());
+
         // The dust containers' colour washes off in a water cauldron, like leather armour's
         tag(ItemTags.CAULDRON_CAN_REMOVE_DYE).add(DustItemRegistry.DUST_SACK.key()).add(DustItemRegistry.DUST_BAG.key()).add(DustItemRegistry.DUST_PACK.key());
 

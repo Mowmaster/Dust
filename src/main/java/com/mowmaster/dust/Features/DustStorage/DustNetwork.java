@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 // A part with no stores at all spills what's poured in (and no part with stores took) out of its open tube ends (a tube joined on one side only,
 // its other end not pointing up): it falls out and piles up on the ground (DustClouds.deposit: Dust Piles).
 // Each move is shown as the element's dust running along the tubes (DustTubeFlow, drawn by Client/DustTubeFlows).
-// Finding a network walks the tubes (DustTubeBlock's joins; never into chunks that aren't loaded; at most MAX_TUBES
+// Finding a network walks the tubes (DustTubeBlock's joins, in facades too: DustTubeBlock.seen; never into chunks that aren't loaded; at most MAX_TUBES
 // tubes). It's remembered per origin until a tube or a block tubes join on is placed or removed anywhere (changed),
 // or one of the stores it found is gone (an unloaded chunk, a broken jar).
 public final class DustNetwork
@@ -174,9 +174,25 @@ public final class DustNetwork
     // came out
     public static int extract(ServerLevel level, BlockPos origin, DustElement element, int amount)
     {
+        return extract(level, origin, null, element, amount);
+    }
+
+    // The same, but only along the tubes (or out of the store) on this side of the origin: a machine fed from one side (the
+    // Elemental Foundry, from underneath)
+    public static int extractFrom(ServerLevel level, BlockPos origin, Direction side, DustElement element, int amount)
+    {
+        return extract(level, origin, side, element, amount);
+    }
+
+    private static int extract(ServerLevel level, BlockPos origin, @org.jspecify.annotations.Nullable Direction onlySide, DustElement element, int amount)
+    {
         if (amount <= 0) return 0;
         int left = amount;
         List<Endpoint> endpoints = endpoints(level, origin);
+        if (onlySide != null) {
+            BlockPos start = origin.relative(onlySide);
+            endpoints = endpoints.stream().filter(end -> end.path().size() >= 2 && end.path().get(1).equals(start)).toList();
+        }
         Map<Integer, Holds> parts = partHolds(endpoints);
         for (Endpoint end : endpoints) {
             if (left <= 0) break;
@@ -224,13 +240,13 @@ public final class DustNetwork
         queue.add(start);
         while (!queue.isEmpty() && visited.size() <= MAX_TUBES) {
             BlockPos tube = queue.poll();
-            BlockState state = level.getBlockState(tube);
+            BlockState state = DustTubeBlock.seen(level, tube);
             if (!(state.getBlock() instanceof DustTubeBlock)) continue;
             for (Direction side : Direction.values()) {
                 if ((tube.equals(start) && side == skip) || !DustTubeBlock.isJoined(state, side)) continue;
                 BlockPos next = tube.relative(side);
                 if (!level.hasChunkAt(next) || !visited.add(next)) continue;
-                BlockState nextState = level.getBlockState(next);
+                BlockState nextState = DustTubeBlock.seen(level, next);
                 if (nextState.getBlock() instanceof DustTubeBlock) {
                     if (DustTubeBlock.isJoined(nextState, side.getOpposite())) queue.add(next);
                     else visited.remove(next);
@@ -338,7 +354,8 @@ public final class DustNetwork
     private static boolean stillThere(ServerLevel level, List<Endpoint> endpoints)
     {
         for (Endpoint end : endpoints) {
-            if (!(end.holder() instanceof BlockEntity blockEntity) || blockEntity.isRemoved() || level.getBlockEntity(end.pos()) != blockEntity) return false;
+            // (Where the block entity itself is: an Elemental Foundry's is in its heart, not at the tube's end)
+            if (!(end.holder() instanceof BlockEntity blockEntity) || blockEntity.isRemoved() || level.getBlockEntity(blockEntity.getBlockPos()) != blockEntity) return false;
         }
         return true;
     }
@@ -361,7 +378,7 @@ public final class DustNetwork
         for (Direction side : Direction.values()) {
             BlockPos next = origin.relative(side);
             if (!level.isLoaded(next)) continue;
-            BlockState state = level.getBlockState(next);
+            BlockState state = DustTubeBlock.seen(level, next);
             if (state.getBlock() instanceof DustTubeBlock) {
                 if (!DustTubeBlock.isJoined(state, side.getOpposite()) || cameFrom.containsKey(next)) continue;
                 cameFrom.put(next, origin);
@@ -384,7 +401,7 @@ public final class DustNetwork
     {
         while (!queue.isEmpty() && cameFrom.size() <= MAX_TUBES) {
             BlockPos tube = queue.poll();
-            BlockState state = level.getBlockState(tube);
+            BlockState state = DustTubeBlock.seen(level, tube);
             if (!(state.getBlock() instanceof DustTubeBlock)) continue;
             Direction open = openEnd(state);
             if (open != null) openEnds.add(new OpenEnd(tube, open, depth.get(tube), pathTo(tube, cameFrom, origin), part));
@@ -392,7 +409,7 @@ public final class DustNetwork
                 if (!DustTubeBlock.isJoined(state, side)) continue;
                 BlockPos next = tube.relative(side);
                 if (next.equals(origin) || cameFrom.containsKey(next) || storesSeen.contains(next) || !level.isLoaded(next)) continue;
-                BlockState nextState = level.getBlockState(next);
+                BlockState nextState = DustTubeBlock.seen(level, next);
                 if (nextState.getBlock() instanceof DustTubeBlock) {
                     // Both tubes have to be joined to each other (a waxed tube may keep an arm to one cut off from it)
                     if (!DustTubeBlock.isJoined(nextState, side.getOpposite())) continue;
@@ -427,7 +444,9 @@ public final class DustNetwork
     private static void addStore(ServerLevel level, BlockPos pos, int distance, List<BlockPos> path, List<Endpoint> found, Set<BlockPos> storesSeen, int part)
     {
         if (!storesSeen.add(pos.immutable())) return;
-        if (!(level.getBlockEntity(pos) instanceof IDustHolder holder)) return;
+        BlockState state = level.getBlockState(pos);
+        IDustHolder holder = state.getBlock() instanceof DustTubeConnectable connectable ? connectable.dustHolder(level, pos, state) : null;
+        if (holder == null) return;
         // The side of the store facing what's before it on the way (a tube, or the origin)
         BlockPos before = path.size() >= 2 ? path.get(path.size() - 2) : pos;
         Direction side = Direction.UP;

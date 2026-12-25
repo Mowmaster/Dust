@@ -40,6 +40,12 @@ public final class DustDataMaps
             .synced(EnchantmentElements.CODEC, false)
             .build();
 
+    // dust:foundry_nuggets, in data/<namespace>/data_maps/item/foundry_nuggets.json: the nugget an Elemental Foundry gets more
+    // of from something it smelted, with Air dust (Features/Foundry/FoundryNuggets). { "values": { what came out: its nugget } }
+    public static final DataMapType<Item, Item> FOUNDRY_NUGGETS = DataMapType.builder(
+                    Identifier.fromNamespaceAndPath(DustReferences.MODID, "foundry_nuggets"), Registries.ITEM, net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec())
+            .build();
+
     private DustDataMaps() {}
 
     @SubscribeEvent
@@ -48,5 +54,6 @@ public final class DustDataMaps
         event.register(ELEMENTS);
         event.register(ENTITY_ELEMENTS);
         event.register(ENCHANTMENT_ELEMENTS);
+        event.register(FOUNDRY_NUGGETS);
     }
 }

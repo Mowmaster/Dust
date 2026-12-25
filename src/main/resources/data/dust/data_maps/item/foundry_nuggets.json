@@ -1,0 +1,14 @@
+{
+  "values": {
+    "minecraft:iron_ingot": "minecraft:iron_nugget",
+    "minecraft:gold_ingot": "minecraft:gold_nugget",
+    "minecraft:copper_ingot": "minecraft:copper_nugget",
+    "minecraft:cooked_beef": "dust:beef_nugget",
+    "minecraft:cooked_porkchop": "dust:pork_nugget",
+    "minecraft:cooked_chicken": "dust:chicken_nugget",
+    "minecraft:cooked_mutton": "dust:mutton_nugget",
+    "minecraft:cooked_rabbit": "dust:rabbit_nugget",
+    "minecraft:cooked_cod": "dust:fish_nugget",
+    "minecraft:cooked_salmon": "dust:fish_nugget"
+  }
+}

@@ -52,6 +52,8 @@ import java.util.Map;
 // of what last ran through (Client/DustTubeTint). Set by the server as it sends a flow (DustNetwork: filled); it stays
 // solid while dust keeps coming, and once it stops the tubes empty one by one from the far end back (a scheduled tick:
 // FILL_HOLD, DRAIN_STEP).
+// Covered by a facade (Features/Facades) it isn't a block of its own any more: the facade keeps its state, and it goes on
+// working inside. Everything here that looks at the blocks round a tube asks what tubes see there (seen).
 public class DustTubeBlock extends Block implements DustTubeConnectable
 {
     // How it's joined on each side (named like vanilla's six sides: "north", ...)
@@ -103,10 +105,7 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
     {
         long next = Long.MAX_VALUE;
-        if (pulls(state)) {
-            pull(level, pos, state);
-            next = PULL_TICKS;
-        }
+        if (pullOnce(level, pos, state)) next = PULL_TICKS;
         state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof DustTubeBlock)) return;
         if (state.getValue(FILLED)) {
@@ -125,7 +124,7 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
 
     // ---- pulling (redstone on it) ----
 
-    private static final int PULL_TICKS = 10;
+    public static final int PULL_TICKS = 10;
     private static final int PULL_AMOUNT = 20;
 
     // Whether any of its ends pulls
@@ -133,6 +132,15 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
     {
         for (Direction side : Direction.values()) if (state.getValue(CONNECTIONS.get(side)) == TubeJoin.PULL) return true;
         return false;
+    }
+
+    // A pulling tube's turn (its own tick, or the tick of the facade it's in): true if any of its ends pulls, so it wants
+    // another in PULL_TICKS
+    public static boolean pullOnce(ServerLevel level, BlockPos pos, BlockState tube)
+    {
+        if (!pulls(tube)) return false;
+        pull(level, pos, tube);
+        return true;
     }
 
     // Out of the jar at each pulling end and along its network to the other stores (never back into that jar, never
@@ -217,16 +225,20 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
+        return joined(context.getLevel(), context.getClickedPos(), context.getClickedFace());
+    }
+
+    // A new tube at pos, placed against the block on the other side of clickedFace
+    public BlockState joined(Level level, BlockPos pos, Direction clickedFace)
+    {
         BlockState state = defaultBlockState();
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
         Map<Direction, DustNetwork.Holds> elements = new java.util.EnumMap<>(Direction.class);
         for (Direction side : Direction.values()) {
-            TubeJoin join = sideJoin(level.getBlockState(pos.relative(side)), side, TubeJoin.NONE);
+            TubeJoin join = sideJoin(seen(level, pos.relative(side)), side, TubeJoin.NONE);
             state = state.setValue(CONNECTIONS.get(side), join);
             if (join.joined() && level instanceof ServerLevel) elements.put(side, sideElement(level, pos, side));
         }
-        DustNetwork.Holds chosen = elements.get(context.getClickedFace().getOpposite());
+        DustNetwork.Holds chosen = elements.get(clickedFace.getOpposite());
         if (chosen == null || chosen.element() == null) {
             for (Direction side : Direction.values()) {
                 DustNetwork.Holds holds = elements.get(side);
@@ -242,11 +254,32 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
         return state;
     }
 
+    // ---- facades ----
+
+    // The block at pos as tubes see it: the tube inside a facade that covers one (Features/Facades), else the block itself
+    public static BlockState seen(BlockGetter level, BlockPos pos)
+    {
+        return seen(level, pos, level.getBlockState(pos));
+    }
+
+    public static BlockState seen(BlockGetter level, BlockPos pos, BlockState state)
+    {
+        if (!(state.getBlock() instanceof com.mowmaster.dust.Features.Facades.FacadeBlock)) return state;
+        return level.getBlockEntity(pos) instanceof com.mowmaster.dust.Features.Facades.FacadeBlockEntity facade && facade.tube() != null ? facade.tube() : state;
+    }
+
+    // Changes the tube at pos: the block, or the one inside the facade there
+    private static void change(Level level, BlockPos pos, BlockState tube)
+    {
+        if (level.getBlockEntity(pos) instanceof com.mowmaster.dust.Features.Facades.FacadeBlockEntity facade) facade.setTube(tube);
+        else level.setBlock(pos, tube, Block.UPDATE_ALL);
+    }
+
     // The element on one side of a tube at pos: the tube network there (not counting pos), or the block's own element
     private static DustNetwork.Holds sideElement(LevelReader level, BlockPos pos, Direction side)
     {
         BlockPos next = pos.relative(side);
-        BlockState neighbor = level.getBlockState(next);
+        BlockState neighbor = seen(level, next);
         if (neighbor.getBlock() instanceof DustTubeBlock) return DustNetwork.elementFrom(level, next, side.getOpposite());
         if (neighbor.getBlock() instanceof DustTubeConnectable connectable) return new DustNetwork.Holds(connectable.tubeElement(level, next), false);
         return new DustNetwork.Holds(null, false);
@@ -256,10 +289,10 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
     // its network is set to another element (not a waxed tube)
     public static void recheck(Level level, BlockPos pos, Direction side)
     {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = seen(level, pos);
         if (!(state.getBlock() instanceof DustTubeBlock) || state.getValue(WAXED) || !isJoined(state, side)) return;
         if (clash(DustNetwork.elementFrom(level, pos, side), sideElement(level, pos, side))) {
-            level.setBlock(pos, state.setValue(CONNECTIONS.get(side), TubeJoin.SEALED), Block.UPDATE_ALL);
+            change(level, pos, state.setValue(CONNECTIONS.get(side), TubeJoin.SEALED));
         }
     }
 
@@ -275,6 +308,13 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighborPos, BlockState neighborState, RandomSource random)
     {
+        return neighborChanged(state, level, pos, direction, neighborPos, neighborState);
+    }
+
+    // The tube at pos (state: the block, or the tube inside the facade there) after a neighbour changed
+    public static BlockState neighborChanged(BlockState state, LevelReader level, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor)
+    {
+        BlockState neighborState = seen(level, neighborPos, neighbor);
         EnumProperty<TubeJoin> property = CONNECTIONS.get(direction);
         TubeJoin current = state.getValue(property);
         if (state.getValue(WAXED)) return join(neighborState, direction.getOpposite()).joined() ? state : state.setValue(property, TubeJoin.NONE);
@@ -356,7 +396,7 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         BlockPos nextPos = pos.relative(side);
-        BlockState next = level.getBlockState(nextPos);
+        BlockState next = seen(level, nextPos);
         boolean nextTube = next.getBlock() instanceof DustTubeBlock;
         EnumProperty<TubeJoin> back = CONNECTIONS.get(side.getOpposite());
         if (current == TubeJoin.SEALED) {
@@ -372,7 +412,7 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
                     player.sendOverlayMessage(Component.translatable("dust.tube.waxed"));
                     return InteractionResult.FAIL;
                 }
-                level.setBlock(nextPos, next.setValue(back, TubeJoin.TUBE), Block.UPDATE_ALL);
+                change(level, nextPos, next.setValue(back, TubeJoin.TUBE));
             }
             level.setBlock(pos, level.getBlockState(pos).setValue(CONNECTIONS.get(side), join), Block.UPDATE_ALL);
         } else {
@@ -381,8 +421,8 @@ public class DustTubeBlock extends Block implements DustTubeConnectable
             if (current == TubeJoin.PULL) Block.popResource(level, pos, new ItemStack(Items.REDSTONE));
             level.setBlock(pos, state.setValue(CONNECTIONS.get(side), TubeJoin.SEALED), Block.UPDATE_ALL);
             if (nextTube && !next.getValue(WAXED)) {
-                BlockState nextNow = level.getBlockState(nextPos);
-                if (nextNow.getBlock() instanceof DustTubeBlock) level.setBlock(nextPos, nextNow.setValue(back, TubeJoin.SEALED), Block.UPDATE_ALL);
+                BlockState nextNow = seen(level, nextPos);
+                if (nextNow.getBlock() instanceof DustTubeBlock) change(level, nextPos, nextNow.setValue(back, TubeJoin.SEALED));
             }
         }
         level.playSound(null, pos, SoundEvents.SHEARS_SNIP, SoundSource.BLOCKS, 1.0F, 1.0F);

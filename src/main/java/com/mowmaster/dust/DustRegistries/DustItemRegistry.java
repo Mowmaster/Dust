@@ -142,6 +142,22 @@ public class DustItemRegistry
     public static final DeferredItem<Item> VOID_SACK = DUSTITEMS.registerItem("void_sack",
             properties -> new com.mowmaster.dust.Features.VoidPots.VoidSackItem(properties.stacksTo(1).fireResistant()));
 
+    // What an Elemental Foundry gets more of from meat, with Air dust (Features/Foundry): a bite each (1 hunger), quick to eat.
+    // Which nugget each cooked meat gives: data/dust/data_maps/item/foundry_nuggets.json
+    private static final net.minecraft.world.food.FoodProperties NUGGET = new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.6F).build();
+    public static final DeferredItem<Item> BEEF_NUGGET = foodNugget("beef_nugget");
+    public static final DeferredItem<Item> PORK_NUGGET = foodNugget("pork_nugget");
+    public static final DeferredItem<Item> CHICKEN_NUGGET = foodNugget("chicken_nugget");
+    public static final DeferredItem<Item> MUTTON_NUGGET = foodNugget("mutton_nugget");
+    public static final DeferredItem<Item> RABBIT_NUGGET = foodNugget("rabbit_nugget");
+    public static final DeferredItem<Item> FISH_NUGGET = foodNugget("fish_nugget");
+
+    private static DeferredItem<Item> foodNugget(String name)
+    {
+        return DUSTITEMS.registerSimpleItem(name, properties -> properties.food(NUGGET,
+                net.minecraft.world.item.component.Consumables.defaultFood().consumeSeconds(0.8F).build()));
+    }
+
     // Research Crusher output: pebbles of a block, which remember the block (Features/Machines)
     public static final DeferredItem<Item> CRUSHED_BLOCK = DUSTITEMS.registerItem("crushed_block", CrushedItem::new);
 
